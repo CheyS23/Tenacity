@@ -6,6 +6,18 @@ headphones in, and a commentator calls your run live while something chases you.
 It reacts to how you actually move: slow down and the chaser closes in, hold your
 pace and your loot multiplies, and every few minutes you have to sprint.
 
+## Screenshots
+
+<p>
+  <img src="docs/screenshots/missions.png" width="200" alt="Mission list with The Idol Heist, Midnight Line and Station Zero">
+  <img src="docs/screenshots/briefing.png" width="200" alt="Mission briefing for The Idol Heist with the commentator voice picker">
+  <img src="docs/screenshots/sprint.png" width="200" alt="A run in progress during a sprint challenge, with the Guardian 60 meters behind">
+  <img src="docs/screenshots/commentary.png" width="200" alt="A run in progress showing the commentator's line after a sprint">
+</p>
+
+Pick a mission, choose the commentator's voice, then run: sprint when the banner
+calls for it, and the commentator reacts to how it went.
+
 ## What's in it
 
 - **Three missions**, each with its own commentator, chaser, loot and story:
