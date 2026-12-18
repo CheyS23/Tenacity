@@ -6,17 +6,24 @@ headphones in, and a commentator calls your run live while something chases you.
 It reacts to how you actually move: slow down and the chaser closes in, hold your
 pace and your loot multiplies, and every few minutes you have to sprint.
 
+> **About the voices:** the commentator voices in this prototype are placeholders.
+> They are the phone's built-in voices, standing in while the scripts and each
+> commentator's personality are still being written. Realistic voice models will
+> replace them once the scripts and the personalities those voices will take on
+> are final.
+
 ## Screenshots
 
 <p>
-  <img src="docs/screenshots/dead-city-missions.png" width="200" alt="Mission list with Dead City, Midnight Line and Station Zero">
-  <img src="docs/screenshots/dead-city-briefing.png" width="200" alt="Mission briefing for Dead City with the commentator voice picker">
-  <img src="docs/screenshots/dead-city-sprint.png" width="200" alt="A run in progress during a sprint challenge, with the horde 62 meters behind">
-  <img src="docs/screenshots/dead-city-commentary.png" width="200" alt="A run in progress showing the commentator's line after a sprint">
+  <img src="docs/screenshots/dead-city-missions.png" width="160" alt="Mission list with Dead City, Midnight Line and Station Zero">
+  <img src="docs/screenshots/dead-city-briefing.png" width="160" alt="Mission briefing for Dead City with the commentator voice picker">
+  <img src="docs/screenshots/terrain-and-units.png" width="160" alt="Terrain picker set to Desert, listing its obstacles, above a mission length card set to miles">
+  <img src="docs/screenshots/desert-sprint.png" width="160" alt="A desert run in miles during a sprint from a sliding dune, with the horde 70 yards behind">
+  <img src="docs/screenshots/desert-commentary.png" width="160" alt="A run in progress showing the commentator's line after a sprint">
 </p>
 
-Pick a mission, choose the commentator's voice, then run: sprint when the banner
-calls for it, and the commentator reacts to how it went.
+Pick a mission, choose the commentator's voice, the terrain and kilometres or miles,
+then run: sprint when an obstacle appears, and the commentator reacts to how it went.
 
 ## What's in it
 
@@ -30,6 +37,7 @@ calls for it, and the commentator reacts to how it went.
 - **Voices**: a choice of the phone's built-in voices per commentator, with a tone
   setting. Optional AI voices through ElevenLabs, using your own API key, with the
   built-in voice as a fallback.
+  These are placeholders for the final voices (see the note above).
 - **Day and night**: each mission is narrated differently by day and by night,
   following the clock or set by hand.
 - **Terrain**: run any mission in its classic setting or through snow, sleet or
