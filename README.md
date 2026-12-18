@@ -9,9 +9,9 @@ pace and your loot multiplies, and every few minutes you have to sprint.
 ## Screenshots
 
 <p>
-  <img src="docs/screenshots/missions.png" width="200" alt="Mission list with The Idol Heist, Midnight Line and Station Zero">
-  <img src="docs/screenshots/briefing.png" width="200" alt="Mission briefing for The Idol Heist with the commentator voice picker">
-  <img src="docs/screenshots/sprint.png" width="200" alt="A run in progress during a sprint challenge, with the Guardian 60 meters behind">
+  <img src="docs/screenshots/missions.png" width="200" alt="Mission list with Dead City, Midnight Line and Station Zero">
+  <img src="docs/screenshots/briefing.png" width="200" alt="Mission briefing for Dead City with the commentator voice picker">
+  <img src="docs/screenshots/sprint.png" width="200" alt="A run in progress during a sprint challenge, with the horde 62 meters behind">
   <img src="docs/screenshots/commentary.png" width="200" alt="A run in progress showing the commentator's line after a sprint">
 </p>
 
@@ -21,7 +21,7 @@ calls for it, and the commentator reacts to how it went.
 ## What's in it
 
 - **Three missions**, each with its own commentator, chaser, loot and story:
-  The Idol Heist (Rex, adventure caster), Midnight Line (Volt, pirate radio) and
+  Dead City (Sarge, watchtower), Midnight Line (Volt, pirate radio) and
   Station Zero (ARIA, station AI).
 - **Live game**: an adaptive pace baseline, a chaser gap, loot with a multiplier,
   20-second sprint challenges with a spoken countdown, and story beats along the way.

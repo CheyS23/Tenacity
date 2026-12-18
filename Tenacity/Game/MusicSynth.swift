@@ -46,26 +46,27 @@ struct MusicStyle {
 }
 
 extension MusicStyle {
-    /// Hand drums, shakers and a marimba riff: jungle adventure.
-    static let idolHeist = MusicStyle(
-        bpm: 100,
-        chords: [[38, 62, 65, 69], [38, 62, 65, 69], [34, 58, 62, 65], [36, 60, 64, 67]],
-        barsPerChord: 1,
-        kick: [1, 0, 0, 1, 0, 0, 1, 0, 2, 0, 1, 3, 1, 0, 2, 3],
-        snare: [0, 0, 0, 0, 2, 0, 0, 3, 0, 0, 0, 0, 2, 0, 0, 3],
-        hat: [1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2],
-        bass: [1, 0, 0, 3, 0, 0, 2, 0, 1, 0, 0, 3, 0, 0, 2, 0],
-        melody: [1, 3, 2, 1, 3, 3, 1, 3, 1, 3, 2, 1, 2, 3, 1, 3],
-        melodyNotes: [0, 2, 1, 3, 2, 1, 4, 2, 0, 2, 3, 1, 4, 3, 2, 1],
-        melodyTone: .mallet,
-        softBass: true,
-        kickPitch: 70,
-        kickFade: 9,
-        drumLevel: 0.9,
-        bassLevel: 0.5,
-        melodyLevel: 0.34,
-        padLevel: 0.05,
-        space: 22
+    /// A pounding pulse, a gritty bass and lonely blips in a lot of empty space:
+    /// something is following you through a dead city.
+    static let deadCity = MusicStyle(
+        bpm: 104,
+        chords: [[40, 64, 67, 71], [36, 64, 67, 72], [33, 64, 69, 72], [35, 63, 66, 71]],
+        barsPerChord: 2,
+        kick: [1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 1, 0, 2, 0, 0, 3],
+        snare: [0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 3, 3],
+        hat: [1, 0, 2, 0, 1, 0, 2, 3, 1, 0, 2, 0, 1, 3, 2, 3],
+        bass: [1, 0, 1, 0, 1, 0, 1, 3, 1, 0, 1, 0, 1, 0, 1, 3],
+        melody: [1, 0, 0, 2, 0, 0, 1, 0, 0, 3, 0, 2, 1, 0, 0, 3],
+        melodyNotes: [0, 0, 0, 2, 0, 0, 1, 0, 0, 4, 0, 3, 2, 0, 0, 5],
+        melodyTone: .bleep,
+        softBass: false,
+        kickPitch: 46,
+        kickFade: 7,
+        drumLevel: 0.85,
+        bassLevel: 0.4,
+        melodyLevel: 0.2,
+        padLevel: 0.12,
+        space: 32
     )
 
     /// Four-on-the-floor drums, a driving bass and a synth arpeggio: city at night.
@@ -114,7 +115,7 @@ extension MusicStyle {
 
     static func style(for missionID: String) -> MusicStyle {
         switch missionID {
-        case "idol-heist": return .idolHeist
+        case "dead-city": return .deadCity
         case "station-zero": return .stationZero
         default: return .midnightLine
         }

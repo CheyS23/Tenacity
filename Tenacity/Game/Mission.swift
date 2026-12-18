@@ -140,10 +140,10 @@ struct Mission: Identifiable, Hashable {
     let symbol: String
     let colors: [Color]
 
-    /// Reads naturally after "Escape", e.g. "the Guardian".
+    /// Reads naturally after "Escape", e.g. "the horde".
     let chaser: String
     let chaserSymbol: String
-    /// Plural, e.g. "relics".
+    /// Plural, e.g. "rations".
     let loot: String
     let lootSymbol: String
 

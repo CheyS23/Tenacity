@@ -7,163 +7,168 @@ import SwiftUI
 // change how a line is performed (see Commentator), so punctuation is direction.
 
 extension Mission {
-    static let all: [Mission] = [idolHeist, midnightLine, stationZero]
+    static let all: [Mission] = [deadCity, midnightLine, stationZero]
 
-    // MARK: The Idol Heist
-    // Rex Calder: an over-excited adventure broadcaster calling the heist live from
-    // a helicopter he shouldn't be in. Breathless, biased, easily distracted.
+    // MARK: Dead City
+    // Sergeant Finch: a gruff watchtower sergeant talking a runner across a fallen
+    // city. Barks orders, gallows humor, and proud of you in a way he'd never admit.
 
-    static let idolHeist = Mission(
-        id: "idol-heist",
-        title: "The Idol Heist",
-        tagline: "You took the idol. Something ancient wants it back.",
-        brief: "Deep in a sunken temple you lifted a golden idol off its pedestal, and woke the stone Guardian that protects it. Run for the extraction point, grab relics on the way, and stay ahead.",
-        symbol: "building.columns.fill",
-        colors: [Color(red: 0.93, green: 0.55, blue: 0.10), Color(red: 0.62, green: 0.17, blue: 0.10)],
-        chaser: "the Guardian",
-        chaserSymbol: "eye.fill",
-        loot: "relics",
-        lootSymbol: "diamond.fill",
-        commentator: "Rex, adventure caster",
-        voiceNames: ["Daniel", "Oliver", "Arthur"],
+    static let deadCity = Mission(
+        id: "dead-city",
+        title: "Dead City",
+        tagline: "The cure is in your backpack. The horde is right behind it.",
+        brief: "The city fell three weeks ago. You're carrying the last cure samples from the hospital lab to the helicopter at the stadium, and every infected for ten blocks just heard you leave. Scavenge rations on the way and stay ahead of the horde.",
+        symbol: "cross.vial.fill",
+        colors: [Color(red: 0.42, green: 0.66, blue: 0.16), Color(red: 0.08, green: 0.24, blue: 0.16)],
+        chaser: "the horde",
+        chaserSymbol: "person.3.fill",
+        loot: "rations",
+        lootSymbol: "shippingbox.fill",
+        commentator: "Sarge, watchtower",
+        voiceNames: ["Daniel", "Arthur", "Oliver"],
         voiceLanguage: "en-GB",
         voiceRate: 0.49,
-        voicePitch: 1.05,
+        voicePitch: 0.9,
         voiceEnergy: 1.0,
-        voicePause: 1.0,
+        voicePause: 0.9,
         aiDirection: [
-            .story: "[excited]", .easy: "[mischievously]", .hype: "[excited]",
-            .urgent: "[shouting]", .tense: "[nervously]", .countdown: "[shouting]"
+            .story: "[sternly]", .easy: "[gruff]", .hype: "[excited]",
+            .urgent: "[shouting]", .tense: "[sternly]", .countdown: "[shouting]"
         ],
         lines: [
             .intro: [
-                "This is Rex Calder, coming to you live from a helicopter I am absolutely not qualified to fly. Below me: one sunken temple, one golden idol, and you, holding it. Oh, and the Guardian just woke up. It looks cranky. You've got {goal} to the extraction point. Run!"
+                "This is Sergeant Finch, on the stadium watchtower. Listen carefully, because I say things once. The city is gone. You are carrying the only cure samples left in it. The helicopter on my roof leaves when you arrive, and not before. It's {goal}. Every infected for ten blocks just heard that hospital door slam. Move!"
             ],
             .storyQuarter: [
-                "Quarter distance, and you're out of the temple! Daylight! Jungle! A very confused monkey! Don't stop to say hello."
+                "Quarter distance. You're clear of the hospital district and onto the high street. Abandoned cars, both sides. Do not touch the cars. The cars have alarms, and the alarms have fans."
             ],
             .storyHalf: [
-                "Halfway, folks, and here comes the rope bridge. It is older than my career, and in roughly the same condition. The Guardian's {gap} meters back. Do not look down."
+                "Halfway. That's the old market ahead. Used to do a lovely bacon roll. Now it does a lovely ambush, so stay in the middle of the road. The horde is {gap} meters back."
             ],
             .storyThreeQuarter: [
-                "Three quarters! I can see the river. I can see the extraction point. I can see my pilot waving at me to sit down. Not a chance. This is too good."
+                "Three quarters! I can see you from the tower now. You look terrible. Keep going. The pilot's spinning up, and I've told him he leaves without you over my dead body. Poor choice of words."
             ],
             .finalStretch: [
-                "{remaining} to go! This is it! Everything! Right now! The door is open! Go! Go! Go!"
+                "{remaining} to the gate! This is it! Everything you have left! The gate is open! Go! Go! Go!"
             ],
             .finish: [
-                "You made it! Idol secured, {loot} relics in the bag, and one extremely disappointed Guardian. That's {distance} at {avgPace}. Somebody get this runner a museum!"
+                "Gate shut! Samples secured, {loot} rations in the pack, and a very disappointed horde on the wrong side of the wall. That's {distance} at {avgPace}. Outstanding work. I'll deny I said that."
             ],
             .chaserClose: [
-                "It's gaining! {gap} meters! Stone footsteps, right behind you! Pick it up! Pick it up!",
-                "Move! The Guardian is {gap} meters back and closing! Faster! Come on, faster!",
-                "Don't look back! {gap} meters! It just cracked its knuckles! Go! Go!"
+                "They're gaining! {gap} meters! I can hear them from up here! Pick it up! Pick it up!",
+                "Move! The horde is {gap} meters back and closing! Faster! Come on, faster!",
+                "Don't look back! {gap} meters! There's more of them than there was! Go! Go!"
             ],
             .chaserCritical: [
-                "Run! Run! It's right behind you! I can't watch! Run!",
-                "Go! Go! Go! Arm's length! And its arms are very long! Go!",
-                "Faster! It is touching the bag! Faster! Faster than that! Now!",
-                "It's on you! Move! Move! Everything you've got! Move!"
+                "Run! Run! They're right behind you! Do not let them touch you! Run!",
+                "Go! Go! Go! Arm's length! And they are all arms! Go!",
+                "Faster! One's got a hand on your pack! Faster! Faster than that! Now!",
+                "They're on you! Move! Move! Everything you've got! Move!"
             ],
             .chaserLost: [
-                "And it's gone! {gap} meters clear. The Guardian has stopped to think about its life choices.",
-                "Oh, that is gorgeous running. {gap} meters of fresh air between you and that big stone grump."
+                "And they've lost you. {gap} meters clear. The dead have many qualities. Stamina isn't one of them.",
+                "Good running. {gap} meters of empty road behind you. Keep it that way."
             ],
             .caught: [
-                "Oh no, it's got the bag! Tug of war! You win! But a quarter of your relics just went into the river. It's dazed. Run, before it remembers what it was doing!",
-                "Grabbed! It has you by the backpack! Wriggle, wriggle, and you're loose! A quarter of the relics are gone, but you still have your legs. Use them!"
+                "Contact! One's got your backpack! Twist! Twist out of it! You're loose! It's kept a quarter of your rations, and it has no idea what to do with them. Run, before the rest catch up!",
+                "Grabbed! Elbow! Elbow! That's it! You're free! A quarter of the rations are gone, but you still have all your limbs. Use them!"
             ],
             .sprintStart: [
-                "Sprint! Sprint! Collapsing bridge! {seconds} seconds! Now! Now! Now!",
-                "Boulder! Big one! Sprint! {seconds} seconds! Go! Go!",
-                "Fire traps! Sprint! {seconds} seconds! Flat out! Go!",
-                "Poison darts! Sprint! {seconds} seconds! Don't think! Run!"
+                "Sprint! Sprint! Car alarm! Every one of them just turned around! {seconds} seconds! Now! Now! Now!",
+                "Runner! A fast one! On your left! Sprint! {seconds} seconds! Go! Go!",
+                "They're pouring out of the subway! Sprint! {seconds} seconds! Flat out! Go!",
+                "The roadblock's coming down! Get through it! Sprint! {seconds} seconds! Don't think! Run!"
             ],
             .sprintMid: [
-                "Halfway! Don't you dare slow down! The floor is leaving! Push!",
-                "Halfway! Keep going! Your legs are complaining! Ignore them! Push!"
+                "Halfway! Do not slow down! They're still coming! Push!",
+                "Halfway! Keep going! Your legs are complaining! Overruled! Push!"
             ],
             .sprintBehind: [
-                "Faster! You're losing it! Faster! Come on!",
+                "Faster! That is not a sprint! Faster! Come on!",
                 "Not enough! More! Give me more! Now!",
-                "It's catching you! Dig in! Faster! Faster!"
+                "They're catching you! Dig in! Faster! Faster!"
             ],
             .sprintCountdown: [
                 "Five! Four! Three! Two! One!"
             ],
             .sprintWin: [
-                "Cleared it! Oh, that was beautiful! {bonus} bonus relics, and the Guardian is eating your dust.",
-                "Yes! Straight through, not a scratch! {bonus} relics for style.",
-                "Ha! Did you see that? Of course you didn't, you were busy being magnificent. {bonus} relics!"
+                "Clear! That's how it's done! {bonus} bonus rations, and the horde is eating your dust.",
+                "Yes! Straight through, not a scratch! {bonus} rations. Don't let it go to your head.",
+                "Ha! Textbook! I'm putting that in the training manual. {bonus} rations!"
             ],
             .sprintFail: [
-                "Ooh. Not quick enough. You made it, barely, and the Guardian just got a lot closer.",
-                "That one stung. Singed eyebrows, and it's {gap} meters back now. Shake it off."
+                "Too slow. You made it, barely, and the horde just got a lot closer.",
+                "That was sloppy. They're {gap} meters back now. Shake it off and fix it."
             ],
             .paceUp: [
-                "Hello! Where did that come from? You're moving at {pace}, and the Guardian looks personally offended.",
-                "Now we're running! Holding {pace}. I'd applaud, but I'm hanging on to a helicopter."
+                "Well, well. Where did that come from? You're moving at {pace}, and the horde can't keep up.",
+                "Now that's running! Holding {pace}. Keep it there."
             ],
             .paceDown: [
-                "You're easing off. Down to {pace}. Just so you know, the Guardian is made of stone. It does not get tired.",
-                "Pace is slipping. I'm not judging. The Guardian is judging. Pick those feet up."
+                "You're easing off. Down to {pace}. A reminder. They do not get tired. They do not get bored. They do not stop.",
+                "Pace is slipping. I'm not angry. I'm disappointed. The horde is delighted. Pick those feet up."
             ],
             .multiplierUp: [
-                "Multiplier's up to times {multiplier}! Steady feet, shiny pockets.",
-                "Times {multiplier}! Every relic is now worth more. I love arithmetic."
+                "Multiplier's up to times {multiplier}! Steady feet, full pack.",
+                "Times {multiplier}! Every ration counts for more now. Hold that pace."
             ],
             .multiplierLost: [
-                "And the multiplier's gone. Back to times one. Find that rhythm again."
+                "And the multiplier's gone. Back to times one. Find your rhythm again."
             ],
             .powerSlow: [
-                "You've tossed {slowCost} relics over your shoulder! The Guardian can't resist. It's slowing down to pick them up. You've got {powerTime}!",
-                "Relics on the path! {slowCost} of them! It's distracted. That buys you {powerTime} of breathing room!"
+                "You've lobbed {slowCost} ration tins down a side street! Clang! They're turning to look. That's slowed them. You've got {powerTime}!",
+                "{slowCost} rations to the kids on the rooftops, and here come the fireworks! The horde is distracted. That buys you {powerTime} of breathing room!"
             ],
             .powerFreeze: [
-                "A whole handful of relics, straight at its feet! {freezeCost} gone, and the Guardian has stopped dead to count them. You've got {powerTime}. Go!",
-                "{freezeCost} relics into the old offering bowl! The Guardian has frozen solid. Tradition! You've got {powerTime}!"
+                "{freezeCost} rations to the lads on the overpass, and they've dropped the barricade! The horde is stuck behind it. You've got {powerTime}. Go!",
+                "I've spent {freezeCost} of your rations on a favor. Church bells, the far side of town! Every one of them has stopped to listen. You've got {powerTime}!"
             ],
             .powerEnd: [
-                "And it's moving again. Full speed. Break's over.",
-                "That's your time. The Guardian is back on the hunt."
+                "And they're moving again. Full speed. Break's over.",
+                "That's your time. The horde is back on your scent."
             ],
             .milestone: [
-                "{distance} done! You're holding {pace}, you've pocketed {loot} relics, and the Guardian's {gap} meters back. I like those numbers.",
-                "That's {distance} in the books. {loot} relics, moving at {pace}. The museum is going to be thrilled."
+                "{distance} done. You're holding {pace}, you've scavenged {loot} rations, and the horde is {gap} meters back. Acceptable numbers.",
+                "That's {distance} behind you. {loot} rations, moving at {pace}. Carry on."
             ],
             .ambient: [
-                "Relics on the path ahead, glinting like they want to be stolen. You've got {loot} so far.",
-                "Fun fact. That Guardian has been asleep for nine hundred years. You'd be grumpy too. It's {gap} meters back.",
-                "A parrot just overtook you. Don't take it personally. It has wings.",
-                "I've commentated on a lot of temple robberies. This is easily in my top three.",
-                "The vines are a blur, the idol's still in the bag, and you're holding {pace}. Lovely stuff.",
-                "My producer wants me to remind you to breathe. Consider yourself reminded."
+                "Ration packs on the road ahead. Grab what you can without stopping. You've got {loot} so far.",
+                "For the record, the horde is {gap} meters back. They're slow, but there are a great many of them, and they have nowhere else to be.",
+                "A pigeon just overtook you. The pigeons are doing very well out of all this.",
+                "I've talked a lot of runners across this city. You're in my top three. The other two aren't here to argue.",
+                "Empty streets, clear skies, and you're holding {pace}. Almost a nice day out.",
+                "Breathe. In through the nose. That's an order."
             ]
         ],
         variants: [
             .night: [
                 .intro: [
-                    "This is Rex Calder, live from a helicopter I am absolutely not qualified to fly. In the dark. Which my instructor specifically warned me about. Below me: one moonlit temple, one golden idol, and you, holding it. Oh, and the Guardian just woke up. Its eyes are glowing. You've got {goal} to the extraction point. Run!"
+                    "This is Sergeant Finch, on the stadium watchtower. Listen carefully, because I say things once. The city is gone, and so is the daylight. You are carrying the only cure samples left. The helicopter on my roof leaves when you arrive, and not before. It's {goal}. Keep your torch off. They can't see in the dark. Sadly, neither can you. Move!"
                 ],
                 .storyQuarter: [
-                    "Quarter distance, and you're out of the temple! Moonlight! Jungle! About a thousand fireflies, and one very confused owl! Don't stop to say hello."
+                    "Quarter distance. You're clear of the hospital district and onto the high street. No street lights, cars both sides. Do not touch the cars. The cars have alarms, and the alarms have fans."
                 ],
                 .storyHalf: [
-                    "Halfway, folks, and here comes the rope bridge. In the dark. I've got the searchlight on it, and honestly, I wish I hadn't. The Guardian's {gap} meters back. Do not look down."
+                    "Halfway. That's the old market ahead, black as a boot. I've got one searchlight, and I'm keeping it on you. Stay in the middle of the road. The horde is {gap} meters back."
                 ],
                 .storyThreeQuarter: [
-                    "Three quarters! I can see the river shining in the moonlight. I can see the torches at the extraction point. I can see my pilot waving at me to sit down. Not a chance. This is too good."
+                    "Three quarters! See the floodlights? That's the stadium. That's me. Run at the light. The pilot's spinning up, and he leaves without you over my dead body. Poor choice of words."
                 ],
                 .finish: [
-                    "You made it! Idol secured, {loot} relics in the bag, and one extremely disappointed Guardian stomping back to bed. That's {distance} at {avgPace}, in the dark! Somebody get this runner a museum!"
+                    "Gate shut! Samples secured, {loot} rations in the pack, and a very disappointed horde out there in the dark. That's {distance} at {avgPace}, at night. Outstanding work. I'll deny I said that."
+                ],
+                .chaserClose: [
+                    "They're gaining! {gap} meters! I can hear them in the dark! Pick it up! Pick it up!",
+                    "Move! The horde is {gap} meters back and closing! Faster! Come on, faster!",
+                    "Don't look back! {gap} meters! There's more of them than there was! Go! Go!"
                 ],
                 .ambient: [
-                    "Relics on the path ahead, glinting in the moonlight like they want to be stolen. You've got {loot} so far.",
-                    "Fun fact. That Guardian has been asleep for nine hundred years, and you woke it in the middle of the night. It's {gap} meters back.",
-                    "A bat just overtook you. Don't take it personally. It has wings.",
-                    "I've commentated on a lot of midnight temple robberies. This is easily in my top three.",
-                    "The fireflies are a blur, the idol's still in the bag, and you're holding {pace}. Lovely stuff.",
-                    "I've lost you in the searchlight twice now. Entirely my fault. Keep going."
+                    "Ration packs on the road ahead, in my searchlight. Grab what you can without stopping. You've got {loot} so far.",
+                    "For the record, the horde is {gap} meters back. You can't see them. Trust me, that's a kindness.",
+                    "A fox just overtook you. The foxes are doing very well out of all this.",
+                    "I've talked a lot of runners across this city at night. You're in my top three. The other two aren't here to argue.",
+                    "Quiet streets, a bit of moon, and you're holding {pace}. Almost peaceful.",
+                    "If you hear moaning, that's them. If you hear humming, that's me. I hum when I'm nervous."
                 ]
             ]
         ]
