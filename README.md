@@ -9,10 +9,10 @@ pace and your loot multiplies, and every few minutes you have to sprint.
 ## Screenshots
 
 <p>
-  <img src="docs/screenshots/missions.png" width="200" alt="Mission list with Dead City, Midnight Line and Station Zero">
-  <img src="docs/screenshots/briefing.png" width="200" alt="Mission briefing for Dead City with the commentator voice picker">
-  <img src="docs/screenshots/sprint.png" width="200" alt="A run in progress during a sprint challenge, with the horde 62 meters behind">
-  <img src="docs/screenshots/commentary.png" width="200" alt="A run in progress showing the commentator's line after a sprint">
+  <img src="docs/screenshots/dead-city-missions.png" width="200" alt="Mission list with Dead City, Midnight Line and Station Zero">
+  <img src="docs/screenshots/dead-city-briefing.png" width="200" alt="Mission briefing for Dead City with the commentator voice picker">
+  <img src="docs/screenshots/dead-city-sprint.png" width="200" alt="A run in progress during a sprint challenge, with the horde 62 meters behind">
+  <img src="docs/screenshots/dead-city-commentary.png" width="200" alt="A run in progress showing the commentator's line after a sprint">
 </p>
 
 Pick a mission, choose the commentator's voice, then run: sprint when the banner
