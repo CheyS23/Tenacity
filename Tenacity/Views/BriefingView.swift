@@ -15,6 +15,8 @@ struct BriefingView: View {
     @State private var tone = VoiceTone.natural
     @State private var showAISettings = false
     @State private var scene = SceneSetting.saved
+    @State private var terrain = Terrain.saved
+    @State private var useMiles = Units.useMiles
     @State private var musicOn = MusicBed.isEnabled
     @State private var isPremium = Premium.isUnlocked
 
@@ -39,6 +41,7 @@ struct BriefingView: View {
                 howItWorks
                 premiumCard
                 scenePicker
+                terrainPicker
                 musicToggle
                 lengthPicker
                 demoToggle
@@ -337,9 +340,66 @@ struct BriefingView: View {
         .card()
     }
 
+    /// Saves the terrain and plays one of its obstacles being called.
+    private var terrainChoice: Binding<Terrain> {
+        Binding(
+            get: { terrain },
+            set: { newTerrain in
+                terrain = newTerrain
+                Terrain.saved = newTerrain
+                playSample(.sprintStart)
+            }
+        )
+    }
+
+    private var terrainPicker: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("TERRAIN").font(.label).tracking(1.5).foregroundStyle(Theme.dim)
+                Spacer()
+                Label(terrain.label, systemImage: terrain.symbol)
+                    .font(.footnote.weight(.semibold))
+            }
+            Picker("Terrain", selection: terrainChoice) {
+                ForEach(Terrain.allCases) { option in
+                    Text(option.label).tag(option)
+                }
+            }
+            .pickerStyle(.segmented)
+            Text("Sprint from: " + mission.obstacles(on: terrain).map { $0.name.lowercased() }.joined(separator: ", ") + ".")
+                .font(.footnote.weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
+            Text("The terrain changes what gets in your way and what \(mission.commentator.components(separatedBy: ",").first ?? "the commentator") has to say about it. It doesn't make the run harder or easier.")
+                .font(.footnote)
+                .foregroundStyle(Theme.dim)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .card()
+    }
+
+    /// Saves the choice; every distance and pace in the app follows it.
+    private var unitChoice: Binding<Bool> {
+        Binding(
+            get: { useMiles },
+            set: { miles in
+                useMiles = miles
+                Units.useMiles = miles
+            }
+        )
+    }
+
     private var lengthPicker: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("MISSION LENGTH").font(.label).tracking(1.5).foregroundStyle(Theme.dim)
+            HStack {
+                Text("MISSION LENGTH").font(.label).tracking(1.5).foregroundStyle(Theme.dim)
+                Spacer()
+                Picker("Distance units", selection: unitChoice) {
+                    Text("km").tag(false)
+                    Text("miles").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 140)
+            }
             HStack(spacing: 8) {
                 ForEach(lengths, id: \.self) { length in
                     let selected = length == lengthInUnits

@@ -13,6 +13,8 @@ final class RunSession: ObservableObject, Identifiable {
     let isDemo: Bool
     /// Whether this run's story is told by day or by night; fixed when the run is set up.
     let timeOfDay = SceneSetting.saved.timeOfDay
+    /// The ground and weather this run is set in; fixed when the run is set up.
+    let terrain = Terrain.saved
     let tracker = RunTracker()
     let commentator = Commentator()
     var onFinish: ((RunRecord) -> Void)?
@@ -21,6 +23,8 @@ final class RunSession: ObservableObject, Identifiable {
     @Published private(set) var engine: GameEngine
     @Published private(set) var speed: Double = 0
     @Published private(set) var record: RunRecord?
+    /// What the runner is sprinting from, while a sprint is on.
+    @Published private(set) var obstacle: Obstacle?
     /// Simulated speed for demo runs, in m/s.
     @Published var demoSpeed: Double = 2.8
     /// Whether the mission's music is playing under this run.
@@ -49,7 +53,7 @@ final class RunSession: ObservableObject, Identifiable {
     func start() {
         guard phase == .ready else { return }
         commentator.sharesAudioWithMusic = musicOn
-        commentator.configure(for: mission, at: timeOfDay)
+        commentator.configure(for: mission, at: timeOfDay, terrain: terrain)
         // Pull the music back the moment the commentator opens their mouth.
         speaking = commentator.$isSpeaking.sink { [weak self] isSpeaking in
             guard let self = self, self.musicOn else { return }
@@ -162,6 +166,7 @@ final class RunSession: ObservableObject, Identifiable {
             say(event.kind, priority: event.priority, extra: event.values)
         }
 
+        if engine.sprint == nil, obstacle != nil { obstacle = nil }
         if musicOn { music.intensity = musicIntensity }
 
         if engine.finished {
@@ -224,13 +229,19 @@ final class RunSession: ObservableObject, Identifiable {
             "pace": Units.spokenPace(speed: speed),
             "avgPace": Units.spokenPace(speed: averageSpeed),
             "loot": "\(engine.loot)",
-            "gap": "\(max(1, Int(engine.gap.rounded())))",
+            "gap": "\(max(1, Units.gap(engine.gap)))",
+            "gapUnit": Units.gapWord,
             "multiplier": "\(engine.multiplier)",
             "slowCost": "\(PowerUp.slow.cost)",
             "freezeCost": "\(PowerUp.freeze.cost)",
             "powerTime": powerTime
         ]
         values.merge(extra) { _, new in new }
+        if kind == .sprintStart, let next = commentator.nextObstacle(for: mission) {
+            obstacle = next
+            commentator.speak(Commentator.fill(next.line, with: values), priority: priority, delivery: kind.delivery)
+            return
+        }
         commentator.speak(commentator.line(kind, mission: mission, values: values), priority: priority, delivery: kind.delivery)
     }
 }

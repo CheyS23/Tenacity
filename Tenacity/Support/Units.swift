@@ -1,9 +1,21 @@
 import Foundation
 
 /// Distance, pace and time formatting, for the screen and for speech.
-/// Follows the phone's region: miles in the US, kilometers elsewhere.
+/// Starts from the phone's region (miles in the US, kilometers elsewhere) and
+/// then follows whatever the runner picks.
 enum Units {
-    static var useMiles: Bool { Locale.current.measurementSystem == .us }
+    private static let key = "units.miles"
+
+    static var useMiles: Bool {
+        get {
+            if UserDefaults.standard.object(forKey: key) != nil {
+                return UserDefaults.standard.bool(forKey: key)
+            }
+            return Locale.current.measurementSystem == .us
+        }
+        set { UserDefaults.standard.set(newValue, forKey: key) }
+    }
+
     static var metersPerUnit: Double { useMiles ? 1609.344 : 1000 }
     static var abbreviation: String { useMiles ? "mi" : "km" }
 
@@ -11,6 +23,16 @@ enum Units {
         let singular = useMiles ? "mile" : "kilometer"
         return count == 1 ? singular : singular + "s"
     }
+
+    // MARK: Short distances (how far back the chaser is)
+
+    /// Meters, or yards when running in miles.
+    static func gap(_ meters: Double) -> Int {
+        Int((max(0, meters) * (useMiles ? 1.0936 : 1)).rounded())
+    }
+
+    static var gapAbbreviation: String { useMiles ? "yd" : "m" }
+    static var gapWord: String { useMiles ? "yards" : "meters" }
 
     // MARK: Screen
 

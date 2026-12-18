@@ -61,7 +61,7 @@ struct RunView: View {
             ChaseTrack(mission: mission, gap: engine.gap)
             PowerUpBar(mission: mission, engine: engine) { session.use($0) }
             if let sprint = engine.sprint {
-                SprintBanner(mission: mission, sprint: sprint)
+                SprintBanner(mission: mission, sprint: sprint, obstacle: session.obstacle)
             } else {
                 captionCard
             }
@@ -101,6 +101,12 @@ struct RunView: View {
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Theme.dim)
                 .accessibilityLabel("\(session.timeOfDay.label) story")
+            if session.terrain != .standard {
+                Image(systemName: session.terrain.symbol)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Theme.dim)
+                    .accessibilityLabel("\(session.terrain.label) terrain")
+            }
             Text(phaseLabel)
                 .font(.label)
                 .tracking(1.2)
@@ -283,7 +289,7 @@ struct ChaseTrack: View {
                     .tracking(1.5)
                     .foregroundStyle(inDanger ? Color.red : Theme.dim)
                 Spacer()
-                Text("\(Int(max(0, gap).rounded())) m behind")
+                Text("\(Units.gap(gap)) \(Units.gapAbbreviation) behind")
                     .font(.footnote.weight(.semibold).monospacedDigit())
                     .foregroundStyle(inDanger ? Color.red : Color.white)
                     .contentTransition(.numericText())
@@ -321,16 +327,24 @@ struct ChaseTrack: View {
         }
         .card()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(mission.chaser) is \(Int(max(0, gap).rounded())) meters behind")
+        .accessibilityLabel("\(mission.chaser) is \(Units.gap(gap)) \(Units.gapWord) behind")
     }
 }
 
 struct SprintBanner: View {
     let mission: Mission
     let sprint: SprintState
+    /// What's in the way, e.g. an avalanche; nil shows a plain sprint.
+    var obstacle: Obstacle?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
+            if let obstacle = obstacle {
+                Label(obstacle.name.uppercased(), systemImage: obstacle.symbol)
+                    .font(.label)
+                    .tracking(1.2)
+                    .accessibilityLabel("Obstacle: \(obstacle.name)")
+            }
             HStack(alignment: .firstTextBaseline) {
                 Label("SPRINT", systemImage: "bolt.fill")
                     .font(.display(26))

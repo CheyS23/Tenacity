@@ -32,6 +32,11 @@ calls for it, and the commentator reacts to how it went.
   built-in voice as a fallback.
 - **Day and night**: each mission is narrated differently by day and by night,
   following the clock or set by hand.
+- **Terrain**: run any mission in its classic setting or through snow, sleet or
+  desert. Each terrain has its own obstacles to sprint from (an avalanche, black
+  ice, a sandstorm) and its own commentary, and the obstacle shows on the sprint banner.
+- **Kilometres or miles**: one switch changes every distance and pace, on screen
+  and spoken. In miles, the chaser's gap is given in yards.
 - **Music**: a generated score per mission that dips under the commentator and
   builds as the chaser closes in.
 - **Demo mode**: a slider stands in for your legs so a run can be tried at a desk.

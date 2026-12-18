@@ -131,7 +131,7 @@ enum Delivery {
 ///
 /// Lines may use these placeholders, filled in live during the run:
 /// `{goal}` `{distance}` `{remaining}` `{pace}` `{avgPace}` `{loot}` `{gap}`
-/// `{multiplier}` `{seconds}` `{bonus}` `{slowCost}` `{freezeCost}` `{powerTime}`
+/// `{gapUnit}` `{multiplier}` `{seconds}` `{bonus}` `{slowCost}` `{freezeCost}` `{powerTime}`
 struct Mission: Identifiable, Hashable {
     let id: String
     let title: String
@@ -168,9 +168,39 @@ struct Mission: Identifiable, Hashable {
     /// Only the moments that change with the light need to be listed.
     var variants: [TimeOfDay: [LineKind: [String]]] = [:]
 
-    /// The lines for a moment, as told at this time of day.
-    func lines(for kind: LineKind, at time: TimeOfDay) -> [String] {
-        variants[time]?[kind] ?? lines[kind] ?? []
+    /// Obstacles and weather talk for each terrain. `.standard` holds the
+    /// mission's own obstacles, used wherever a terrain has none.
+    var terrains: [Terrain: TerrainScript] = [:]
+
+    /// Words that give away fair weather; lines using them are left out when the
+    /// run is set in snow, sleet or sand.
+    private static let fairWeatherWords = ["skies", "puddles", "Sun on", "nice day"]
+
+    /// The things that can set off a sprint on this terrain.
+    func obstacles(on terrain: Terrain) -> [Obstacle] {
+        let own = terrains[terrain]?.obstacles ?? []
+        return own.isEmpty ? (terrains[.standard]?.obstacles ?? []) : own
+    }
+
+    /// The lines for a moment, as told at this time of day on this terrain.
+    func lines(for kind: LineKind, at time: TimeOfDay, terrain: Terrain = .standard) -> [String] {
+        let usual = variants[time]?[kind] ?? lines[kind] ?? []
+        switch kind {
+        case .sprintStart:
+            let calls = obstacles(on: terrain).map(\.line)
+            return calls.isEmpty ? usual : calls
+        case .intro:
+            guard let extra = terrains[terrain]?.intro, !extra.isEmpty else { return usual }
+            return usual.map { $0 + " " + extra }
+        case .ambient:
+            guard terrain != .standard, let talk = terrains[terrain]?.ambient, !talk.isEmpty else { return usual }
+            let stillTrue = usual.filter { line in
+                !Mission.fairWeatherWords.contains { line.contains($0) }
+            }
+            return talk + stillTrue
+        default:
+            return usual
+        }
     }
 
     var accent: Color { colors.first ?? .white }
