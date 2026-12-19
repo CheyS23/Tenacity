@@ -2,7 +2,8 @@ import Foundation
 
 /// A short sound effect that cuts in during a mission.
 enum AlertSound: String, CaseIterable {
-    /// A fast, rising police-style yelp.
+    /// An air-raid siren: one slow wail that climbs, hangs and sinks, echoing
+    /// across a city.
     case siren
     /// The two-note high-low of an ambulance.
     case ambulance
@@ -21,26 +22,11 @@ enum AlertSound: String, CaseIterable {
     /// stop to listen, start again.
     case clicks
 
-    // Weather and ground. The first three loop quietly under a run; the rest
-    // play once when an obstacle sets off a sprint.
-    /// A howling snowstorm.
-    case snowWind
-    /// Icy rain rattling down, with a cold wind under it.
-    case sleetRain
-    /// A dry desert wind carrying hissing sand.
-    case desertWind
-    /// A crack, then a deep rumble that grows and rolls past.
-    case avalanche
-    /// A roar of wind and sand that builds as it arrives.
-    case sandstorm
-    /// Sharp cracks and pings of ice giving way.
-    case iceCrack
-    /// A sudden blast of blizzard wind.
+    // What an obstacle sounds like as its sprint starts.
+    /// A sudden blast of wind.
     case gust
     /// Electricity spitting and buzzing.
     case zap
-    /// A surge of rushing water.
-    case flood
     /// Cattle at full gallop: drumming hooves, bellowing, a clanking bell.
     case stampede
     /// A car alarm: six fast whoops, over and over.
@@ -50,9 +36,11 @@ enum AlertSound: String, CaseIterable {
 
     // Recordings of people doing zombie voices, all released as CC0 on
     // OpenGameArt (see CREDITS.md). They are files in the app, not generated.
-    /// A long moan: the horde somewhere behind. Recorded by Darsycho.
+    /// Moans, one after another and growing louder: the horde coming up
+    /// behind. Over three seconds. Recorded by Darsycho.
     case zombieMoan
-    /// A short zombie call, close by. Recorded by saturn91.
+    /// Zombies calling to each other, closer each time. Over three seconds.
+    /// Recorded by saturn91.
     case zombieCall
     /// One zombie, right at your shoulder: a sprint was lost. Recorded by artisticdude.
     case zombieSnarl
@@ -62,8 +50,8 @@ enum AlertSound: String, CaseIterable {
     /// How many recordings there are of this sound, or nil if it is generated.
     var recordings: Int? {
         switch self {
-        case .zombieMoan: return 7
-        case .zombieCall: return 6
+        case .zombieMoan: return 6
+        case .zombieCall: return 4
         case .zombieSnarl: return 4
         case .zombieAttack: return 3
         default: return nil
@@ -80,10 +68,7 @@ enum AlertSound: String, CaseIterable {
 
     /// How many different versions of this sound there are. One is picked at
     /// random each time, so the same clip isn't heard twice running.
-    var versions: Int { recordings ?? (loops ? 1 : 3) }
-
-    /// True for the sounds that are made to repeat without a seam.
-    var loops: Bool { self == .snowWind || self == .sleetRain || self == .desertWind }
+    var versions: Int { recordings ?? 3 }
 
     /// The runner's choice, remembered between runs. On unless they turn it off.
     static var isEnabled: Bool {
@@ -105,12 +90,13 @@ enum AlertSynth {
         let k = [1.0, 0.88, 1.13][v]
         let seed = UInt64(v) * 1000
         switch sound {
-        case .siren: return finish(tonal(sound, length: [2.4, 2.9, 2.0][v], v: v), fadeOut: 0.5)
+        case .siren: return finish(airRaid(v: v), fadeOut: 0.8)
         case .ambulance: return finish(tonal(sound, length: [2.7, 3.3, 2.3][v], v: v), fadeOut: 0.5)
         case .hordeAlarm: return finish(tonal(sound, length: [4.6, 5.2, 4.0][v], v: v), fadeOut: 1.0)
         case .shuffle:
-            let times = [[0.15, 0.95, 1.45, 2.3], [0.1, 0.7, 1.6, 2.05, 2.7], [0.3, 1.25, 1.8]][v]
-            return finish(steps(at: times, length: [3.0, 3.4, 2.6][v], seed: 7 + seed, k: k), fadeOut: 0.3)
+            // Each version lasts over three seconds: long enough to be sure of what it is.
+            let times = [[0.15, 0.95, 1.45, 2.3, 2.85], [0.1, 0.7, 1.6, 2.05, 2.7, 3.2], [0.3, 1.25, 1.8, 2.6]][v]
+            return finish(steps(at: times, length: [3.5, 3.8, 3.3][v], seed: 7 + seed, k: k), fadeOut: 0.3)
         case .groan:
             let length = [2.6, 3.2, 2.1][v]
             var out = level(strain(groan(length: length, seed: 11 + seed, k: k), by: 1.8))
@@ -120,15 +106,8 @@ enum AlertSynth {
         case .growl: return finish(strain(snarl(length: [1.9, 1.4, 2.5][v], seed: 31 + seed, k: k), by: 2.6), fadeOut: 0.3)
         case .squawk: return finish(squawk(seed: 17 + seed, k: k, v: v), fadeOut: 0.35)
         case .clicks: return finish(clicks(seed: 5 + seed, k: k, v: v), fadeOut: 0.25)
-        case .snowWind: return finishLoop(length: 10) { snowWind(length: $0) }
-        case .sleetRain: return finishLoop(length: 8) { sleetRain(length: $0) }
-        case .desertWind: return finishLoop(length: 10) { desertWind(length: $0) }
-        case .avalanche: return finish(avalanche(seed: seed, k: k), fadeOut: 1.4)
-        case .sandstorm: return finish(sandstorm(seed: seed, k: k), fadeOut: 1.0)
-        case .iceCrack: return finish(iceCrack(seed: seed, k: k, v: v), fadeOut: 0.5)
         case .gust: return finish(gust(seed: seed, k: k), fadeOut: 1.2)
         case .zap: return finish(zap(seed: seed, k: k), fadeOut: 0.2)
-        case .flood: return finish(flood(seed: seed, k: k), fadeOut: 1.0)
         case .stampede: return finish(stampede(seed: seed, k: k, v: v), fadeOut: 1.2)
         case .carAlarm: return finish(carAlarm(k: k, v: v), fadeOut: 0.2)
         case .beam: return finish(beam(k: k, v: v), fadeOut: 0.6)
@@ -166,13 +145,49 @@ enum AlertSynth {
         return out
     }
 
+    /// An air-raid siren, the kind a whole city hears: the note climbs quickly
+    /// as the siren spins up, hangs at the top, sinks as it spins down, and
+    /// starts to climb again. It is low and wide rather than a yelp, and two
+    /// echoes off distant buildings follow it.
+    private static func airRaid(v: Int) -> [Double] {
+        let k = [1.0, 0.9, 1.08][v]
+        let rise = [1.8, 2.1, 1.6][v], fall = [2.2, 2.5, 2.0][v]
+        let low = 290 * k, high = 610 * k, rest = 400 * k
+        let count = Int((rise + fall + 0.9) * sampleRate)
+        // A siren's speed changes fastest at first, then settles.
+        func settle(_ x: Double, _ bend: Double) -> Double { (1 - exp(-bend * x)) / (1 - exp(-bend)) }
+        var out = [Double](repeating: 0, count: count)
+        var phase = 0.0
+        for i in 0..<count {
+            let t = Double(i) / sampleRate
+            let frequency: Double
+            if t < rise {
+                frequency = low + (high - low) * settle(t / rise, 2.6)
+            } else if t < rise + fall {
+                frequency = high - (high - rest) * settle((t - rise) / fall, 1.6)
+            } else {
+                frequency = rest + (high - rest) * settle((t - rise - fall) / rise, 2.6)
+            }
+            phase += frequency / sampleRate
+            let angle = 2 * Double.pi * phase
+            // Air chopped by a spinning rotor: a full, slightly hard-edged note.
+            let note = sin(angle) + 0.5 * sin(2 * angle) + 0.33 * sin(3 * angle)
+                + 0.2 * sin(4 * angle) + 0.14 * sin(5 * angle) + 0.08 * sin(6 * angle)
+            // A siren is louder the faster it spins.
+            let loudness = 0.5 + 0.5 * (frequency - low) / (high - low)
+            out[i] = tanh(note * 1.2) * loudness
+        }
+        var heard = out
+        for (delay, share) in [(0.21, 0.32), (0.47, 0.16)] {
+            let shift = Int(delay * sampleRate)
+            for i in shift..<count { heard[i] += out[i - shift] * share }
+        }
+        return heard
+    }
+
     private static func pitch(of sound: AlertSound, at t: Double, v: Int, length: Double) -> Double {
         let k = [1.0, 0.9, 1.1][v]
         switch sound {
-        case .siren:
-            // Quick climbs: a yelp, a slower wail, or a frantic one.
-            let climb = (t * [3.0, 1.6, 4.2][v]).truncatingRemainder(dividingBy: 1)
-            return (650 + 850 * climb) * k
         case .ambulance:
             return (Int(t / [0.45, 0.6, 0.36][v]) % 2 == 0 ? 960 : 770) * k
         default:
@@ -391,7 +406,7 @@ enum AlertSynth {
         return strain(a.indices.map { a[$0] + 0.3 * b[$0] }, by: 2.6)
     }
 
-    // MARK: Weather and ground
+    // MARK: Wind
 
     /// Hiss pushed through several bands of pitch at once. `level` says how loud
     /// each band is at each moment, which is what turns hiss into wind, a rumble
@@ -410,141 +425,6 @@ enum AlertSynth {
             var sum = 0.0
             for band in filters.indices { sum += filters[band].run(hiss) * level(band, t) }
             out[i] = sum
-        }
-        return out
-    }
-
-    /// A slow rise and fall between 0 and 1, `cycles` times over a sound `length` long.
-    private static func sway(_ t: Double, _ length: Double, cycles: Double, shift: Double = 0) -> Double {
-        0.5 + 0.5 * sin(2 * Double.pi * (cycles * t / length + shift))
-    }
-
-    private static func snowWind(length: Double) -> [Double] {
-        let shapes = [(260.0, 2.0), (480.0, 3.0), (820.0, 4.0), (1500.0, 14.0)]
-        return bands(shapes, length: length, seed: 41) { band, t in
-            let gust = 0.45 + 0.55 * sway(t, 10, cycles: 1)
-            switch band {
-            case 0: return 1.0 * gust
-            case 1: return 0.9 * gust * (0.4 + 0.6 * sway(t, 10, cycles: 2, shift: 0.3))
-            case 2: return 0.8 * gust * (0.2 + 0.8 * sway(t, 10, cycles: 3, shift: 0.6))
-            // The whistle through a gap, only at the top of a gust.
-            default: return 2.2 * pow(sway(t, 10, cycles: 1), 4) * (0.5 + 0.5 * sway(t, 10, cycles: 7))
-            }
-        }
-    }
-
-    private static func sleetRain(length: Double) -> [Double] {
-        let shapes = [(5200.0, 0.7), (2600.0, 1.0), (340.0, 2.0)]
-        var out = bands(shapes, length: length, seed: 43) { band, t in
-            switch band {
-            case 0: return 0.55 * (0.75 + 0.25 * sway(t, 8, cycles: 2))
-            case 1: return 0.35 * (0.6 + 0.4 * sway(t, 8, cycles: 3, shift: 0.4))
-            default: return 1.3 * (0.35 + 0.65 * sway(t, 8, cycles: 1, shift: 0.2))
-            }
-        }
-        // Pellets of ice hitting something hard.
-        var random = Noise(seed: 47)
-        var t = 0.0
-        while t < length {
-            let start = Int(t * sampleRate)
-            let pitch = 3200 + 1800 * random.next()
-            let weight = 0.25 + 0.2 * random.next()
-            for offset in 0..<Int(0.012 * sampleRate) where start + offset < out.count {
-                let since = Double(offset) / sampleRate
-                out[start + offset] += weight * sin(2 * Double.pi * pitch * since) * exp(-since / 0.0025)
-            }
-            t += 0.012 + 0.03 * abs(random.next())
-        }
-        return out
-    }
-
-    private static func desertWind(length: Double) -> [Double] {
-        let shapes = [(130.0, 1.2), (400.0, 2.0), (3600.0, 1.0), (6500.0, 1.5)]
-        return bands(shapes, length: length, seed: 53) { band, t in
-            let gust = 0.35 + 0.65 * sway(t, 10, cycles: 1, shift: 0.1)
-            switch band {
-            case 0: return 1.6 * (0.6 + 0.4 * sway(t, 10, cycles: 2))
-            case 1: return 0.9 * gust
-            // Sand in the air: it hisses loudest when the gust peaks.
-            case 2: return 0.5 * gust * gust
-            default: return 0.3 * gust * gust * (0.5 + 0.5 * sway(t, 10, cycles: 9))
-            }
-        }
-    }
-
-    private static func avalanche(seed: UInt64, k: Double) -> [Double] {
-        let length = 5.0 / k
-        let shapes = [(55.0, 1.0), (110.0, 1.2), (210.0, 1.5), (1900.0, 2.0)]
-        var out = bands(shapes, length: length, seed: 59 + seed, k: k) { band, t in
-            // Builds for two seconds, then rolls away.
-            let roll = t < 2 ? pow(t / 2, 1.6) : exp(-(t - 2) / 1.4)
-            switch band {
-            case 0: return 3.0 * roll
-            case 1: return 2.2 * roll
-            case 2: return 1.2 * roll * (0.6 + 0.4 * sin(2 * Double.pi * 9 * t))
-            // The crack as the slab lets go.
-            default: return 2.5 * exp(-abs(t - 0.12) / 0.03) + 0.25 * roll
-            }
-        }
-        // Blocks of snow and rock landing, thickest at the peak.
-        var random = Noise(seed: 61 + seed)
-        var t = 0.5
-        while t < length - 0.6 {
-            let start = Int(t * sampleRate)
-            let pitch = 48 + 30 * abs(random.next())
-            let weight = (t < 2 ? t / 2 : exp(-(t - 2) / 1.6)) * (1.2 + 0.6 * random.next())
-            for offset in 0..<Int(0.3 * sampleRate) where start + offset < out.count {
-                let since = Double(offset) / sampleRate
-                out[start + offset] += weight * 0.12 * sin(2 * Double.pi * pitch * since) * exp(-since / 0.07)
-            }
-            t += 0.07 + 0.18 * abs(random.next())
-        }
-        return out.map { tanh($0 * 6) }
-    }
-
-    private static func sandstorm(seed: UInt64, k: Double) -> [Double] {
-        let length = 5.0
-        let shapes = [(180.0, 1.0), (600.0, 1.2), (1700.0, 1.2), (4200.0, 1.2)]
-        return bands(shapes, length: length, seed: 67 + seed, k: k) { band, t in
-            // Far off and low at first; bright and loud as it arrives.
-            let near = min(1, t / 3.4)
-            let swell = pow(near, 2.2) * (t > 3.8 ? exp(-(t - 3.8) / 0.7) : 1)
-            let flutter = 0.7 + 0.3 * sin(2 * Double.pi * (6 + 5 * near) * t)
-            switch band {
-            case 0: return 2.4 * (0.25 + 0.75 * swell)
-            case 1: return 1.6 * swell * flutter
-            case 2: return 1.3 * swell * near * flutter
-            default: return 1.2 * swell * near * near
-            }
-        }
-    }
-
-    private static func iceCrack(seed: UInt64, k: Double, v: Int) -> [Double] {
-        let length = 2.8
-        let count = Int(length * sampleRate)
-        var random = Noise(seed: 71 + seed)
-        var snap = Filter(frequency: 2600 * k, q: 2)
-        var body = Filter(frequency: 900 * k, q: 3)
-        var out = [Double](repeating: 0, count: count)
-        let cracks = [[0.08, 0.55, 0.78, 1.5, 1.95], [0.1, 0.3, 1.1, 1.3, 1.42, 2.1], [0.08, 0.9, 1.7]][v]
-        var ping = 0.0
-        for i in 0..<count {
-            let t = Double(i) / sampleRate
-            var burst = 0.0, ring = 0.0
-            for (index, start) in cracks.enumerated() where t >= start {
-                let since = t - start
-                burst += exp(-since / 0.012) * (index == 0 ? 1.4 : 1)
-                // The long falling "pew" that travels through a sheet of ice.
-                if since < 0.5 {
-                    let pitch = (2200 * exp(-since / 0.09) + 260) * k
-                    ping += pitch / sampleRate
-                    ring += sin(2 * Double.pi * ping) * exp(-since / 0.16) * 0.5
-                }
-            }
-            let hiss = random.next() * burst
-            // The sheet groaning under your weight.
-            let groan = 0.25 * sin(2 * Double.pi * (72 + 10 * sin(2 * Double.pi * 0.9 * t)) * t) * min(1, t / 0.4)
-            out[i] = snap.run(hiss) * 3 + body.run(hiss) * 2 + ring + groan
         }
         return out
     }
@@ -585,27 +465,6 @@ enum AlertSynth {
             out[i] = tanh((buzz + crackle * (0.6 + 0.4 * hum)) * gate * 1.6)
         }
         return out
-    }
-
-    private static func flood(seed: UInt64, k: Double) -> [Double] {
-        let length = 4.0
-        let shapes = [(90.0, 1.0), (520.0, 0.8), (1300.0, 1.0), (2800.0, 1.0)]
-        var bubble = Noise(seed: 89 + seed)
-        var churn = 0.5, target = 0.5, next = 0.0
-        return bands(shapes, length: length, seed: 83 + seed, k: k) { band, t in
-            if band == 0, t >= next {
-                target = 0.3 + 0.7 * abs(bubble.next())
-                next = t + 0.05 + 0.04 * abs(bubble.next())
-            }
-            if band == 0 { churn += (target - churn) * 0.002 }
-            let surge = t < 1.6 ? pow(t / 1.6, 1.4) : exp(-(t - 1.6) / 1.5)
-            switch band {
-            case 0: return 2.2 * surge
-            case 1: return 1.4 * surge * churn
-            case 2: return 1.0 * surge * churn
-            default: return 0.7 * surge * surge
-            }
-        }
     }
 
     // MARK: Things that set off a sprint
@@ -776,22 +635,6 @@ enum AlertSynth {
             let t = Double(index) / sampleRate
             return Float(value * scale * min(1, t / 0.03) * min(1, (length - t) / fadeOut))
         }
-    }
-
-    /// Levels a sound made to repeat, and blends its end into its start so the
-    /// repeat can't be heard.
-    private static func finishLoop(length: Double, make: (Double) -> [Double]) -> [Float] {
-        let overlap = 1.0
-        let raw = make(length + overlap)
-        let count = Int(length * sampleRate), blend = Int(overlap * sampleRate)
-        var out = Array(raw[0..<count])
-        for i in 0..<blend {
-            let mix = Double(i) / Double(blend)
-            out[i] = raw[i] * mix + raw[count + i] * (1 - mix)
-        }
-        let peak = out.map { abs($0) }.max() ?? 1
-        let scale = peak > 0 ? 0.8 / peak : 0
-        return out.map { Float($0 * scale) }
     }
 
     /// The sound packed as a WAV file, ready to hand to an audio player.

@@ -1,6 +1,6 @@
 # Tenacity plots
 
-Every story Tenacity tells, sorted by **theme** (the mission), then **terrain**, then **time of day**.
+Every story Tenacity tells, sorted by **theme** (the mission), then **time of day**.
 
 | Theme | Narrator | Chased by | File |
 | --- | --- | --- | --- |
@@ -12,23 +12,23 @@ The lines that cut in when the chaser closes on the runner are the same in every
 
 ## How a plot is laid out
 
-Each theme has four terrains (classic, snow, sleet, desert) and each terrain tells a different story. Every story has the same shape, tied to how far the runner has got:
+Each theme tells one story. Every story has the same shape, tied to how far the runner has got:
 
 | Moment in the run | What it does |
 | --- | --- |
-| Start | The danger first, then the job and the distance. Quoted in full under each terrain as the opening line |
+| Start | The danger first, then the job and the distance. Quoted in full in each file as the opening line |
 | Quarter | A clue that something about the chase is not what it seems |
 | Halfway | The turn: the runner learns what the chase is really about |
 | Three quarters | The turn pays off or raises a last question |
 | Finish | The ending, which only happens because the runner got there |
 
-Under each terrain you will find:
+In each file you will find:
 
 - **Opening line**: the first thing the runner hears, word for word (for a 3 km run).
 - **The table**: the other four moments, a sentence or two each.
 - **Subplots**: the smaller threads that run alongside (the narrator's own story, running jokes, what the loot is).
 - **By day / By night**: what the time of day changes. The app picks day or night from the clock, or the runner can choose.
-- **Obstacles**: the four things that can set off a sprint on that terrain.
+- **Obstacles**: the four things that can set off a sprint.
 
 ## Rules every plot follows
 
@@ -41,4 +41,4 @@ Under each terrain you will find:
 
 ## Where this lives in the app
 
-The words themselves are in `Tenacity/Game/MissionLibrary.swift` (classic stories and everyday lines) and `Tenacity/Game/TerrainLibrary.swift` (snow, sleet and desert stories, obstacles and their day and night lines). These files are the outline; if a plot changes, change both.
+The words themselves are in `Tenacity/Game/MissionLibrary.swift`: the stories, the everyday lines, the day and night versions and the obstacles. These files are the outline; if a plot changes, change both.

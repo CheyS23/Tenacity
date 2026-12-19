@@ -13,9 +13,6 @@ final class AlertPlayer {
     private var clips: [Key: Data] = [:]
     private var players: [AlertSound: AVAudioPlayer] = [:]
     private var lastVersion: [AlertSound: Int] = [:]
-    private var loopPlayer: AVAudioPlayer?
-    private var loopSound: AlertSound?
-    private var loopVolume: Float = 0
     /// Changes whenever everything is stopped, so a sound that was still being
     /// made doesn't start playing afterwards.
     private var generation = 0
@@ -114,58 +111,9 @@ final class AlertPlayer {
         #endif
     }
 
-    // MARK: The weather under a run
-
-    /// Starts a sound that repeats until stopped, fading it in.
-    func startLoop(_ sound: AlertSound, volume: Float) {
-        guard loopSound != sound || loopPlayer == nil else {
-            setLoopVolume(volume)
-            resumeLoop()
-            return
-        }
-        stopLoop()
-        loopSound = sound
-        loopVolume = volume
-        let started = generation
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            guard let data = self?.clip(sound, 0) else { return }
-            DispatchQueue.main.async {
-                guard let self, self.generation == started, self.loopSound == sound,
-                      let player = try? AVAudioPlayer(data: data) else { return }
-                player.numberOfLoops = -1
-                player.volume = 0
-                player.play()
-                player.setVolume(self.loopVolume, fadeDuration: 2)
-                self.loopPlayer = player
-                #if DEBUG
-                print("[Alert] looping \(sound.rawValue) at volume \(String(format: "%.2f", self.loopVolume))")
-                #endif
-            }
-        }
-    }
-
-    func setLoopVolume(_ volume: Float, fade: TimeInterval = 0.4) {
-        loopVolume = volume
-        loopPlayer?.setVolume(volume, fadeDuration: fade)
-    }
-
-    func pauseLoop() { loopPlayer?.pause() }
-
-    func resumeLoop() {
-        guard let loopPlayer, !loopPlayer.isPlaying else { return }
-        loopPlayer.play()
-    }
-
-    func stopLoop() {
-        loopPlayer?.stop()
-        loopPlayer = nil
-        loopSound = nil
-    }
-
     func stop() {
         generation += 1
         players.values.forEach { $0.stop() }
         players = [:]
-        stopLoop()
     }
 }

@@ -94,13 +94,13 @@ enum VoiceTakes {
     ]
 
     /// Every line of this mission that can be recorded, as it is told on this
-    /// terrain at this time of day, grouped by the moment it belongs to.
-    static func script(for mission: Mission, at time: TimeOfDay, terrain: Terrain) -> [ScriptSection] {
+    /// time of day, grouped by the moment it belongs to.
+    static func script(for mission: Mission, at time: TimeOfDay) -> [ScriptSection] {
         var seen = Set<String>()
         return outline.compactMap { part in
             var lines: [ScriptLine] = []
             for kind in part.kinds {
-                for template in mission.lines(for: kind, at: time, terrain: terrain) {
+                for template in mission.lines(for: kind, at: time) {
                     let text = Commentator.fill(template, with: fixedValues)
                     // A placeholder left over means a live number: not recordable.
                     guard !text.contains("{"), seen.insert(text).inserted else { continue }

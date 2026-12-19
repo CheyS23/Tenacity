@@ -16,11 +16,10 @@ struct BriefingView: View {
     @State private var showStudio = false
     @State private var takeCount = 0
     @State private var scene = SceneSetting.saved
-    @State private var terrain = Terrain.saved
     @State private var useMiles = Units.useMiles
     @State private var musicOn = MusicBed.isEnabled
     @State private var alertsOn = AlertSound.isEnabled
-    @State private var terrainSoundsOn = Terrain.soundsEnabled
+    @State private var obstacleSoundsOn = Obstacle.soundsEnabled
     /// True when this screen was opened from a friend's invite link.
     @State private var invited = false
     private let alertSample = AlertPlayer()
@@ -48,7 +47,7 @@ struct BriefingView: View {
                 howItWorks
                 premiumCard
                 scenePicker
-                terrainPicker
+                obstacleCard
                 musicToggle
                 if !mission.alerts.isEmpty { alertToggle }
                 lengthPicker
@@ -75,7 +74,7 @@ struct BriefingView: View {
             AIVoiceSettingsView()
         }
         .sheet(isPresented: $showStudio, onDismiss: { takeCount = VoiceTakes.count(missionID: mission.id) }) {
-            VoiceStudioView(mission: mission, time: scene.timeOfDay, terrain: terrain)
+            VoiceStudioView(mission: mission, time: scene.timeOfDay)
         }
     }
 
@@ -366,58 +365,29 @@ struct BriefingView: View {
         .card()
     }
 
-    /// Saves the terrain and plays one of its obstacles being called.
-    private var terrainChoice: Binding<Terrain> {
-        Binding(
-            get: { terrain },
-            set: { newTerrain in
-                terrain = newTerrain
-                Terrain.saved = newTerrain
-                playSample(.sprintStart)
-            }
-        )
-    }
-
-    private var terrainPicker: some View {
+    /// What sets off a sprint in this mission, and whether it is heard.
+    private var obstacleCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("TERRAIN").font(.label).tracking(1.5).foregroundStyle(Theme.dim)
-                Spacer()
-                Label(terrain.label, systemImage: terrain.symbol)
-                    .font(.footnote.weight(.semibold))
-            }
-            Picker("Terrain", selection: terrainChoice) {
-                ForEach(Terrain.allCases) { option in
-                    Text(option.label).tag(option)
-                }
-            }
-            .pickerStyle(.segmented)
-            Text("Sprint from: " + mission.obstacles(on: terrain).map { $0.name.lowercased() }.joined(separator: ", ") + ".")
+            Text("OBSTACLES").font(.label).tracking(1.5).foregroundStyle(Theme.dim)
+            Text("Sprint from: " + mission.obstacles.map { $0.name.lowercased() }.joined(separator: ", ") + ".")
                 .font(.footnote.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
-            Text("The terrain changes the story, what gets in your way and what \(mission.commentator.components(separatedBy: ",").first ?? "the commentator") has to say about it. It doesn't make the run harder or easier.")
-                .font(.footnote)
-                .foregroundStyle(Theme.dim)
-                .fixedSize(horizontal: false, vertical: true)
-            Toggle(isOn: $terrainSoundsOn) {
+            Toggle(isOn: $obstacleSoundsOn) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Terrain sounds").font(.subheadline.weight(.bold))
-                    Text(terrain.ambience == nil
-                         ? "Each obstacle has its own sound as its sprint starts."
-                         : "The weather plays quietly under the run, and each obstacle has its own sound as its sprint starts.")
+                    Text("Obstacle sounds").font(.subheadline.weight(.bold))
+                    Text("Each obstacle has its own sound as its sprint starts.")
                         .font(.footnote)
                         .foregroundStyle(Theme.dim)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .tint(mission.accent)
-            .onChange(of: terrainSoundsOn) { _, isOn in
-                Terrain.soundsEnabled = isOn
+            .onChange(of: obstacleSoundsOn) { _, isOn in
+                Obstacle.soundsEnabled = isOn
                 if !isOn { alertSample.stop() }
             }
-            if terrainSoundsOn {
-                previewButton("Hear this terrain", symbol: "ear.fill",
-                              sounds: [terrain.ambience].compactMap { $0 } + mission.obstacles(on: terrain).compactMap(\.sound))
+            if obstacleSoundsOn {
+                previewButton("Hear the obstacles", symbol: "ear.fill", sounds: mission.obstacles.compactMap(\.sound))
             }
         }
         .card()
@@ -516,21 +486,19 @@ struct BriefingView: View {
 
     // MARK: Invites
 
-    /// Sets this screen up the way the friend's run was: same terrain, and the
-    /// closest length on offer in this runner's own units.
+    /// Sets this screen up the way the friend's run was: the closest length on
+    /// offer in this runner's own units.
     private func applyInvite() {
         guard let invite = RunInvite.pending, invite.missionID == mission.id else { return }
         RunInvite.pending = nil
         invited = true
-        terrain = invite.terrain
-        Terrain.saved = invite.terrain
         lengthInUnits = lengths.min {
             abs($0 * Units.metersPerUnit - invite.meters) < abs($1 * Units.metersPerUnit - invite.meters)
         } ?? lengthInUnits
     }
 
     private var inviteBanner: some View {
-        Label("A friend invited you to this run. It's set to the same distance and terrain as theirs.",
+        Label("A friend invited you to this run. It's set to the same distance as theirs.",
               systemImage: "person.2.fill")
             .font(.footnote.weight(.semibold))
             .fixedSize(horizontal: false, vertical: true)
@@ -538,10 +506,10 @@ struct BriefingView: View {
     }
 
     private var inviteCard: some View {
-        let sending = RunInvite(missionID: mission.id, meters: goal, terrain: terrain)
+        let sending = RunInvite(missionID: mission.id, meters: goal)
         return VStack(alignment: .leading, spacing: 12) {
             Text("RUN IT WITH A FRIEND").font(.label).tracking(1.5).foregroundStyle(Theme.dim)
-            Text("Send a friend this exact run: \(mission.title), \(Units.goal(goal)), \(terrain.label.lowercased()) terrain. You each run it wherever you are, then compare how you did.")
+            Text("Send a friend this exact run: \(mission.title), \(Units.goal(goal)). You each run it wherever you are, then compare how you did.")
                 .font(.footnote)
                 .foregroundStyle(Theme.dim)
                 .fixedSize(horizontal: false, vertical: true)
@@ -565,7 +533,7 @@ struct BriefingView: View {
         for sound in sounds where !seen.contains(sound) { seen.append(sound) }
         for (index, sound) in seen.enumerated() {
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 3.2) {
-                alertSample.play(sound, volume: sound.loops ? 0.5 : 0.8)
+                alertSample.play(sound, volume: 0.8)
             }
         }
     }

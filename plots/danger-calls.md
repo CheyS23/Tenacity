@@ -1,6 +1,6 @@
 # Danger calls
 
-What each narrator says as the chaser closes in, step by step. These are not part of any one plot: they cut into whatever is being said, in every story, on every terrain.
+What each narrator says as the chaser closes in, step by step. These are not part of any one plot: they cut into whatever is being said, in every story.
 
 ## How the danger builds
 

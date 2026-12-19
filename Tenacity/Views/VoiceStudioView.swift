@@ -5,14 +5,13 @@ import SwiftUI
 struct VoiceStudioView: View {
     let mission: Mission
     let time: TimeOfDay
-    let terrain: Terrain
 
     @Environment(\.dismiss) private var dismiss
     @StateObject private var recorder = VoiceRecorder()
     @State private var useTakes = VoiceTakes.isEnabled
 
     private var sections: [ScriptSection] {
-        VoiceTakes.script(for: mission, at: time, terrain: terrain)
+        VoiceTakes.script(for: mission, at: time)
     }
 
     private var narrator: String {
@@ -76,7 +75,7 @@ struct VoiceStudioView: View {
             }
             .tint(mission.accent)
             .onChange(of: useTakes) { _, on in VoiceTakes.isEnabled = on }
-            Text("Lines with a live number in them (the gap, your pace, your \(mission.loot)) stay with the phone's voice, and so do any lines you haven't recorded. These are the lines for \(terrain == .standard ? "the classic setting" : terrain.rawValue), by \(time.label.lowercased()).")
+            Text("Lines with a live number in them (the gap, your pace, your \(mission.loot)) stay with the phone's voice, and so do any lines you haven't recorded. These are the lines as told by \(time.label.lowercased()).")
                 .font(.footnote)
                 .foregroundStyle(Theme.dim)
                 .fixedSize(horizontal: false, vertical: true)

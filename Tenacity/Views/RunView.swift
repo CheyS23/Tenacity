@@ -101,12 +101,6 @@ struct RunView: View {
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Theme.dim)
                 .accessibilityLabel("\(session.timeOfDay.label) story")
-            if session.terrain != .standard {
-                Image(systemName: session.terrain.symbol)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Theme.dim)
-                    .accessibilityLabel("\(session.terrain.label) terrain")
-            }
             Text(phaseLabel)
                 .font(.label)
                 .tracking(1.2)

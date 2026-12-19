@@ -18,27 +18,28 @@ pace and your loot multiplies, and every few minutes you have to sprint.
   game running in a browser, with the same rules, lines and sound effects. A slider
   stands in for your legs.
 - **[Demo video](https://cheys23.github.io/Tenacity/demo/tenacity-demo.mp4)** (2 minutes,
-  with sound): the iPhone app in the iOS Simulator. It plays the terrain sounds, then
-  a run of The Landing in the snow: the opening of the story, a sprint, the twist at
-  the halfway mark and the ending. It is cut down from a longer run, and was recorded
-  before the stories were shortened, so the wording in it is the older, longer one.
-- **[The plots](plots/README.md)**: every story the app tells, sorted by mission,
-  terrain and time of day.
+  with sound): the iPhone app in the iOS Simulator, running Dead City twice. First a
+  clean run: the opening, a sprint won, and the finish with grade S (every sprint
+  won, never caught). Then a rough one: the horde closes in, catches the runner
+  twice and takes rations, and the run ends with grade C.
+- **[The plots](plots/README.md)**: every story the app tells, sorted by mission
+  and time of day.
 
 ## Screenshots
 
 <p>
   <img src="docs/screenshots/home-five-and-two.png" width="140" alt="Home screen with a 1-day streak, today's free power-ups (Slow times 5, Stop times 2), and the Dead City and The Landing missions">
   <img src="docs/screenshots/dead-city-short-briefing.png" width="140" alt="Briefing for Dead City: the horde is on your heels and the only cure is in your backpack, with a Female or Male commentator voice choice">
-  <img src="docs/screenshots/terrain-sounds.png" width="140" alt="Settings for terrain sounds with a Hear this terrain button, mission music and alert sounds">
+  <img src="docs/screenshots/obstacles-and-sounds.png" width="140" alt="The briefing's settings: the obstacles that set off a sprint, with buttons to hear them, the horde and the warning sounds">
   <img src="docs/screenshots/dead-city-opening-run.png" width="140" alt="The first seconds of a Dead City run: Sergeant Finch opens with The horde is right behind you, and free Slow and Stop buttons show how many are left">
-  <img src="docs/screenshots/snow-sprint-obstacle.png" width="140" alt="A sprint from a roof avalanche in the snow, with 6 seconds left">
+  <img src="docs/screenshots/dead-city-sprint.png" width="140" alt="A sprint in Dead City, set off by a fast one, with 20 seconds on the clock">
   <img src="docs/screenshots/voice-choices.png" width="140" alt="The commentator voice choices: Female or Male, a tone, Add AI voices, and Record your own voice">
   <img src="docs/screenshots/record-your-voice.png" width="140" alt="The Record your voice screen for Dead City: read each of Sarge's lines into the microphone, with a note on how to say it and a Record button under every line">
-  <img src="docs/screenshots/mission-complete.png" width="140" alt="Mission complete for The Landing: grade S, a 1-day streak, 1 km in 3:24 and both sprints won">
+  <img src="docs/screenshots/clean-run-grade-s.png" width="140" alt="The end of a clean Dead City run: grade S, all 3 sprints won, never caught, 200 rations">
+  <img src="docs/screenshots/rough-run-grade-c.png" width="140" alt="The end of a rough Dead City run: grade C, 2 of 4 sprints won, caught twice, 99 rations">
 </p>
 
-Pick a mission, choose the commentator's voice, the terrain and kilometres or miles,
+Pick a mission, choose the commentator's voice and kilometres or miles,
 then run: sprint when an obstacle appears, and the commentator reacts to how it went.
 
 ## What's in it
@@ -49,13 +50,13 @@ then run: sprint when an obstacle appears, and the commentator reacts to how it 
 - **Stories with a plot**: each run opens with the danger and the job in two
   sentences ("The horde is right behind you, and you're carrying the only cure there
   is!"), said as a warning. Then comes a twist at the halfway mark that changes what
-  the chase means, and an ending the runner causes. Every beat is short: under 60 words. Each terrain tells a different story, and each changes again by day and by
-  night: twelve stories in all, outlined in the [plots folder](plots/README.md).
+  the chase means, and an ending the runner causes. Every beat is short: under 60 words, and each story is told differently by day and
+  by night. They are outlined in the [plots folder](plots/README.md).
 - **A commentator on your side**: urgent when it matters, never belittling. A missed
   sprint gets "we'll get the next one". Lines wait for the one before to finish, with
   a breath between them, and a story line that was interrupted picks up where it left off.
 - **Sound first, then the voice**: the commentator never talks over a sound effect.
-  A siren, the horde alarm or an avalanche is heard first, and the call comes when
+  A siren, the horde alarm or a car alarm is heard first, and the call comes when
   it is over. A growl close behind is left to finish before the next remark; only a
   danger call cuts in, and it fades the sound out first.
 - **Danger that builds**: when the chaser starts to gain, the commentator says so low
@@ -83,36 +84,36 @@ then run: sprint when an obstacle appears, and the commentator reacts to how it 
   Recordings stay on the phone.
 - **Day and night**: each story is told differently by day and by night,
   following the clock or set by hand.
-- **Terrain**: run any mission in its classic setting or through snow, sleet or
-  desert. Each terrain has its own story, its own obstacles to sprint from (an
-  avalanche, black ice, a sandstorm) and its own commentary, and the obstacle shows
-  on the sprint banner.
-- **Terrain sounds**: a snowstorm, icy rain or desert wind plays quietly under the
-  run, and each obstacle makes its own sound as its sprint starts: an avalanche
-  rumbling down, a sandstorm arriving, ice cracking, a flood, a stampede with hooves
-  and bellowing cattle. The briefing has a button to hear them and a switch to turn
-  them off.
+- **Obstacles**: every few minutes something sets off a 20-second sprint (a car
+  alarm, a fast one, a tractor beam, a stampede), named on the sprint banner. Each
+  has its own sound as its sprint starts, with a button in the briefing to hear them
+  and a switch to turn them off.
+- **How a run ends**: every finished run gets a grade. S is every sprint won and
+  never caught, A is never caught, B is caught once, C is caught more than that.
+  Being caught costs a quarter of your loot each time.
 - **Kilometres or miles**: one switch changes every distance and pace, on screen
   and spoken. In miles, the chaser's gap is given in yards.
 - **Music**: a generated score per mission that dips under the commentator and
   builds as the chaser closes in. If your own music (Spotify, Apple Music or any
   other app) is already playing when you start, it keeps playing and the score
   stays off.
-- **Alert sounds** (Dead City and The Landing): a siren, an ambulance or a low
-  horde alarm in Dead City, and a deep alien roar in The Landing, sound when a
-  sprint starts or the chaser is on you. They pause your own music until the danger
+- **Alert sounds** (Dead City and The Landing): an air-raid siren (one slow wail
+  that climbs and sinks, echoing across the city), an ambulance or a low horde
+  alarm in Dead City, and a deep alien roar in The Landing, sound when a sprint
+  starts or the chaser is on you. They pause your own music until the danger
   has passed, then it carries on. The briefing has buttons to hear each sound, and
   a switch to turn them off. The same clip never plays twice running.
 - **Real zombie voices** (Dead City): the zombies are recordings of people, released
-  as CC0 on OpenGameArt. One calls out at the first sign the horde is gaining; moans
-  and calls are heard behind you as it approaches; one is at your shoulder when a
+  as CC0 on OpenGameArt. Calls go up at the first sign the horde is gaining; moans
+  and calls, each over three seconds long and growing louder, are heard behind
+  you as it approaches; one is at your shoulder when a
   sprint is lost; and several pile on when you are caught. Authors and sources are
-  in [CREDITS.md](CREDITS.md). The alien sounds, sirens, footsteps, weather and
-  music are generated by code and are placeholders.
+  in [CREDITS.md](CREDITS.md). The alien sounds, sirens, footsteps, obstacle sounds
+  and music are generated by code and are placeholders.
 - **Daily streak**: run on consecutive days to build a streak, shown on the home
   screen and after each run.
-- **Invite a friend**: share a link that opens the same mission, distance and
-  terrain on a friend's phone. It needs the app installed there; running together
+- **Invite a friend**: share a link that opens the same mission and distance
+  on a friend's phone. It needs the app installed there; running together
   live is not built yet.
 - **Demo mode**: a slider stands in for your legs so a run can be tried at a desk.
 - **History**: finished runs are saved on the phone with a grade.
@@ -132,7 +133,7 @@ ElevenLabs key into the app; nothing else needs setting up.
 ## Layout
 
 - `docs` holds the live page: the web demo, the demo video and the screenshots.
-- `plots` holds the story outlines, by mission, terrain and time of day.
+- `plots` holds the story outlines, by mission and time of day.
 - `Tenacity/Sounds` holds the recorded zombie voices; `CREDITS.md` says whose they are.
 - `Tenacity/Game` holds the rules, missions, commentary, voices and music.
 - `Tenacity/Views` holds the screens.

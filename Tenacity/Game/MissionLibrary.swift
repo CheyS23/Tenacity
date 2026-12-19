@@ -8,7 +8,7 @@ import SwiftUI
 //
 // Every mission tells a story across the run: what's at stake in the opening, a
 // turn at the halfway mark that changes what the chase means, and a payoff at the
-// finish. Each terrain tells its own version (see TerrainLibrary).
+// finish.
 //
 // The commentator is always on the runner's side. Urgent, yes; never belittling.
 // A missed sprint or a slower stretch gets encouragement, not a telling-off.
@@ -207,7 +207,13 @@ extension Mission {
                 ]
             ]
         ],
-        terrains: deadCityTerrains,
+        // The things that set off a sprint.
+        obstacles: [
+            Obstacle("Car alarm", "car.fill", "Sprint! Sprint! Car alarm! Every one of them just turned around! {seconds} seconds! Now! Now! Now!"),
+            Obstacle("Fast one", "figure.run", "Runner! A fast one! On your left! Sprint! {seconds} seconds! Go! Go!"),
+            Obstacle("Subway swarm", "tram.fill", "They're pouring out of the subway! Sprint! {seconds} seconds! Flat out! Go!"),
+            Obstacle("Roadblock", "exclamationmark.triangle.fill", "The roadblock's coming down! Get through it! Sprint! {seconds} seconds! You can make it! Run!")
+        ],
         alerts: [
             .sprintStart: [.siren, .ambulance],
             // The first sign the horde is gaining: one of them calls out.
@@ -394,7 +400,13 @@ extension Mission {
                 ]
             ]
         ],
-        terrains: theLandingTerrains,
+        // The things that set off a sprint.
+        obstacles: [
+            Obstacle("Tractor beam", "rays", "Sprint! Sprint! Tractor beam! It's sweeping the road! {seconds} seconds! Now! Now! Now!"),
+            Obstacle("Scout", "dot.radiowaves.left.and.right", "Scout! A little fast one! On your right! Sprint! {seconds} seconds! Go! Go!"),
+            Obstacle("Crop circle", "circle.dashed", "The corn's flattening! A circle, right around you! Get out of it! Sprint! {seconds} seconds! Flat out! Go!"),
+            Obstacle("Stampede", "exclamationmark.triangle.fill", "Stampede! The cows have had enough! Here they come! Sprint! {seconds} seconds! Stay ahead of them! Run!")
+        ],
         alerts: [
             .sprintStart: [.squawk],
             .chaserCritical: [.squawk],
@@ -582,6 +594,12 @@ extension Mission {
                 ]
             ]
         ],
-        terrains: stationZeroTerrains
+        // The things that set off a sprint.
+        obstacles: [
+            Obstacle("Blast door", "lock.fill", "Sprint! Now! A blast door is closing. {seconds} seconds! I am holding it as long as I can. Go!"),
+            Obstacle("Losing air", "wind", "Sprint! This section is losing air. {seconds} seconds! There is plenty in the next one. Go!"),
+            Obstacle("Laser grid", "rays", "Sprint! The laser grid is powering up. {seconds} seconds! You can be through before it does. Go!"),
+            Obstacle("Gravity failure", "arrow.up.arrow.down", "Sprint! Gravity is failing. {seconds} seconds! While the floor is still a floor. Go!")
+        ]
     )
 }

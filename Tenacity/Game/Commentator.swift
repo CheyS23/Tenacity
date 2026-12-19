@@ -71,7 +71,6 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     private let synthesizer = AVSpeechSynthesizer()
     private var mission: Mission?
     private var timeOfDay = TimeOfDay.day
-    private var terrain = Terrain.standard
     private var lastObstacle: Obstacle?
     private var voice: AVSpeechSynthesisVoice?
     private var baseRate: Float = AVSpeechUtteranceDefaultSpeechRate
@@ -125,10 +124,9 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         isSpeaking ? 0 : Date().timeIntervalSince(lastFinished)
     }
 
-    func configure(for mission: Mission, at time: TimeOfDay = SceneSetting.saved.timeOfDay, terrain: Terrain = Terrain.saved) {
+    func configure(for mission: Mission, at time: TimeOfDay = SceneSetting.saved.timeOfDay) {
         self.mission = mission
         timeOfDay = time
-        self.terrain = terrain
         voice = VoiceCatalog.voice(for: mission)
         baseRate = mission.voiceRate
         basePitch = mission.voicePitch + VoiceCatalog.tone(for: mission).pitchOffset
@@ -191,7 +189,7 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         let kinds = urgentFirst + LineKind.allCases.filter { !urgentFirst.contains($0) }
         var requests: [AISpeechRequest] = []
         for kind in kinds {
-            for template in mission.lines(for: kind, at: timeOfDay, terrain: terrain) {
+            for template in mission.lines(for: kind, at: timeOfDay) {
                 let text = Self.fill(template, with: values)
                 guard !text.contains("{") else { continue }
                 requests.append(aiRequest(for: text, delivery: kind.delivery, voiceID: voiceID))
@@ -204,7 +202,7 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     /// Picks one of the mission's lines for this moment (avoiding an immediate
     /// repeat) and fills in the live numbers.
     func line(_ kind: LineKind, mission: Mission, values: [String: String]) -> String {
-        let options = mission.lines(for: kind, at: timeOfDay, terrain: terrain)
+        let options = mission.lines(for: kind, at: timeOfDay)
         guard !options.isEmpty else { return "" }
         var pool = Array(options.indices)
         if VoiceTakes.isEnabled {
@@ -221,9 +219,9 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         return Self.fill(options[index], with: values)
     }
 
-    /// Picks the next thing to sprint from on this terrain, never the same one twice running.
+    /// Picks the next thing to sprint from, never the same one twice running.
     func nextObstacle(for mission: Mission) -> Obstacle? {
-        var options = mission.obstacles(on: terrain)
+        var options = mission.obstacles
         if options.count > 1, let last = lastObstacle {
             options.removeAll { $0 == last }
         }

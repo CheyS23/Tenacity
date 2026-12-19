@@ -1,22 +1,20 @@
 import Foundation
 
-/// A run set up to send to a friend: the same mission, distance and terrain.
+/// A run set up to send to a friend: the same mission and distance.
 /// It travels as a link the app can open, e.g.
-/// `tenacity://run?mission=dead-city&meters=3000&terrain=snow`.
+/// `tenacity://run?mission=dead-city&meters=3000`.
 struct RunInvite: Equatable {
     let missionID: String
     /// Mission length in meters.
     let meters: Double
-    let terrain: Terrain
 
     /// An invite that has just been opened and is waiting for its briefing screen
     /// to pick it up.
     static var pending: RunInvite?
 
-    init(missionID: String, meters: Double, terrain: Terrain) {
+    init(missionID: String, meters: Double) {
         self.missionID = missionID
         self.meters = meters
-        self.terrain = terrain
     }
 
     /// Reads an invite link. Anything that isn't a well-formed invite is ignored.
@@ -28,7 +26,6 @@ struct RunInvite: Equatable {
               let meters = value("meters").flatMap(Double.init), (500...50_000).contains(meters) else { return nil }
         missionID = id
         self.meters = meters
-        terrain = value("terrain").flatMap(Terrain.init(rawValue:)) ?? .standard
     }
 
     var mission: Mission? { Mission.all.first { $0.id == missionID } }
@@ -39,8 +36,7 @@ struct RunInvite: Equatable {
         parts.host = "run"
         parts.queryItems = [
             URLQueryItem(name: "mission", value: missionID),
-            URLQueryItem(name: "meters", value: String(Int(meters.rounded()))),
-            URLQueryItem(name: "terrain", value: terrain.rawValue)
+            URLQueryItem(name: "meters", value: String(Int(meters.rounded())))
         ]
         return parts.url ?? URL(fileURLWithPath: "/")
     }
@@ -49,14 +45,7 @@ struct RunInvite: Equatable {
     var message: String {
         let title = mission?.title ?? "a mission"
         let chaser = mission?.chaser ?? "something"
-        let ground: String
-        switch terrain {
-        case .standard: ground = ""
-        case .snow: ground = ", through the snow"
-        case .sleet: ground = ", through the sleet"
-        case .desert: ground = ", across the desert"
-        }
-        return "Run \(title) with me on Tenacity: \(Units.goal(meters))\(ground), with \(chaser) behind us. "
+        return "Run \(title) with me on Tenacity: \(Units.goal(meters)), with \(chaser) behind us. "
             + "Same mission, same distance. Let's see who does better.\n\(url.absoluteString)"
     }
 }
