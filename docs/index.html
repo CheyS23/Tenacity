@@ -250,6 +250,7 @@
       <div class="feature"><h3>Three missions</h3><p>Dead City (zombies), The Landing (aliens) and Station Zero (a failing space station), each with its own commentator, chaser and loot, and a short story that opens with the danger and turns at the halfway mark.</p></div>
       <div class="feature"><h3>A game that reacts</h3><p>An adaptive pace baseline, a chaser gap, loot with a multiplier, and 20-second sprints with a spoken countdown. Slow down and the warnings build: low and early, then urgent, then an alarm when it is on you.</p></div>
       <div class="feature"><h3>Terrain and time of day</h3><p>Snow, sleet and desert each tell a different story, with their own obstacles, weather sounds and ending. Every story changes again by day and by night.</p></div>
+      <div class="feature"><h3>Real zombie voices</h3><p>Dead City's zombies are recordings of people (CC0, from OpenGameArt): a call when the horde starts to gain, moans as it approaches, and a pile of them when you are caught. <a href="https://github.com/CheyS23/Tenacity/blob/main/CREDITS.md">Credits</a>.</p></div>
       <div class="feature"><h3>Works with your music</h3><p>Spotify or any other app keeps playing. Sirens and alarms pause it while the danger lasts, then it carries on. The commentator never talks over a sound effect: the sound is heard first, then the call.</p></div>
       <div class="feature"><h3>Reasons to come back</h3><p>A daily streak, 5 free Slows and 2 free Stops every day, and an invite link that sets a friend up with the same run.</p></div>
       <div class="feature"><h3>Kilometres or miles</h3><p>One switch changes every distance and pace, on screen and spoken.</p></div>
@@ -298,7 +299,10 @@
   var GOAL = 1000, MAX_GAP = 100, MILE = 1609.344;
   var miles = /^en-US$/i.test(navigator.language || "");
   var SOUNDS = {
-    "dead-city": { sprintStart: ["siren", "ambulance"], chaserCritical: ["hordeAlarm"], caught: ["hordeAlarm"], close: ["growl", "shuffle", "groan"] },
+    // Dead City's zombies are recordings (CC0, from OpenGameArt): a call at the
+    // first sign they are gaining, moans and calls as they approach, one at the
+    // shoulder for a lost sprint, and a pile of them when the runner is caught.
+    "dead-city": { sprintStart: ["siren", "ambulance"], chaserNear: ["zombieCall"], chaserCritical: ["hordeAlarm"], sprintFail: ["zombieSnarl"], caught: ["zombieAttack"], close: ["zombieMoan", "zombieCall", "zombieMoan", "shuffle"] },
     "the-landing": { sprintStart: ["squawk"], chaserCritical: ["squawk"], caught: ["squawk"], close: ["clicks", "clicks", "squawk"] }
   };
   var HIGH = { caught: 1, chaserCritical: 1, chaserClose: 1, pullAway: 1, sprintStart: 1, sprintBehind: 1, sprintCountdown: 1, sprintWin: 1, sprintFail: 1, finish: 1, finalStretch: 1, intro: 1, powerSlow: 1, powerFreeze: 1, powerSlowFree: 1, powerFreezeFree: 1 };
@@ -604,7 +608,9 @@
     loopGain.gain.setTargetAtTime(speaking ? 0.09 : 0.22, ctx.currentTime, 0.25);
   }
   // How long each sound is, in seconds, so the commentator can wait for it.
-  var LEN = { "ambulance-0": 2.7, "ambulance-1": 3.3, "ambulance-2": 2.3, "avalanche-0": 5.0, "avalanche-1": 5.7, "avalanche-2": 4.4, "beam-0": 3.6, "beam-1": 4.2, "beam-2": 3.0, "carAlarm-0": 3.2, "carAlarm-1": 3.8, "carAlarm-2": 2.6, "clicks-0": 2.8, "clicks-1": 3.3, "clicks-2": 2.2, "flood-0": 4.0, "flood-1": 4.0, "flood-2": 4.0, "groan-0": 2.6, "groan-1": 3.2, "groan-2": 2.1, "growl-0": 1.9, "growl-1": 1.4, "growl-2": 2.5, "gust-0": 3.6, "gust-1": 4.1, "gust-2": 3.2, "hordeAlarm-0": 4.6, "hordeAlarm-1": 5.2, "hordeAlarm-2": 4.0, "iceCrack-0": 2.8, "iceCrack-1": 2.8, "iceCrack-2": 2.8, "sandstorm-0": 5.0, "sandstorm-1": 5.0, "sandstorm-2": 5.0, "shuffle-0": 3.0, "shuffle-1": 3.4, "shuffle-2": 2.6, "siren-0": 2.4, "siren-1": 2.9, "siren-2": 2.0, "squawk-0": 2.3, "squawk-1": 2.9, "squawk-2": 1.8, "stampede-0": 5.2, "stampede-1": 6.0, "stampede-2": 4.6, "zap-0": 2.4, "zap-1": 2.4, "zap-2": 2.4 };
+  var LEN = { "ambulance-0": 2.7, "ambulance-1": 3.3, "ambulance-2": 2.3, "avalanche-0": 5.0, "avalanche-1": 5.7, "avalanche-2": 4.4, "beam-0": 3.6, "beam-1": 4.2, "beam-2": 3.0, "carAlarm-0": 3.2, "carAlarm-1": 3.8, "carAlarm-2": 2.6, "clicks-0": 2.8, "clicks-1": 3.3, "clicks-2": 2.2, "flood-0": 4.0, "flood-1": 4.0, "flood-2": 4.0, "gust-0": 3.6, "gust-1": 4.1, "gust-2": 3.2, "hordeAlarm-0": 4.6, "hordeAlarm-1": 5.2, "hordeAlarm-2": 4.0, "iceCrack-0": 2.8, "iceCrack-1": 2.8, "iceCrack-2": 2.8, "sandstorm-0": 5.0, "sandstorm-1": 5.0, "sandstorm-2": 5.0, "shuffle-0": 3.0, "shuffle-1": 3.4, "shuffle-2": 2.6, "siren-0": 2.4, "siren-1": 2.9, "siren-2": 2.0, "squawk-0": 2.3, "squawk-1": 2.9, "squawk-2": 1.8, "stampede-0": 5.2, "stampede-1": 6.0, "stampede-2": 4.6, "zap-0": 2.4, "zap-1": 2.4, "zap-2": 2.4, "zombieAttack-0": 2.2, "zombieAttack-1": 2.1, "zombieAttack-2": 2.6, "zombieCall-0": 1.0, "zombieCall-1": 1.1, "zombieCall-2": 1.1, "zombieCall-3": 1.2, "zombieCall-4": 1.3, "zombieCall-5": 1.5, "zombieMoan-0": 2.7, "zombieMoan-1": 2.6, "zombieMoan-2": 2.3, "zombieMoan-3": 0.9, "zombieMoan-4": 0.9, "zombieMoan-5": 3.0, "zombieMoan-6": 0.9, "zombieSnarl-0": 0.8, "zombieSnarl-1": 0.8, "zombieSnarl-2": 0.8, "zombieSnarl-3": 0.6 };
+  // The recorded sounds come in more than three versions.
+  var COUNT = { zombieMoan: 7, zombieCall: 6, zombieSnarl: 4, zombieAttack: 3 };
   var soundEnds = 0, obstacleDue = null, sounding = [], trace = [], sprintCallUntil = 0;
   // A record of what sounded and what was said, and when, for checking that they never overlap.
   function note(what, detail) { trace.push({ at: Date.now(), what: what, detail: detail }); if (trace.length > 400) trace.shift(); }
@@ -627,8 +633,8 @@
   function play(name, volume, limit) {
     if (!soundOn) return 0;
     // Each sound has three versions; the same one never plays twice running.
-    var v = Math.floor(Math.random() * 3);
-    if (v === lastVersion[name]) v = (v + 1) % 3;
+    var count = COUNT[name] || 3, v = Math.floor(Math.random() * count);
+    if (v === lastVersion[name]) v = (v + 1) % count;
     lastVersion[name] = v;
     var key = name + "-" + v;
     var a = audio[key] || (audio[key] = new Audio("sounds/" + key + ".m4a"));
@@ -648,7 +654,8 @@
   // The warning sound for this moment, if the mission has one and it's due.
   function alertPick(kind) {
     var set = SOUNDS[mission.id]; if (!set || !set[kind]) return null;
-    if (kind !== "sprintStart") {
+    // The alarm for a chaser right behind sounds at most every 25 seconds.
+    if (kind === "chaserCritical") {
       if (g.elapsed - lastAlert < 25) return null;
       lastAlert = g.elapsed;
     }

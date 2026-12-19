@@ -210,10 +210,16 @@ extension Mission {
         terrains: deadCityTerrains,
         alerts: [
             .sprintStart: [.siren, .ambulance],
+            // The first sign the horde is gaining: one of them calls out.
+            .chaserNear: [.zombieCall],
             .chaserCritical: [.hordeAlarm],
-            .caught: [.hordeAlarm]
+            // When the runner fails: a zombie at the shoulder for a lost
+            // sprint, a pile of them when caught.
+            .sprintFail: [.zombieSnarl],
+            .caught: [.zombieAttack]
         ],
-        closeSounds: [.growl, .shuffle, .groan]
+        // The horde approaching: moans and calls, and feet dragging.
+        closeSounds: [.zombieMoan, .zombieCall, .zombieMoan, .shuffle]
     )
 
     // MARK: The Landing

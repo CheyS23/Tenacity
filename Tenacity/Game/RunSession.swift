@@ -200,11 +200,12 @@ final class RunSession: ObservableObject, Identifiable {
     // MARK: Alerts
 
     /// The warning sound for this moment, if the mission has one and it's due.
-    /// Sprints always get theirs; the others (the horde alarm) at most once every 45 seconds, so a
-    /// chaser that stays close doesn't keep cutting into the runner's music.
+    /// Most always get theirs. The alarm for a chaser that is right behind
+    /// sounds at most once every 45 seconds, so one that stays close doesn't
+    /// keep cutting into the runner's music.
     private func alertSound(for kind: LineKind) -> AlertSound? {
         guard AlertSound.isEnabled, let sounds = mission.alerts[kind], !sounds.isEmpty else { return nil }
-        if kind != .sprintStart {
+        if kind == .chaserCritical {
             // With the runner's own music playing, don't keep cutting into it.
             guard Date().timeIntervalSince(lastAlert) >= (musicOn ? 25 : 45) else { return nil }
             lastAlert = Date()

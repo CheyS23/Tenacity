@@ -191,12 +191,12 @@ window.TENACITY_MISSIONS = [
      {
       "name": "Fast one",
       "line": "Runner! A fast one! On your left! Sprint! {seconds} seconds! Go! Go!",
-      "sound": "growl"
+      "sound": "zombieCall"
      },
      {
       "name": "Subway swarm",
       "line": "They're pouring out of the subway! Sprint! {seconds} seconds! Flat out! Go!",
-      "sound": "groan"
+      "sound": "zombieMoan"
      },
      {
       "name": "Roadblock",

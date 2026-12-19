@@ -74,8 +74,8 @@ struct Obstacle: Equatable {
         if has("car alarm") { return .carAlarm }
         if has("tractor beam") { return .beam }
         if has("scout") { return .clicks }
-        if has("fast one") { return .growl }
-        if has("swarm") { return .groan }
+        if has("fast one") { return .zombieCall }
+        if has("swarm") { return .zombieMoan }
         if has("flood") { return .flood }
         if has("power line", "lightning", "short circuit", "laser") { return .zap }
         if has("avalanche", "dune", "sinkhole", "draining", "buried") { return .avalanche }

@@ -48,9 +48,39 @@ enum AlertSound: String, CaseIterable {
     /// A rising, throbbing hum, like something powering up overhead.
     case beam
 
+    // Recordings of people doing zombie voices, all released as CC0 on
+    // OpenGameArt (see CREDITS.md). They are files in the app, not generated.
+    /// A long moan: the horde somewhere behind. Recorded by Darsycho.
+    case zombieMoan
+    /// A short zombie call, close by. Recorded by saturn91.
+    case zombieCall
+    /// One zombie, right at your shoulder: a sprint was lost. Recorded by artisticdude.
+    case zombieSnarl
+    /// Several zombies at once: they have hold of you. Recordings by artisticdude, layered.
+    case zombieAttack
+
+    /// How many recordings there are of this sound, or nil if it is generated.
+    var recordings: Int? {
+        switch self {
+        case .zombieMoan: return 7
+        case .zombieCall: return 6
+        case .zombieSnarl: return 4
+        case .zombieAttack: return 3
+        default: return nil
+        }
+    }
+
+    /// The file in the app that holds one recording of this sound.
+    func recording(_ version: Int) -> URL? {
+        guard recordings != nil else { return nil }
+        let name = "\(rawValue)-\(version)"
+        return Bundle.main.url(forResource: name, withExtension: "m4a")
+            ?? Bundle.main.url(forResource: name, withExtension: "m4a", subdirectory: "Sounds")
+    }
+
     /// How many different versions of this sound there are. One is picked at
     /// random each time, so the same clip isn't heard twice running.
-    var versions: Int { loops ? 1 : 3 }
+    var versions: Int { recordings ?? (loops ? 1 : 3) }
 
     /// True for the sounds that are made to repeat without a seam.
     var loops: Bool { self == .snowWind || self == .sleetRain || self == .desertWind }
@@ -102,6 +132,11 @@ enum AlertSynth {
         case .stampede: return finish(stampede(seed: seed, k: k, v: v), fadeOut: 1.2)
         case .carAlarm: return finish(carAlarm(k: k, v: v), fadeOut: 0.2)
         case .beam: return finish(beam(k: k, v: v), fadeOut: 0.6)
+        // Recordings. These stand-ins are only heard if a file is missing.
+        case .zombieMoan, .zombieAttack:
+            return finish(strain(groan(length: 2.4, seed: 11 + seed, k: k), by: 1.8), fadeOut: 0.4)
+        case .zombieCall, .zombieSnarl:
+            return finish(strain(snarl(length: 1.2, seed: 31 + seed, k: k), by: 2.6), fadeOut: 0.3)
         }
     }
 

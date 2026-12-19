@@ -36,7 +36,9 @@ final class AlertPlayer {
         let ready = clips[key]
         lock.unlock()
         if let ready { return ready }
-        let made = AlertSynth.wav(for: sound, version: version)
+        // A recording is read from its file; everything else is generated.
+        let made = sound.recording(version).flatMap { try? Data(contentsOf: $0) }
+            ?? AlertSynth.wav(for: sound, version: version % 3)
         lock.lock()
         clips[key] = made
         lock.unlock()

@@ -589,7 +589,8 @@ struct BriefingView: View {
         VStack(alignment: .leading, spacing: 12) {
             alertSwitch
             HStack(spacing: 8) {
-                previewButton("Hear \(mission.chaser)", symbol: "ear.fill", sounds: mission.closeSounds)
+                previewButton("Hear \(mission.chaser)", symbol: "ear.fill",
+                              sounds: mission.closeSounds + (mission.alerts[.sprintFail] ?? []) + (mission.alerts[.caught] ?? []))
                 previewButton("Hear the warning", symbol: "bell.fill",
                               sounds: (mission.alerts[.chaserCritical] ?? []) + (mission.alerts[.sprintStart] ?? []))
             }
