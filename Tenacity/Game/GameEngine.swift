@@ -16,8 +16,17 @@ struct SprintState {
     var calledHalfway = false
     var calledCountdown = false
     var calledBehind = false
+    /// False while the warning sounds and the call are being heard. The clock
+    /// starts when the call is over, so "20 seconds" means 20 seconds from then.
+    var started = false
+    /// Seconds spent waiting for the call.
+    var waited = 0.0
 
-    static let reactionTime = 4.0
+    /// The runner has heard the warning by the time the clock starts, so this is short.
+    static let reactionTime = 2.0
+    /// If the call never finishes (the commentator is muted, or cut off), the
+    /// clock starts by itself after this long.
+    static let longestWait = 25.0
 }
 
 /// Something the runner can buy with loot to hold the chaser off for a while.
@@ -98,6 +107,12 @@ struct GameEngine {
     private var graceUntil: Double = 0
     private var recoveryUntil: Double = 0
     private var nextSprintAt: Double
+
+    /// The sprint call has been heard: the clock starts now.
+    mutating func startSprintClock() {
+        guard sprint != nil, sprint?.started == false else { return }
+        sprint?.started = true
+    }
 
     /// Puts the first sprint off, e.g. to warm up properly in the cold.
     mutating func delayFirstSprint(by seconds: Double) { nextSprintAt += seconds }
@@ -320,6 +335,12 @@ struct GameEngine {
 
     private mutating func updateSprint(dt: Double, speed: Double, events: inout [GameEvent]) {
         if var current = sprint {
+            guard current.started else {
+                current.waited += dt
+                if current.waited >= SprintState.longestWait { current.started = true }
+                sprint = current
+                return
+            }
             current.remaining -= dt
             let run = current.duration - current.remaining
             if current.measuredFrom == nil && run >= SprintState.reactionTime {

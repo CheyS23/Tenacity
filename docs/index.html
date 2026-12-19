@@ -144,7 +144,7 @@
         <source src="demo/tenacity-demo.mp4" type="video/mp4">
       </video>
     </div>
-    <p class="note">The iPhone app in the iOS Simulator, 2 minutes, with sound. It opens with a route being planned on the map (a 2 km loop from Primrose Hill, with its hill and the weather there), and Sergeant Finch remarking on the rain and calling the hill. Then two runs of Dead City: a clean one (every sprint won, never caught, grade S) and a rough one (the horde closes in and catches the runner, grade C). Cut down from three full runs.</p>
+    <p class="note">The iPhone app in the iOS Simulator, 2 minutes, with sound. It opens with a route being planned on the map (a 2 km loop from Primrose Hill, with its hill and the weather there). Then a sprint from start to finish: the siren, the zombies, the call, and the countdown ending as the 20 seconds run out. After that, the end of a clean run (grade S) and a rough one where the horde catches the runner (grade C). Cut down from four runs.</p>
   </div>
 </header>
 
@@ -192,7 +192,7 @@
           </div>
           <div class="sprint" id="rSprint">
             <div class="label" id="rObstacle"></div>
-            <div class="line"><span>SPRINT</span><span id="rSprintLeft"></span></div>
+            <div class="line"><span id="rSprintWord">SPRINT</span><span id="rSprintLeft"></span></div>
             <div class="bar"><i id="rSprintBar"></i></div>
           </div>
           <div class="card say" id="rSay" aria-live="polite"></div>
@@ -231,7 +231,7 @@
         <ol>
           <li><b>Pick a mission.</b> The commentator briefs you and the chase starts after a short warm-up.</li>
           <li><b>Drag "Your legs"</b> to run faster or slower. The chaser matches the pace you settle into, so easing off lets it close in.</li>
-          <li><b>When SPRINT appears</b>, push the slider up for 20 seconds. Win it and you gain loot and distance from the chaser.</li>
+          <li><b>When you hear the warning</b> (in Dead City: a siren, then the zombies), get ready. The commentator makes the call, and when it ends the 20 seconds start: push the slider up until the countdown finishes. Win it and you gain loot and distance from the chaser.</li>
           <li><b>Slow and Stop</b> hold the chaser off for 15 seconds. You get 5 free Slows and 2 free Stops, then they cost loot.</li>
           <li><b>Kilometres or miles</b>: switch before you start, or beside the legs slider during a run. Every reading and the commentary follow it.</li>
         </ol>
@@ -247,7 +247,7 @@
     <p class="lead">Built in SwiftUI. Everything below is working in the prototype.</p>
     <div class="features">
       <div class="feature"><h3>Three missions</h3><p>Dead City (zombies), The Landing (aliens) and Station Zero (a failing space station), each with its own commentator, chaser and loot, and a short story that opens with the danger and turns at the halfway mark.</p></div>
-      <div class="feature"><h3>A game that reacts</h3><p>An adaptive pace baseline, a chaser gap, loot with a multiplier, and 20-second sprints with a spoken countdown. Slow down and the warnings build: low and early, then urgent, then an alarm when it is on you.</p></div>
+      <div class="feature"><h3>A game that reacts</h3><p>An adaptive pace baseline, a chaser gap, loot with a multiplier, and 20-second sprints: a siren, then the zombies, then the call, and the 20 seconds start when the call ends, so the spoken countdown finishes on zero. Slow down and the warnings build: low and early, then urgent, then an alarm when it is on you.</p></div>
       <div class="feature"><h3>Your real route and weather</h3><p>The app plans a loop on Apple Maps where you run, reads the hills on it (jog the climbs, sprint the downhills) and the weather there, and the game adjusts: no sprint is called on a climb, and sprints space out in heat, rain or snow.</p></div>
       <div class="feature"><h3>Day and night</h3><p>Every story is told differently by day and by night: what you run past, how the commentator greets you, and what is out there with you.</p></div>
       <div class="feature"><h3>Real zombie voices</h3><p>Dead City's zombies are recordings of people (CC0, from OpenGameArt): a call when the horde starts to gain, moans as it approaches, and a pile of them when you are caught. <a href="https://github.com/CheyS23/Tenacity/blob/main/CREDITS.md">Credits</a>.</p></div>
@@ -266,7 +266,8 @@
       <img src="screenshots/home-five-and-two.png" alt="Home screen with a daily streak, the day's free power-ups (Slow times 5, Stop times 2) and the mission list" loading="lazy">
       <img src="screenshots/dead-city-short-briefing.png" alt="Briefing for Dead City: the horde is on your heels and the only cure is in your backpack, with the commentator voice choice" loading="lazy">
       <img src="screenshots/dead-city-opening-run.png" alt="The first seconds of a Dead City run, opening with The horde is right behind you, with free Slow and Stop buttons" loading="lazy">
-      <img src="screenshots/dead-city-sprint.png" alt="A sprint in Dead City, set off by a fast one, with 20 seconds on the clock" loading="lazy">
+      <img src="screenshots/sprint-get-ready.png" alt="The start of a sprint in Dead City: the banner says Get ready while the siren and then the zombies are heard" loading="lazy">
+      <img src="screenshots/sprint-clock-running.png" alt="The same sprint once the call has been made: the 20 seconds are counting down" loading="lazy">
       <img src="screenshots/route-plan-map.png" alt="A 2 km loop planned on the map from Primrose Hill, coloured by where to jog, run and sprint, with the weather there" loading="lazy">
       <img src="screenshots/climb-on-route.png" alt="A run on the planned route reaching its hill: the screen says Climb, Jog, and the commentator says You're climbing. Steady." loading="lazy">
       <img src="screenshots/record-your-voice.png" alt="The Record your voice screen: read each of the commentator's lines into the microphone" loading="lazy">
@@ -305,7 +306,7 @@
     // Dead City's zombies are recordings (CC0, from OpenGameArt): a call at the
     // first sign they are gaining, moans and calls as they approach, one at the
     // shoulder for a lost sprint, and a pile of them when the runner is caught.
-    "dead-city": { sprintStart: ["siren", "ambulance"], chaserNear: ["zombieCall"], chaserCritical: ["hordeAlarm"], sprintFail: ["zombieSnarl"], caught: ["zombieAttack"], close: ["zombieMoan", "zombieCall", "zombieMoan", "shuffle"] },
+    "dead-city": { sprintStart: ["siren"], onset: ["zombieMoan", "zombieCall"], chaserNear: ["zombieCall"], chaserCritical: ["hordeAlarm"], sprintFail: ["zombieSnarl"], caught: ["zombieAttack"], close: ["zombieMoan", "zombieCall", "zombieMoan", "shuffle"] },
     "the-landing": { sprintStart: ["squawk"], chaserCritical: ["squawk"], caught: ["squawk"], close: ["clicks", "clicks", "squawk"] }
   };
   var HIGH = { caught: 1, chaserCritical: 1, chaserClose: 1, pullAway: 1, sprintStart: 1, sprintBehind: 1, sprintCountdown: 1, sprintWin: 1, sprintFail: 1, finish: 1, finalStretch: 1, intro: 1, weather: 1, powerSlow: 1, powerFreeze: 1, powerSlowFree: 1, powerFreezeFree: 1 };
@@ -462,7 +463,7 @@
         // A scrap ("Move!") isn't worth coming back for.
         if (rest.split(" ").length >= 4) waiting.splice(at, 0, { text: rest, kind: line.kind, high: true, asked: Date.now() });
       }
-      if (yieldSoon || line.at >= line.parts.length) advance(); else speakPart();
+      if (yieldSoon || line.at >= line.parts.length) { if (line.done) line.done(); advance(); } else speakPart();
     };
     // A timer always moves things on, in case the browser never reports the end.
     speakTimer = setTimeout(done, Math.min(20000, 700 + text.length * (soundOn ? 95 : 45)));
@@ -506,24 +507,28 @@
       if (!held.length) heldAt = g.elapsed;
       held.push(kind); return false;
     }
-    // A sprint has its own calls; the chaser's wait until it is over.
-    if (g.sprint && CHASER[kind]) return false;
-    // The sprint call is heard out before the runner is told they're behind.
-    if ((kind === "sprintBehind" || kind === "sprintMid") && Date.now() < sprintCallUntil) return false;
+    // A sprint has its own calls; the chaser's wait until it is over, and the
+    // score and the small talk are dropped, so the halfway call and the
+    // countdown come exactly when they should.
+    if (g.sprint && (CHASER[kind] || CHATTER[kind] || kind === "powerEnd")) return false;
     // With the chaser this close, the score and the small talk can wait.
     if ((CHATTER[kind] || kind === "sprintFail") && inDanger()) return false;
     // The last seconds of a sprint belong to the countdown.
     if (g.sprint && g.sprint.left <= 8.5 && kind !== "sprintCountdown" && !POWER[kind]) return false;
-    var text, warning = true, cueSound = null, cueVolume = 0.6, cueLimit = 3;
+    var text, warning = true, cueSound = null, cueVolume = 0.6, cueLimit = 3, onset = null;
     if (kind === "sprintStart") {
       obstacle = pick(mission.obstacles, "obstacle");
       text = obstacle.line;
+      var set = SOUNDS[mission.id] || {}, onsets = set.onset || [];
       // Sometimes the obstacle's own sound stands in for the mission's warning.
-      warning = !(obstacle.sound && Math.random() < 0.5) && !!(SOUNDS[mission.id] || {}).sprintStart;
-      // One sound is heard before the call, and the call waits for it: the
-      // mission's warning, or the obstacle itself. If the warning goes first,
-      // the obstacle is heard after the call.
-      obstacleDue = warning ? obstacle.sound : null;
+      // A mission whose warning is followed by the chaser itself (the siren,
+      // then the zombies) always gets both.
+      warning = !!set.sprintStart && (onsets.length > 0 || !(obstacle.sound && Math.random() < 0.5));
+      // After the warning comes the chaser: the obstacle's own sound if it is
+      // one of those (a fast one, the subway swarm), or any of them.
+      if (warning && onsets.length) onset = onsets.indexOf(obstacle.sound) >= 0 ? obstacle.sound : onsets[Math.floor(Math.random() * onsets.length)];
+      // Any other sound the obstacle has (a car alarm) is heard after the call.
+      obstacleDue = warning && obstacle.sound !== onset ? obstacle.sound : null;
       if (!warning && obstacle.sound) { cueSound = obstacle.sound; cueVolume = 0.75; }
       cueLimit = 2.6;
     } else if (kind === "ambient") {
@@ -542,13 +547,22 @@
     var line = { text: text, kind: kind, high: !!high, asked: Date.now() };
     if (!low && warning && !cueSound) cueSound = alertPick(kind);
     if (kind === "sprintStart") {
-      // An air-raid siren needs one whole rise and fall, and the zombies are
-      // heard for a full three seconds.
+      // An air-raid siren needs one whole rise and fall, four seconds, and the
+      // zombies are heard for a full three.
       if (cueSound === "siren") cueLimit = 4;
       else if (cueSound === "zombieMoan" || cueSound === "zombieCall") cueLimit = 3.2;
-      sprintCallUntil = Date.now() + (cueLimit + 5.5) * 1000;
+      // The clock starts when the call has been said, so the "20 seconds" in
+      // it and the countdown at the end agree.
+      line.done = function () { if (g && g.sprint) g.sprint.started = true; };
     } else if (kind === "chaserNear") cueLimit = 4;
-    if (cueSound) line.cue = function () { return play(cueSound, cueVolume, cueLimit); };
+    if (cueSound || onset) line.cue = function () {
+      // One after the other: the warning, then the chaser. The line waits for both.
+      var total = cueSound ? play(cueSound, cueVolume, cueLimit) : 0;
+      if (!onset || !soundOn) return total;
+      clearTimeout(onsetTimer);
+      onsetTimer = setTimeout(function () { if (g && g.sprint && !paused) play(onset, 0.75, 3.2); }, total * 1000);
+      return total + 3.2;
+    };
     if (!speaking) { speaking = true; perform(line); return true; }
     // A warning sweeps away the calm remarks waiting behind it.
     if (press(kind) >= 2) waiting = waiting.filter(function (l) { return !LOWER[l.kind] && !CHATTER[l.kind]; });
@@ -577,10 +591,10 @@
     return (v && v[kind]) || mission.lines[kind];
   }
   // How long each sound is, in seconds, so the commentator can wait for it.
-  var LEN = { "ambulance-0": 2.7, "ambulance-1": 3.3, "ambulance-2": 2.3, "beam-0": 3.6, "beam-1": 4.2, "beam-2": 3.0, "carAlarm-0": 3.2, "carAlarm-1": 3.8, "carAlarm-2": 2.6, "clicks-0": 2.8, "clicks-1": 3.3, "clicks-2": 2.2, "gust-0": 3.6, "gust-1": 4.1, "gust-2": 3.2, "hordeAlarm-0": 4.6, "hordeAlarm-1": 5.2, "hordeAlarm-2": 4.0, "shuffle-0": 3.5, "shuffle-1": 3.8, "shuffle-2": 3.3, "siren-0": 4.9, "siren-1": 5.5, "siren-2": 4.5, "squawk-0": 2.3, "squawk-1": 2.9, "squawk-2": 1.8, "stampede-0": 5.2, "stampede-1": 6.0, "stampede-2": 4.6, "zap-0": 2.4, "zap-1": 2.4, "zap-2": 2.4, "zombieAttack-0": 2.2, "zombieAttack-1": 2.1, "zombieAttack-2": 2.6, "zombieCall-0": 3.4, "zombieCall-1": 3.4, "zombieCall-2": 3.4, "zombieCall-3": 3.7, "zombieMoan-0": 3.3, "zombieMoan-1": 3.2, "zombieMoan-2": 3.5, "zombieMoan-3": 3.5, "zombieMoan-4": 3.4, "zombieMoan-5": 3.5, "zombieSnarl-0": 0.8, "zombieSnarl-1": 0.8, "zombieSnarl-2": 0.8, "zombieSnarl-3": 0.6 };
+  var LEN = { "beam-0": 3.6, "beam-1": 4.2, "beam-2": 3.0, "carAlarm-0": 3.2, "carAlarm-1": 3.8, "carAlarm-2": 2.6, "clicks-0": 2.8, "clicks-1": 3.3, "clicks-2": 2.2, "gust-0": 3.6, "gust-1": 4.1, "gust-2": 3.2, "hordeAlarm-0": 4.6, "hordeAlarm-1": 5.2, "hordeAlarm-2": 4.0, "shuffle-0": 3.5, "shuffle-1": 3.8, "shuffle-2": 3.3, "siren-0": 4.9, "siren-1": 5.5, "siren-2": 4.5, "squawk-0": 2.3, "squawk-1": 2.9, "squawk-2": 1.8, "stampede-0": 5.2, "stampede-1": 6.0, "stampede-2": 4.6, "zap-0": 2.4, "zap-1": 2.4, "zap-2": 2.4, "zombieAttack-0": 2.2, "zombieAttack-1": 2.1, "zombieAttack-2": 2.6, "zombieCall-0": 3.4, "zombieCall-1": 3.4, "zombieCall-2": 3.4, "zombieCall-3": 3.7, "zombieMoan-0": 3.3, "zombieMoan-1": 3.2, "zombieMoan-2": 3.5, "zombieMoan-3": 3.5, "zombieMoan-4": 3.4, "zombieMoan-5": 3.5, "zombieSnarl-0": 0.8, "zombieSnarl-1": 0.8, "zombieSnarl-2": 0.8, "zombieSnarl-3": 0.6 };
   // The recorded sounds come in more than three versions.
   var COUNT = { zombieMoan: 6, zombieCall: 4, zombieSnarl: 4, zombieAttack: 3 };
-  var soundEnds = 0, obstacleDue = null, sounding = [], trace = [], sprintCallUntil = 0;
+  var soundEnds = 0, obstacleDue = null, sounding = [], trace = [], onsetTimer = null;
   // A record of what sounded and what was said, and when, for checking that they never overlap.
   function note(what, detail) { trace.push({ at: Date.now(), what: what, detail: detail }); if (trace.length > 400) trace.shift(); }
   function fadeOut(a, ms) {
@@ -594,6 +608,7 @@
   }
   // Fades out whatever is sounding, because something urgent has to be said.
   function hush() {
+    clearTimeout(onsetTimer);
     sounding.forEach(function (a) { if (!a.paused) { clearTimeout(a.cut); fadeOut(a, 250); } });
     note("hush");
   }
@@ -642,8 +657,8 @@
   // first: heard once the commentator has made the call.
   function obstacleSound() {
     if (!obstacleDue) return;
-    if (!g.sprint || g.sprint.left <= 9) { obstacleDue = null; return; }
-    if (speaking) return;
+    if (!g.sprint || (g.sprint.started && g.sprint.left <= 9)) { obstacleDue = null; return; }
+    if (speaking || !g.sprint.started) return;
     soundEnds = Math.max(soundEnds, Date.now() + play(obstacleDue, 0.75, 3.5) * 1000);
     obstacleDue = null;
   }
@@ -674,25 +689,27 @@
   function sprintRules(dt, speed, events) {
     var s = g.sprint;
     if (s) {
+      // The clock waits for the warning sounds and the call to be heard.
+      if (!s.started) { s.waited += dt; if (s.waited >= 25) s.started = true; return; }
       s.left -= dt;
       var run = 20 - s.left;
-      if (s.from === null && run >= 4) s.from = g.distance;
+      if (s.from === null && run >= 2) s.from = g.distance;
       var behind = speed < s.target;
-      if (!s.calledBehind && behind && run >= 6 && s.left > 12) { s.calledBehind = true; events.push(["sprintBehind"]); }
+      if (!s.calledBehind && behind && run >= 4 && s.left > 12) { s.calledBehind = true; events.push(["sprintBehind"]); }
       if (!s.calledHalf && s.left <= 10) { s.calledHalf = true; events.push([behind ? "sprintBehind" : "sprintMid"]); }
       if (!s.calledCount && s.left <= 5.5 && s.left > 2) { s.calledCount = true; events.push(["sprintCountdown"]); }
       if (s.left > 0) return;
       g.sprint = null; obstacle = null;
       g.recoveryUntil = g.elapsed + 30;
       g.nextSprintAt = g.elapsed + (40 + Math.random() * 20) * (sky ? sky.spacing : 1);
-      var average = (g.distance - (s.from === null ? g.distance : s.from)) / 16;
+      var average = (g.distance - (s.from === null ? g.distance : s.from)) / 18;
       if (average >= s.target) {
         g.sprintsWon += 1; var bonus = 10 * g.multiplier; g.loot += bonus; g.gap = Math.min(MAX_GAP, g.gap + 20);
         events.push(["sprintWin", { bonus: bonus }]);
       } else { g.gap = Math.min(g.gap, Math.max(8, g.gap - 20)); events.push(["sprintFail"]); }
     } else if (g.elapsed >= g.nextSprintAt && g.elapsed >= g.graceUntil && GOAL - g.distance > 200) {
       g.sprintsTotal += 1;
-      g.sprint = { left: 20, target: g.baseline * 1.1, from: null };
+      g.sprint = { left: 20, target: g.baseline * 1.1, from: null, started: false, waited: 0 };
       events.push(["sprintStart"]);
     }
   }
@@ -813,7 +830,7 @@
   }
   function start(m) {
     mission = m; GOAL = per(); g = newGame(); free = { slow: 5, freeze: 2 }; paused = false; obstacle = null;
-    lastSaid = 0; lastAlert = -100; nextClose = 0; lastLine = {}; held = []; heldAt = 0; dangerAt = null; soundEnds = 0; obstacleDue = null; sprintCallUntil = 0;
+    lastSaid = 0; lastAlert = -100; nextClose = 0; lastLine = {}; held = []; heldAt = 0; dangerAt = null; soundEnds = 0; obstacleDue = null; clearTimeout(onsetTimer);
     theme(m);
     $("rTitle").textContent = m.title; $("rWho").textContent = m.commentator;
     $("rLootName").textContent = m.loot; $("rChaser").textContent = m.chaser;
@@ -860,6 +877,7 @@
     $("rSprint").classList.toggle("on", !!g.sprint);
     if (g.sprint) {
       $("rObstacle").textContent = obstacle ? obstacle.name : "";
+      $("rSprintWord").textContent = g.sprint.started ? "SPRINT" : "GET READY";
       $("rSprintLeft").textContent = Math.ceil(g.sprint.left) + "s";
       $("rSprintBar").style.width = Math.max(0, g.sprint.left / 20 * 100) + "%";
     }

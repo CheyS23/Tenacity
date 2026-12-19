@@ -215,7 +215,7 @@ extension Mission {
             Obstacle("Roadblock", "exclamationmark.triangle.fill", "The roadblock's coming down! Get through it! Sprint! {seconds} seconds! You can make it! Run!")
         ],
         alerts: [
-            .sprintStart: [.siren, .ambulance],
+            .sprintStart: [.siren],
             // The first sign the horde is gaining: one of them calls out.
             .chaserNear: [.zombieCall],
             .chaserCritical: [.hordeAlarm],
@@ -225,6 +225,7 @@ extension Mission {
             .caught: [.zombieAttack]
         ],
         // The horde approaching: moans and calls, and feet dragging.
+        sprintOnset: [.zombieMoan, .zombieCall],
         closeSounds: [.zombieMoan, .zombieCall, .zombieMoan, .shuffle]
     )
 

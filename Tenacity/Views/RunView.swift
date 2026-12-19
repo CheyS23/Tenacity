@@ -349,7 +349,7 @@ struct SprintBanner: View {
                     .accessibilityLabel("Obstacle: \(obstacle.name)")
             }
             HStack(alignment: .firstTextBaseline) {
-                Label("SPRINT", systemImage: "bolt.fill")
+                Label(sprint.started ? "SPRINT" : "GET READY", systemImage: sprint.started ? "bolt.fill" : "exclamationmark.triangle.fill")
                     .font(.display(26))
                 Spacer()
                 Text("\(max(0, Int(sprint.remaining.rounded(.up))))s")

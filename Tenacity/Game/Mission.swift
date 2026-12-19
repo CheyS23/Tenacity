@@ -213,6 +213,9 @@ struct Mission: Identifiable, Hashable {
     /// Warning sounds that cut in at certain moments, e.g. a siren when a sprint
     /// starts. If the runner's own music is playing, an alert pauses it.
     var alerts: [LineKind: [AlertSound]] = [:]
+    /// Heard right after the sprint warning and before the call: the chaser
+    /// itself, arriving. In Dead City, the siren and then the zombies.
+    var sprintOnset: [AlertSound] = []
     /// Sounds of the chaser itself, heard now and then when it is close behind.
     var closeSounds: [AlertSound] = []
 

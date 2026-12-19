@@ -20,9 +20,10 @@ pace and your loot multiplies, and every few minutes you have to sprint.
 - **[Demo video](https://cheys23.github.io/Tenacity/demo/tenacity-demo.mp4)** (2 minutes,
   with sound): the iPhone app in the iOS Simulator. It opens with a route being
   planned on the map: a 2 km loop from Primrose Hill, with where to jog, run and
-  sprint on it and the weather there. The run starts, Sergeant Finch remarks on the
-  rain, calls a sprint, and warns of the hill. Then the end of a clean run (grade S:
-  every sprint won, never caught) and a rough one: the horde closes in, catches the
+  sprint on it and the weather there. The run starts and Sergeant Finch remarks on
+  the rain. Then a sprint from start to finish: the siren, the zombies, the call,
+  and the countdown ending as the 20 seconds run out. He warns of the hill, a clean
+  run ends with grade S, and a rough one follows: the horde closes in, catches the
   runner and takes rations, and the run ends with grade C.
 - **[The plots](plots/README.md)**: every story the app tells, sorted by mission
   and time of day.
@@ -34,7 +35,8 @@ pace and your loot multiplies, and every few minutes you have to sprint.
   <img src="docs/screenshots/dead-city-short-briefing.png" width="140" alt="Briefing for Dead City: the horde is on your heels and the only cure is in your backpack, with a Female or Male commentator voice choice">
   <img src="docs/screenshots/obstacles-and-sounds.png" width="140" alt="The briefing's settings: the obstacles that set off a sprint, with buttons to hear them, the horde and the warning sounds">
   <img src="docs/screenshots/dead-city-opening-run.png" width="140" alt="The first seconds of a Dead City run: Sergeant Finch opens with The horde is right behind you, and free Slow and Stop buttons show how many are left">
-  <img src="docs/screenshots/dead-city-sprint.png" width="140" alt="A sprint in Dead City, set off by a fast one, with 20 seconds on the clock">
+  <img src="docs/screenshots/sprint-get-ready.png" width="140" alt="The start of a sprint in Dead City: the banner says Get ready, 20 seconds, while the siren and then the zombies are heard">
+  <img src="docs/screenshots/sprint-clock-running.png" width="140" alt="The same sprint once the commentator has made the call: the banner says Sprint and the 20 seconds are counting down">
   <img src="docs/screenshots/briefing-route-and-weather.png" width="140" alt="The briefing with a planned route: Primrose Hill, a 2.0 km loop with 31 meters of climbing and 1 hill, and the weather there: 8 degrees, drizzle">
   <img src="docs/screenshots/route-plan-map.png" width="140" alt="Plan your route: a 2 km loop drawn on the map from Primrose Hill, orange where it climbs, white where it is level and green where it runs downhill">
   <img src="docs/screenshots/route-plan-how-to-run.png" width="140" alt="How to run the planned loop: sprint stretch on the downhill, run on the level, jog on the 6 percent climb, with the weather and what it changes">
@@ -63,7 +65,7 @@ route on the map if you like, then run: sprint when an obstacle appears, and the
   a breath between them, and a story line that was interrupted picks up where it left off.
 - **Sound first, then the voice**: the commentator never talks over a sound effect.
   A siren, the horde alarm or a car alarm is heard first, and the call comes when
-  it is over. A growl close behind is left to finish before the next remark; only a
+  it is over. Two sounds in a row (the siren, then the zombies) are each heard out. A growl close behind is left to finish before the next remark; only a
   danger call cuts in, and it fades the sound out first.
 - **Danger that builds**: when the chaser starts to gain, the commentator says so low
   and early. Under 25 meters the story stops and the calls turn urgent, every ten
@@ -76,6 +78,11 @@ route on the map if you like, then run: sprint when an obstacle appears, and the
   said lower, and a story wanders and settles the way speech does. It is never sped up.
 - **Live game**: an adaptive pace baseline, a chaser gap, loot with a multiplier,
   20-second sprint challenges with a spoken countdown, and story beats along the way.
+- **A sprint in order** (Dead City): the air-raid siren alone for 4 seconds, then the
+  zombies for 3, then the commentator's call ("Sprint! 20 seconds! Go!"). The banner
+  says "Get ready" until the call ends, and the 20 seconds start at that moment, so
+  the halfway call lands at 10 and "Five! Four! Three! Two! One!" ends on zero.
+  Nothing else is said during a sprint: the score and small talk wait.
 - **Power-ups**: spend loot to slow or stop the chaser for 15 seconds, then a
   3-minute recharge. A premium preview switch makes them last a minute. Every day
   starts with five free Slows and two free Stops.
@@ -118,9 +125,9 @@ route on the map if you like, then run: sprint when an obstacle appears, and the
   other app) is already playing when you start, it keeps playing and the score
   stays off.
 - **Alert sounds** (Dead City and The Landing): an air-raid siren (one slow wail
-  that climbs and sinks, echoing across the city), an ambulance or a low horde
-  alarm in Dead City, and a deep alien roar in The Landing, sound when a sprint
-  starts or the chaser is on you. They pause your own music until the danger
+  that climbs and sinks, echoing across the city) opens every sprint in Dead City
+  and a low horde alarm sounds when the horde is on you; The Landing has a deep
+  alien roar for both. They pause your own music until the danger
   has passed, then it carries on. The briefing has buttons to hear each sound, and
   a switch to turn them off. The same clip never plays twice running.
 - **Real zombie voices** (Dead City): the zombies are recordings of people, released

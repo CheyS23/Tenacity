@@ -599,10 +599,14 @@ struct BriefingView: View {
         alertSample.stop()
         var seen: [AlertSound] = []
         for sound in sounds where !seen.contains(sound) { seen.append(sound) }
-        for (index, sound) in seen.enumerated() {
-            DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 3.2) {
-                alertSample.play(sound, volume: 0.8)
+        // One after the other, each heard out: the siren gets its four seconds.
+        var at = 0.0
+        for sound in seen {
+            let limit: TimeInterval = sound == .siren ? 4 : 3.2
+            DispatchQueue.main.asyncAfter(deadline: .now() + at) {
+                alertSample.play(sound, volume: 0.8, limit: limit)
             }
+            at += limit + 0.2
         }
     }
 
@@ -628,7 +632,7 @@ struct BriefingView: View {
                 previewButton("Hear \(mission.chaser)", symbol: "ear.fill",
                               sounds: mission.closeSounds + (mission.alerts[.sprintFail] ?? []) + (mission.alerts[.caught] ?? []))
                 previewButton("Hear the warning", symbol: "bell.fill",
-                              sounds: (mission.alerts[.chaserCritical] ?? []) + (mission.alerts[.sprintStart] ?? []))
+                              sounds: (mission.alerts[.sprintStart] ?? []) + mission.sprintOnset.prefix(1) + (mission.alerts[.chaserCritical] ?? []))
             }
         }
         .card()

@@ -28,6 +28,9 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         didSet { if isMuted { stop() } }
     }
 
+    /// What to do when the line being said is over.
+    private var currentDone: (() -> Void)?
+
     private struct Line {
         let text: String
         let priority: SpeechPriority
@@ -36,6 +39,8 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         /// started just before the line and says how long it will be heard;
         /// the line waits that long.
         var cue: (() -> TimeInterval)? = nil
+        /// Called when the line has been said to the end.
+        var done: (() -> Void)? = nil
         /// When it was asked for, so a line that waited too long can be dropped.
         var asked = Date()
 
@@ -244,17 +249,19 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     }
 
     /// - Parameter cue: a sound to play first. The line is said once it is over.
+    /// - Parameter done: called once the line has been said to the end.
     func speak(_ text: String, priority: SpeechPriority = .normal, delivery: Delivery = .easy,
-               cue: (() -> TimeInterval)? = nil) {
+               cue: (() -> TimeInterval)? = nil, done: (() -> Void)? = nil) {
         guard !text.isEmpty else { return }
         if isMuted {
             // With the commentator off, the sound still says what's happening.
-            _ = cue?()
+            let heard = cue?() ?? 0
             caption = text
             lastFinished = Date()
+            if let done { DispatchQueue.main.asyncAfter(deadline: .now() + heard) { done() } }
             return
         }
-        let line = Line(text: text, priority: priority, delivery: delivery, cue: cue)
+        let line = Line(text: text, priority: priority, delivery: delivery, cue: cue, done: done)
         recoverIfStalled()
         guard isSpeaking else {
             perform(line)
@@ -322,6 +329,7 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         utterStarted = Date()
         isSpeaking = true
         caption = line.text
+        currentDone = line.done
 
         // Nothing is said over a sound effect. A warning cuts the sound short;
         // anything else waits for it to finish.
@@ -697,6 +705,7 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     /// Silences whatever is playing or loading, without touching the queue.
     private func halt() {
         currentID = nil
+        currentDone = nil
         holdingForSound = false
         awaitingAudio = false
         player?.stop()
@@ -711,6 +720,9 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     private func advance() {
         holdingForSound = false
         log("line over")
+        let done = currentDone
+        currentDone = nil
+        done?()
         currentParts = []
         player = nil
         yieldAfterSentence = false

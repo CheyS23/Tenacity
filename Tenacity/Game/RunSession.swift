@@ -40,8 +40,9 @@ final class RunSession: ObservableObject, Identifiable {
     private var alertHoldUntil = Date.distantPast
     private var lastAlert = Date.distantPast
     private var nextCloseSound = Date.distantPast
-    /// Until then the sprint call (its sound, then the words) has the floor.
-    private var sprintCallUntil = Date.distantPast
+    /// The second sound of a sprint warning (the zombies after the siren),
+    /// waiting for the first to finish.
+    private var onsetDue: DispatchWorkItem?
     /// An obstacle's own sound, waiting for the commentator to finish the sprint call.
     private var obstacleSoundDue: AlertSound?
 
@@ -89,7 +90,10 @@ final class RunSession: ObservableObject, Identifiable {
             guard let self = self, self.musicOn else { return }
             self.music.setDucked(isSpeaking)
         }
-        commentator.hushSounds = { [weak self] in self?.alertPlayer.hush() }
+        commentator.hushSounds = { [weak self] in
+            self?.onsetDue?.cancel()
+            self?.alertPlayer.hush()
+        }
         if musicOn { music.start() }
         prepareSounds()
         commentator.warmUp(values: [
@@ -184,7 +188,7 @@ final class RunSession: ObservableObject, Identifiable {
 
     /// Makes this run's sound effects before they're needed.
     private func prepareSounds() {
-        var sounds = mission.closeSounds + mission.alerts.values.flatMap { $0 }
+        var sounds = mission.closeSounds + mission.sprintOnset + mission.alerts.values.flatMap { $0 }
         if Obstacle.soundsEnabled { sounds += mission.obstacles.compactMap(\.sound) }
         var seen = Set<AlertSound>()
         alertPlayer.prepare(sounds.filter { seen.insert($0).inserted })
@@ -195,11 +199,11 @@ final class RunSession: ObservableObject, Identifiable {
     /// has made the call, in the quiet before the countdown.
     private func playObstacleSoundIfDue() {
         guard let sound = obstacleSoundDue else { return }
-        guard phase == .running, let sprint = engine.sprint, sprint.remaining > 9 else {
+        guard phase == .running, let sprint = engine.sprint, !sprint.started || sprint.remaining > 9 else {
             obstacleSoundDue = nil
             return
         }
-        guard !commentator.isSpeaking else { return }
+        guard sprint.started, !commentator.isSpeaking else { return }
         obstacleSoundDue = nil
         commentator.makeWay(for: raiseAlert(sound, volume: 0.75, limit: 3.5))
     }
@@ -222,9 +226,40 @@ final class RunSession: ObservableObject, Identifiable {
 
     /// True when a sprint's obstacle brings its own sound and the mission's
     /// warning should sit this one out, so sprints don't all start the same way.
+    /// A mission whose warning is followed by the chaser's own sounds always
+    /// gets both.
     private func obstacleSpeaksForItself(_ obstacle: Obstacle?) -> Bool {
-        guard Obstacle.soundsEnabled, obstacle?.sound != nil else { return false }
+        guard mission.sprintOnset.isEmpty, Obstacle.soundsEnabled, obstacle?.sound != nil else { return false }
         return Bool.random()
+    }
+
+    /// How long a sound is given at the start of a sprint. An air-raid siren
+    /// needs one whole rise and fall, four seconds; the zombies are heard for
+    /// a full three.
+    private func sprintSoundLimit(_ sound: AlertSound) -> TimeInterval {
+        sound == .siren ? 4 : (sound == .zombieMoan || sound == .zombieCall) ? 3.2 : 2.6
+    }
+
+    /// The sounds that open a sprint, one after the other, before the call:
+    /// the warning (a siren), then the chaser itself (the zombies). Returns how
+    /// long they take in all, so the commentator waits for both.
+    private func sprintCue(first: AlertSound?, firstVolume: Float, onset: AlertSound?) -> (() -> TimeInterval)? {
+        guard first != nil || onset != nil else { return nil }
+        return { [weak self] in
+            guard let self else { return 0 }
+            var total: TimeInterval = 0
+            if let first { total = self.raiseAlert(first, volume: firstVolume, limit: self.sprintSoundLimit(first)) }
+            guard let onset else { return total }
+            let length = self.sprintSoundLimit(onset)
+            let play = DispatchWorkItem { [weak self] in
+                guard let self, self.phase == .running, self.engine.sprint != nil else { return }
+                self.raiseAlert(onset, volume: 0.75, limit: length)
+            }
+            self.onsetDue?.cancel()
+            self.onsetDue = play
+            DispatchQueue.main.asyncAfter(deadline: .now() + total, execute: play)
+            return total + length
+        }
     }
 
     /// Plays an alert. If the runner is listening to their own music, it is paused
@@ -377,6 +412,7 @@ final class RunSession: ObservableObject, Identifiable {
         timer = nil
         tracker.stop()
         music.stop()
+        onsetDue?.cancel()
         alertPlayer.stop()
         alertHolding = false
         commentator.sharesAudioWithMusic = false
@@ -424,10 +460,10 @@ final class RunSession: ObservableObject, Identifiable {
             heldStory.append((kind, priority))
             return
         }
-        // A sprint has its own calls; the chaser's wait until it is over.
-        if engine.sprint != nil, [.chaserNear, .chaserClose, .chaserCritical, .pullAway].contains(kind) { return }
-        // The sprint call is heard out before the runner is told they're behind.
-        if kind == .sprintBehind || kind == .sprintMid, Date() < sprintCallUntil { return }
+        // A sprint has its own calls; the chaser's wait until it is over, and
+        // the score and the small talk are dropped, so the halfway call and
+        // the countdown come exactly when they should.
+        if engine.sprint != nil, [.chaserNear, .chaserClose, .chaserCritical, .pullAway, .powerEnd].contains(kind) || kind.isChatter { return }
         // With the chaser this close, the score and the small talk can wait.
         // So can the debrief of a lost sprint: the warning says it all.
         if kind.isChatter || kind == .sprintFail, inDanger { return }
@@ -440,17 +476,21 @@ final class RunSession: ObservableObject, Identifiable {
             obstacle = next
             let warning = obstacleSpeaksForItself(next) ? nil : alertSound(for: kind)
             let own = Obstacle.soundsEnabled ? next.sound : nil
-            // One sound is heard before the call, and the call waits for it: the
-            // mission's warning, or the obstacle itself. If the warning went
-            // first, the obstacle is heard after the call.
-            obstacleSoundDue = warning != nil ? own : nil
-            // An air-raid siren needs one whole rise and fall to be what it is,
-            // and the zombies are heard for a full three seconds.
+            // After the warning comes the chaser itself: the obstacle's own
+            // sound if it is one of those (a fast one, the subway swarm), or
+            // any of them. Then the call.
+            var onset: AlertSound?
+            if warning != nil, !mission.sprintOnset.isEmpty {
+                onset = own.flatMap { mission.sprintOnset.contains($0) ? $0 : nil } ?? mission.sprintOnset.randomElement()
+            }
+            // Any other sound the obstacle has (a car alarm) is heard after the call.
+            obstacleSoundDue = warning != nil && own != onset ? own : nil
             let first = warning ?? own
-            let limit: TimeInterval = first == .siren ? 4 : (first == .zombieMoan || first == .zombieCall) ? 3.2 : 2.6
-            sprintCallUntil = Date().addingTimeInterval(limit + 5.5)
+            // The clock starts when the call has been said, so the "20 seconds"
+            // in it and the countdown at the end agree.
             commentator.speak(Commentator.fill(next.line, with: values), priority: priority, delivery: kind.delivery,
-                              cue: soundCue(first, volume: warning != nil ? 0.6 : 0.75, limit: limit))
+                              cue: sprintCue(first: first, firstVolume: warning != nil ? 0.6 : 0.75, onset: onset),
+                              done: { [weak self] in self?.engine.startSprintClock() })
             return
         }
         let text = commentator.line(kind, mission: mission, values: values)
