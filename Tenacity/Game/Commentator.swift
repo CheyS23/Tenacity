@@ -193,9 +193,16 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     func line(_ kind: LineKind, mission: Mission, values: [String: String]) -> String {
         let options = mission.lines(for: kind, at: timeOfDay, terrain: terrain)
         guard !options.isEmpty else { return "" }
-        var index = Int.random(in: 0..<options.count)
-        if options.count > 1, index == lastIndex[kind] {
-            index = (index + 1) % options.count
+        var pool = Array(options.indices)
+        if VoiceTakes.isEnabled {
+            let recorded = pool.filter { VoiceTakes.has(Self.fill(options[$0], with: values), missionID: mission.id) }
+            // With a couple of takes for this moment it is always the runner's
+            // own voice; a single take shares the moment so it doesn't wear out.
+            if recorded.count >= 2 || (recorded.count == 1 && Bool.random()) { pool = recorded }
+        }
+        var index = pool.randomElement() ?? 0
+        if pool.count > 1, index == lastIndex[kind], let place = pool.firstIndex(of: index) {
+            index = pool[(place + 1) % pool.count]
         }
         lastIndex[kind] = index
         return Self.fill(options[index], with: values)
@@ -295,6 +302,13 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         isSpeaking = true
         caption = line.text
         log("speaking (\(line.delivery)): \(line.text)")
+
+        // The runner's own recording of this line comes before any other voice.
+        if let missionID = mission?.id, let take = VoiceTakes.take(for: line.text, missionID: missionID) {
+            log("your own take")
+            play(take, for: line)
+            return
+        }
 
         guard let voiceID = aiVoiceID, Date() >= aiPausedUntil else {
             speakBuiltIn(line)

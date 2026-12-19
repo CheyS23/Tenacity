@@ -20,7 +20,7 @@ While the chaser is within 25 meters:
 - Scores, pace remarks and small talk are dropped, and so is the debrief of a lost sprint.
 - The chaser itself is heard more often: growls and shuffling feet, or clicking, every few seconds.
 
-Distances are spoken in the runner's units: meters, or yards when the app is set to miles. `{gap}` below stands for the live number.
+Distances are spoken in the runner's units: meters, or yards when the app is set to miles. `{gap}` below stands for the live number. Lines without a number can be recorded in your own voice in the app (see the README).
 
 ## Dead City: Sarge and the horde
 
@@ -29,6 +29,7 @@ Distances are spoken in the runner's units: meters, or yards when the app is set
 - Listen to me. They've found some speed. {gap} meters, and shrinking. Lift your pace now, before this turns into an emergency.
 - I don't like what I'm seeing. The front of the horde is {gap} meters back, and gaining. Pick it up. Now, while it's still easy.
 - They're closing. {gap} meters. That gap is the only thing between them and the cure. Stretch it out.
+- Listen to me. They've found some speed, and the gap is shrinking. Lift your pace now, before this turns into an emergency.
 
 ### 2. It is close
 
@@ -38,6 +39,8 @@ Distances are spoken in the runner's units: meters, or yards when the app is set
 - This is bad! {gap} meters and dropping! The cure does not die on this road! Faster!
 - {gap} meters! That's all you've got left! Drive your arms! Knees up! Go!
 - Red alert! They're {gap} meters behind you, and they are not slowing! You have to go! Now!
+- They're gaining! I can hear them from up here! Pick it up! Pick it up now!
+- Move! Move! They're closing fast! I need more speed! Now!
 
 By night:
 
@@ -47,6 +50,8 @@ By night:
 - This is bad! {gap} meters and dropping! The cure does not die on this road! Faster!
 - {gap} meters! That's all you've got left! Drive your arms! Knees up! Go!
 - Red alert! They're {gap} meters behind you, and they are not slowing! You have to go! Now!
+- They're gaining on you in the dark! I can hear them! Pick it up! Pick it up now!
+- Move! Move! They're closing fast! I need more speed! Now!
 
 ### 3. It is on you
 
@@ -63,6 +68,7 @@ By night:
 - That's it! It's working! {gap} meters and growing! Stay on it! Keep going!
 - Yes! You're pulling clear! {gap} meters! Hold that speed! Hold it!
 - There! Daylight between you and them! {gap} meters! Keep driving!
+- That's it! It's working! The gap's growing! Stay on it! Keep going!
 
 ### If it catches you
 
@@ -81,6 +87,7 @@ By night:
 - Oh, I don't like this. They've sped up. {gap} meters, and shrinking. Pick it up now, sweetheart, before it gets any worse.
 - Now listen. The clicking's getting louder in my headphones. They're {gap} meters back, and gaining. A bit faster. Right now.
 - They're closing on you. {gap} meters. I am not losing another one to that field. Stretch it out.
+- Oh, I don't like this. They've sped up, and they're gaining. Pick it up now, sweetheart, before it gets any worse.
 
 ### 2. It is close
 
@@ -90,6 +97,8 @@ By night:
 - This is an emergency! {gap} meters and dropping! They are not taking you too! Faster!
 - {gap} meters! That's all there is! Arms! Legs! Everything! Go!
 - Listen to me! They're {gap} meters behind you, and they're not slowing down! You have to run! Now!
+- Oh no! Oh no! They're gaining on you! Pick it up! Pick it up now!
+- Move! Move! They're closing fast! Faster, sweetheart! Now!
 
 ### 3. It is on you
 
@@ -106,6 +115,7 @@ By night:
 - That's it! It's working! {gap} meters and growing! Don't stop now! Keep going!
 - Yes! Yes! You're pulling away! {gap} meters! Hold that speed! Hold it!
 - Oh, thank goodness! There's road between you again! {gap} meters! Keep it coming!
+- That's it! It's working! You're pulling away! Don't stop now! Keep going!
 
 ### If it catches you
 
@@ -124,6 +134,7 @@ By night:
 - Attention. The swarm has accelerated. {gap} meters, and decreasing. Increase your speed now, while the margin is still comfortable.
 - I am watching the gap. I do not like it. {gap} meters, and closing. Faster, please. Now.
 - The swarm is closing. {gap} meters. That distance is the one thing I cannot rebuild. Protect it.
+- Attention. The swarm has accelerated, and the gap is closing. Increase your speed now, while the margin is still comfortable.
 
 ### 2. It is close
 
@@ -133,6 +144,8 @@ By night:
 - Emergency! The swarm is closing fast! {gap} meters! You have outrun it before! Do it again! Now!
 - This is not a drill! {gap} meters! Every door behind you is open! Run! Faster!
 - Alert! Alert! {gap} meters! I am out of tricks! It has to be your legs! Go!
+- Warning! The swarm is closing on you! This is an emergency! Faster! Now!
+- This is not a drill! The swarm is right behind you! Run! Faster!
 
 ### 3. It is on you
 
@@ -149,6 +162,7 @@ By night:
 - Yes! It is working! {gap} meters, and increasing! Do not stop! Keep going!
 - Separation is growing! {gap} meters! Hold this speed! Hold it!
 - There! The gap is opening! {gap} meters! That is you! Keep running!
+- Yes! It is working! Separation is growing! Do not stop! Keep going!
 
 ### If it catches you
 

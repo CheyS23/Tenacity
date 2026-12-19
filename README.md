@@ -32,6 +32,8 @@ pace and your loot multiplies, and every few minutes you have to sprint.
   <img src="docs/screenshots/terrain-sounds.png" width="140" alt="Settings for terrain sounds with a Hear this terrain button, mission music and alert sounds">
   <img src="docs/screenshots/snow-story-run.png" width="140" alt="A Dead City run in the snow as Sergeant Finch opens the story, with free Slow and Stop buttons showing how many are left">
   <img src="docs/screenshots/snow-sprint-obstacle.png" width="140" alt="A sprint from a roof avalanche in the snow, with 6 seconds left">
+  <img src="docs/screenshots/voice-choices.png" width="140" alt="The commentator voice choices: Female or Male, a tone, Add AI voices, and Record your own voice">
+  <img src="docs/screenshots/record-your-voice.png" width="140" alt="The Record your voice screen for Dead City: read each of Sarge's lines into the microphone, with a note on how to say it and a Record button under every line">
   <img src="docs/screenshots/mission-complete.png" width="140" alt="Mission complete for The Landing: grade S, a 1-day streak, 1 km in 3:24 and both sprints won">
 </p>
 
@@ -68,6 +70,11 @@ then run: sprint when an obstacle appears, and the commentator reacts to how it 
   with a tone setting. Optional AI voices through ElevenLabs, using your own API
   key, with the built-in voice as a fallback.
   These are placeholders for the final voices (see the note above).
+- **Record your own voice**: read a commentator's lines into the microphone, with a
+  note on how to say each one. Your take is trimmed, evened out and played in place
+  of the phone's voice whenever that exact line comes up in a run. Lines with a live
+  number in them (the gap, the pace, the loot) stay with the phone's voice.
+  Recordings stay on the phone.
 - **Day and night**: each story is told differently by day and by night,
   following the clock or set by hand.
 - **Terrain**: run any mission in its classic setting or through snow, sleet or
@@ -126,5 +133,7 @@ ElevenLabs key into the app; nothing else needs setting up.
 A prototype. It has been exercised in the iOS Simulator only; a real outdoor run
 on a phone, AI voice generation with a real key, and App Store payments are still
 to do. Pausing and resuming another music app has not been tried on a real phone yet.
+Recording from the microphone has not been tried yet either; trimming a take and
+playing one back during a run have.
 The music and sound effects are placeholders for composed ones. Friends can be
 invited to the same run by link; running together live is planned and not built yet.

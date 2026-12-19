@@ -44,7 +44,9 @@ window.TENACITY_MISSIONS = [
     "Don't look back! {gap} {gapUnit}! I can hear them from up here! Go! Go! Go!",
     "This is bad! {gap} {gapUnit} and dropping! The cure does not die on this road! Faster!",
     "{gap} {gapUnit}! That's all you've got left! Drive your arms! Knees up! Go!",
-    "Red alert! They're {gap} {gapUnit} behind you, and they are not slowing! You have to go! Now!"
+    "Red alert! They're {gap} {gapUnit} behind you, and they are not slowing! You have to go! Now!",
+    "They're gaining! I can hear them from up here! Pick it up! Pick it up now!",
+    "Move! Move! They're closing fast! I need more speed! Now!"
    ],
    "chaserCritical": [
     "Run! Run! They're right behind you! Do not let them touch you! Run!",
@@ -58,12 +60,14 @@ window.TENACITY_MISSIONS = [
    "pullAway": [
     "That's it! It's working! {gap} {gapUnit} and growing! Stay on it! Keep going!",
     "Yes! You're pulling clear! {gap} {gapUnit}! Hold that speed! Hold it!",
-    "There! Daylight between you and them! {gap} {gapUnit}! Keep driving!"
+    "There! Daylight between you and them! {gap} {gapUnit}! Keep driving!",
+    "That's it! It's working! The gap's growing! Stay on it! Keep going!"
    ],
    "chaserNear": [
     "Listen to me. They've found some speed. {gap} {gapUnit}, and shrinking. Lift your pace now, before this turns into an emergency.",
     "I don't like what I'm seeing. The front of the horde is {gap} {gapUnit} back, and gaining. Pick it up. Now, while it's still easy.",
-    "They're closing. {gap} {gapUnit}. That gap is the only thing between them and the cure. Stretch it out."
+    "They're closing. {gap} {gapUnit}. That gap is the only thing between them and the cure. Stretch it out.",
+    "Listen to me. They've found some speed, and the gap is shrinking. Lift your pace now, before this turns into an emergency."
    ],
    "chaserLost": [
     "And they've lost you. {gap} {gapUnit} clear. The dead have many qualities. Stamina isn't one of them.",
@@ -162,7 +166,9 @@ window.TENACITY_MISSIONS = [
      "Don't look back! {gap} {gapUnit}! You don't want to see what's in my searchlight! Go! Go! Go!",
      "This is bad! {gap} {gapUnit} and dropping! The cure does not die on this road! Faster!",
      "{gap} {gapUnit}! That's all you've got left! Drive your arms! Knees up! Go!",
-     "Red alert! They're {gap} {gapUnit} behind you, and they are not slowing! You have to go! Now!"
+     "Red alert! They're {gap} {gapUnit} behind you, and they are not slowing! You have to go! Now!",
+     "They're gaining on you in the dark! I can hear them! Pick it up! Pick it up now!",
+     "Move! Move! They're closing fast! I need more speed! Now!"
     ],
     "ambient": [
      "Ration packs on the road ahead, in my searchlight. Grab what you can without stopping. You've got {loot} so far.",
@@ -390,7 +396,9 @@ window.TENACITY_MISSIONS = [
     "Don't look back! {gap} {gapUnit}! That light on the road is not a car! Go! Go! Go!",
     "This is an emergency! {gap} {gapUnit} and dropping! They are not taking you too! Faster!",
     "{gap} {gapUnit}! That's all there is! Arms! Legs! Everything! Go!",
-    "Listen to me! They're {gap} {gapUnit} behind you, and they're not slowing down! You have to run! Now!"
+    "Listen to me! They're {gap} {gapUnit} behind you, and they're not slowing down! You have to run! Now!",
+    "Oh no! Oh no! They're gaining on you! Pick it up! Pick it up now!",
+    "Move! Move! They're closing fast! Faster, sweetheart! Now!"
    ],
    "chaserCritical": [
     "Run! Run! They're right behind you! Don't let it touch you! Run!",
@@ -404,12 +412,14 @@ window.TENACITY_MISSIONS = [
    "pullAway": [
     "That's it! It's working! {gap} {gapUnit} and growing! Don't stop now! Keep going!",
     "Yes! Yes! You're pulling away! {gap} {gapUnit}! Hold that speed! Hold it!",
-    "Oh, thank goodness! There's road between you again! {gap} {gapUnit}! Keep it coming!"
+    "Oh, thank goodness! There's road between you again! {gap} {gapUnit}! Keep it coming!",
+    "That's it! It's working! You're pulling away! Don't stop now! Keep going!"
    ],
    "chaserNear": [
     "Oh, I don't like this. They've sped up. {gap} {gapUnit}, and shrinking. Pick it up now, sweetheart, before it gets any worse.",
     "Now listen. The clicking's getting louder in my headphones. They're {gap} {gapUnit} back, and gaining. A bit faster. Right now.",
-    "They're closing on you. {gap} {gapUnit}. I am not losing another one to that field. Stretch it out."
+    "They're closing on you. {gap} {gapUnit}. I am not losing another one to that field. Stretch it out.",
+    "Oh, I don't like this. They've sped up, and they're gaining. Pick it up now, sweetheart, before it gets any worse."
    ],
    "chaserLost": [
     "And they've lost you! {gap} {gapUnit} clear. They've stopped to examine a mailbox. Bless them.",
@@ -719,7 +729,9 @@ window.TENACITY_MISSIONS = [
     "{gap} {gapUnit}, and falling! I cannot slow them from here! You must run faster! Go!",
     "Emergency! The swarm is closing fast! {gap} {gapUnit}! You have outrun it before! Do it again! Now!",
     "This is not a drill! {gap} {gapUnit}! Every door behind you is open! Run! Faster!",
-    "Alert! Alert! {gap} {gapUnit}! I am out of tricks! It has to be your legs! Go!"
+    "Alert! Alert! {gap} {gapUnit}! I am out of tricks! It has to be your legs! Go!",
+    "Warning! The swarm is closing on you! This is an emergency! Faster! Now!",
+    "This is not a drill! The swarm is right behind you! Run! Faster!"
    ],
    "chaserCritical": [
     "Run! Run! They are directly behind you! Run!",
@@ -733,12 +745,14 @@ window.TENACITY_MISSIONS = [
    "pullAway": [
     "Yes! It is working! {gap} {gapUnit}, and increasing! Do not stop! Keep going!",
     "Separation is growing! {gap} {gapUnit}! Hold this speed! Hold it!",
-    "There! The gap is opening! {gap} {gapUnit}! That is you! Keep running!"
+    "There! The gap is opening! {gap} {gapUnit}! That is you! Keep running!",
+    "Yes! It is working! Separation is growing! Do not stop! Keep going!"
    ],
    "chaserNear": [
     "Attention. The swarm has accelerated. {gap} {gapUnit}, and decreasing. Increase your speed now, while the margin is still comfortable.",
     "I am watching the gap. I do not like it. {gap} {gapUnit}, and closing. Faster, please. Now.",
-    "The swarm is closing. {gap} {gapUnit}. That distance is the one thing I cannot rebuild. Protect it."
+    "The swarm is closing. {gap} {gapUnit}. That distance is the one thing I cannot rebuild. Protect it.",
+    "Attention. The swarm has accelerated, and the gap is closing. Increase your speed now, while the margin is still comfortable."
    ],
    "chaserLost": [
     "The swarm has lost your signature. {gap} {gapUnit} clear. I am experiencing something like relief.",

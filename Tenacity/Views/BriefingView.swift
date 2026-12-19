@@ -13,6 +13,8 @@ struct BriefingView: View {
     @State private var selectedVoice = ""
     @State private var tone = VoiceTone.natural
     @State private var showAISettings = false
+    @State private var showStudio = false
+    @State private var takeCount = 0
     @State private var scene = SceneSetting.saved
     @State private var terrain = Terrain.saved
     @State private var useMiles = Units.useMiles
@@ -60,6 +62,7 @@ struct BriefingView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             tone = VoiceCatalog.tone(for: mission)
+            takeCount = VoiceTakes.count(missionID: mission.id)
             loadSelection()
             applyInvite()
         }
@@ -70,6 +73,9 @@ struct BriefingView: View {
         }
         .sheet(isPresented: $showAISettings) {
             AIVoiceSettingsView()
+        }
+        .sheet(isPresented: $showStudio, onDismiss: { takeCount = VoiceTakes.count(missionID: mission.id) }) {
+            VoiceStudioView(mission: mission, time: scene.timeOfDay, terrain: terrain)
         }
     }
 
@@ -161,9 +167,22 @@ struct BriefingView: View {
             }
             .buttonStyle(.plain)
 
+            Button {
+                sampleVoice.stop()
+                alertSample.stop()
+                showStudio = true
+            } label: {
+                Label(takeCount > 0 ? "Your voice: \(takeCount) \(takeCount == 1 ? "line" : "lines") recorded" : "Record your own voice", systemImage: "mic.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            .buttonStyle(.plain)
+
             Text(ai.isConnected
                  ? "Tap a voice to hear it call a sprint. AI voices use your ElevenLabs credits the first time each line is spoken; after that the line is saved on this phone."
-                 : "Tap a voice to hear it call a sprint. AI voices are far more expressive and need an ElevenLabs account.")
+                 : "Tap a voice to hear it call a sprint. AI voices are far more expressive and need an ElevenLabs account. Or read the lines yourself: your recordings replace the voice for those lines.")
                 .font(.footnote)
                 .foregroundStyle(Theme.dim)
                 .fixedSize(horizontal: false, vertical: true)
