@@ -32,7 +32,23 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         let text: String
         let priority: SpeechPriority
         let delivery: Delivery
+        /// When it was asked for, so a line that waited too long can be dropped.
+        var asked = Date()
+
+        /// A line that has waited this long is about a moment that has passed.
+        var isStale: Bool {
+            let waited = Date().timeIntervalSince(asked)
+            switch delivery {
+            case .countdown: return waited > 2
+            // The story is never skipped, however long it waits its turn.
+            case .story: return false
+            default: return waited > (priority == .high ? 14 : 8)
+            }
+        }
     }
+
+    /// The quiet between one line and the next, so they don't run together.
+    private static let breath: TimeInterval = 0.35
 
     /// How long to wait for an AI clip before saying the line in the built-in voice.
     private static let aiPatience: TimeInterval = 4
@@ -56,10 +72,15 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     /// their place; ordinary ones share a single slot, newest wins.
     private var waiting: [Line] = []
     private var currentPriority = SpeechPriority.low
+    private var currentDelivery = Delivery.easy
     /// Identifies the line being performed, so late results for older lines are ignored.
     private var currentID: UUID?
-    /// The built-in voice's sentences for the current line.
+    /// The built-in voice's sentences for the current line. They are spoken one
+    /// at a time, so an urgent line can come in at the end of a sentence
+    /// instead of chopping a word in half.
     private var currentParts: [AVSpeechUtterance] = []
+    /// Set when something urgent is waiting: stop at the end of this sentence.
+    private var yieldAfterSentence = false
     /// The AI clip for the current line.
     private var player: AVAudioPlayer?
     private var awaitingAudio = false
@@ -198,23 +219,33 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
             return
         }
 
-        if priority == .high && currentPriority != .high {
-            // Urgent calls cut in over chatter.
-            log("interrupting for: \(text)")
+        if delivery == .countdown {
+            // A countdown can't wait: other sprint calls give way to it, and
+            // whatever is being said stops at the end of its sentence.
+            waiting.removeAll { $0.delivery == .alarm || $0.delivery == .urgent || $0.delivery == .countdown }
+            log("next, after this sentence: \(text)")
             waiting.insert(line, at: 0)
-            halt()
-            advance()
+            yieldSoon()
+        } else if priority == .high && currentPriority != .high {
+            // Urgent calls go next, but the sentence being spoken is allowed to finish.
+            log("next, after this sentence: \(text)")
+            let after = waiting.firstIndex { $0.priority != .high } ?? waiting.count
+            waiting.insert(line, at: after)
+            yieldSoon()
         } else if priority != .low {
             // Hold one line to say next; small talk is simply dropped.
             if priority == .high {
                 // Never drop an important line for another; just don't let a backlog build.
                 if waiting.filter({ $0.priority == .high }).count >= 3 {
-                    waiting.removeAll { $0.priority != .high }
-                    waiting.removeFirst()
+                    waiting.removeAll { $0.priority != .high && $0.delivery != .story }
+                    if let oldest = waiting.firstIndex(where: { $0.delivery != .story }) { waiting.remove(at: oldest) }
                 }
+                // A newer shout of the same kind replaces one still waiting.
+                if delivery == .alarm { waiting.removeAll { $0.delivery == .alarm } }
                 waiting.append(line)
             } else {
-                waiting.removeAll { $0.priority != .high }
+                // One ordinary line waits at a time. The story is never the one dropped.
+                waiting.removeAll { $0.priority != .high && $0.delivery != .story }
                 waiting.append(line)
             }
             log("queued: \(text)")
@@ -236,6 +267,7 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         let id = UUID()
         currentID = id
         currentPriority = line.priority
+        currentDelivery = line.delivery
         utterStarted = Date()
         isSpeaking = true
         caption = line.text
@@ -331,8 +363,34 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
 
     private func speakBuiltIn(_ line: Line) {
         let parts = utterances(for: line.text, delivery: line.delivery)
+        // Each sentence carries its own lead-in pause, since they are sent one by one.
+        for index in parts.indices.dropFirst() {
+            parts[index].preUtteranceDelay = parts[index - 1].postUtteranceDelay
+        }
+        parts.forEach { $0.postUtteranceDelay = 0 }
         currentParts = parts
-        parts.forEach { synthesizer.speak($0) }
+        yieldAfterSentence = false
+        if let first = parts.first { synthesizer.speak(first) } else { advance() }
+    }
+
+    /// Makes room for an urgent line without cutting a word off: the built-in
+    /// voice stops at the end of its sentence, and an AI clip is faded out.
+    private func yieldSoon() {
+        if awaitingAudio {
+            halt()
+            advance()
+        } else if let player, player.isPlaying {
+            if player.duration - player.currentTime > 1.5 {
+                player.setVolume(0, fadeDuration: 0.35)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+                    guard let self, self.player === player else { return }
+                    player.stop()
+                    self.advance()
+                }
+            }
+        } else {
+            yieldAfterSentence = true
+        }
     }
 
     /// One utterance per sentence, each with its own pitch and pause.
@@ -365,8 +423,15 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
                 // Sink through the line instead.
                 pitch -= 0.02 * energy * build
             case .story, .easy:
-                break
+                // People don't talk on one note: start a touch high, wander a
+                // little sentence to sentence, and settle at the end.
+                let last = index == sentences.count - 1
+                let wander: Float = [0.05, -0.02, 0.03, -0.04, 0.02][index % 5]
+                pitch += (last && sentences.count > 1 ? -0.05 : wander) * max(energy, 0.5)
+                if last && sentences.count > 1 { rate -= 0.01 }
             }
+            // Longer sentences are taken a shade quicker, short ones given room.
+            rate += words >= 14 ? 0.008 : (words <= 5 ? -0.006 : 0)
 
             if delivery == .countdown {
                 // One clean beat per number.
@@ -390,7 +455,8 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
                 pause = pause * 1.5 + (pressing ? 0.1 : 0)
             }
             // A little natural drift so a repeated line never sounds identical.
-            pitch += Float.random(in: -0.02...0.02)
+            pitch += Float.random(in: -0.03...0.03)
+            rate += Float.random(in: -0.006...0.006)
 
             let utterance = AVSpeechUtterance(string: sentence)
             utterance.voice = voice
@@ -441,10 +507,21 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     private func advance() {
         currentParts = []
         player = nil
+        yieldAfterSentence = false
+        // Anything that waited too long is about a moment that's gone.
+        waiting.removeAll { $0.isStale }
         // Important lines go first, in the order they came.
         if let index = waiting.firstIndex(where: { $0.priority == .high }) ?? waiting.indices.first {
             let next = waiting.remove(at: index)
-            perform(next)
+            // A breath between lines, shorter when the next one is urgent.
+            let id = UUID()
+            currentID = id
+            utterStarted = Date()
+            let pause = next.priority == .high ? Self.breath * 0.5 : Self.breath
+            DispatchQueue.main.asyncAfter(deadline: .now() + pause) { [weak self] in
+                guard let self, self.currentID == id, self.isSpeaking else { return }
+                self.perform(next)
+            }
             return
         }
         currentID = nil
@@ -460,9 +537,19 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     /// Called when the built-in voice finishes or cancels a sentence. Only sentences
     /// of the current line count; late callbacks for older lines are ignored.
     private func partEnded(_ utterance: AVSpeechUtterance, cancelled: Bool) {
-        guard currentParts.contains(where: { $0 === utterance }) else { return }
-        if cancelled || utterance === currentParts.last {
+        guard let index = currentParts.firstIndex(where: { $0 === utterance }) else { return }
+        if cancelled || yieldAfterSentence || index == currentParts.count - 1 {
+            if !cancelled, yieldAfterSentence, index < currentParts.count - 1, currentDelivery == .story {
+                // The story made way for something urgent. It picks up where it
+                // left off afterwards, so no part of the plot is lost.
+                let rest = currentParts[(index + 1)...].map(\.speechString).joined(separator: " ")
+                let after = waiting.firstIndex { $0.priority != .high } ?? waiting.count
+                waiting.insert(Line(text: rest, priority: .high, delivery: .story), at: after)
+                log("story continues after: \(rest)")
+            }
             advance()
+        } else {
+            synthesizer.speak(currentParts[index + 1])
         }
     }
 

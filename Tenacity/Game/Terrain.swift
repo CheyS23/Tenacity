@@ -27,6 +27,22 @@ enum Terrain: String, CaseIterable, Identifiable {
         }
     }
 
+    /// The weather heard quietly under the whole run.
+    var ambience: AlertSound? {
+        switch self {
+        case .standard: return nil
+        case .snow: return .snowWind
+        case .sleet: return .sleetRain
+        case .desert: return .desertWind
+        }
+    }
+
+    /// Whether the weather and the obstacles make a sound. On unless turned off.
+    static var soundsEnabled: Bool {
+        get { UserDefaults.standard.object(forKey: "terrain.sounds") as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: "terrain.sounds") }
+    }
+
     private static let key = "terrain.setting"
 
     /// The terrain the runner last chose; the mission as written until they pick one.
@@ -49,6 +65,25 @@ struct Obstacle: Equatable {
         self.symbol = symbol
         self.line = line
     }
+
+    /// What this obstacle sounds like as it arrives, worked out from its name.
+    var sound: AlertSound? {
+        let name = name.lowercased()
+        func has(_ words: String...) -> Bool { words.contains { name.contains($0) } }
+        if has("stampede") { return .stampede }
+        if has("car alarm") { return .carAlarm }
+        if has("tractor beam") { return .beam }
+        if has("scout") { return .clicks }
+        if has("fast one") { return .growl }
+        if has("swarm") { return .groan }
+        if has("flood") { return .flood }
+        if has("power line", "lightning", "short circuit", "laser") { return .zap }
+        if has("avalanche", "dune", "sinkhole", "draining", "buried") { return .avalanche }
+        if has("whiteout", "blizzard", "snow", "beam", "cannon", "freez", "flash", "crop circle", "losing air", "breach") { return .gust }
+        if has("ice", "frozen", "sliding bus") { return .iceCrack }
+        if has("sand", "dust", "tumbleweed", "sun") { return .sandstorm }
+        return nil
+    }
 }
 
 /// What one mission sounds like on one terrain.
@@ -58,4 +93,10 @@ struct TerrainScript {
     let obstacles: [Obstacle]
     /// Small talk about the conditions, mixed in with the mission's usual chatter.
     var ambient: [String] = []
+    /// This terrain's own telling of the story: the opening, the beats along the
+    /// way and the ending. Where a moment is given here it replaces the mission's.
+    var story: [LineKind: [String]] = [:]
+    /// What the time of day adds to this terrain's story: a sentence slotted into
+    /// a story line wherever it says `{time}`.
+    var times: [TimeOfDay: [LineKind: String]] = [:]
 }

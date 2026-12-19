@@ -113,7 +113,7 @@ struct MissionSelectView: View {
     }
 
     private func supplyChip(_ name: String, symbol: String, left: Int) -> some View {
-        Label(left > 0 ? name : "\(name) used", systemImage: symbol)
+        Label(left > 0 ? "\(name) ×\(left)" : "\(name) used up", systemImage: symbol)
             .font(.caption.weight(.semibold))
             .padding(.horizontal, 10)
             .padding(.vertical, 6)

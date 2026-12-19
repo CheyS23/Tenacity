@@ -1,0 +1,39 @@
+# Tenacity plots
+
+Every story Tenacity tells, sorted by **theme** (the mission), then **terrain**, then **time of day**.
+
+| Theme | Narrator | Chased by | File |
+| --- | --- | --- | --- |
+| Dead City | Sergeant Finch, on the stadium watchtower | the horde | [dead-city.md](dead-city.md) |
+| The Landing | Dot Pruitt, on her attic radio | the visitors | [the-landing.md](the-landing.md) |
+| Station Zero | ARIA, the station's intelligence | the swarm | [station-zero.md](station-zero.md) |
+
+## How a plot is laid out
+
+Each theme has four terrains (classic, snow, sleet, desert) and each terrain tells a different story. Every story has the same shape, tied to how far the runner has got:
+
+| Moment in the run | What it does |
+| --- | --- |
+| Start | The stakes: what is being carried or reached, and why it matters |
+| Quarter | A clue that something about the chase is not what it seems |
+| Halfway | The turn: the runner learns what the chase is really about |
+| Three quarters | The turn pays off or raises a last question |
+| Finish | The ending, which only happens because the runner got there |
+
+Under each terrain you will find:
+
+- **Main plot**: the five moments above.
+- **Subplots**: the smaller threads that run alongside (the narrator's own story, running jokes, what the loot is).
+- **By day / By night**: what the time of day changes. The app picks day or night from the clock, or the runner can choose.
+- **Obstacles**: the four things that can set off a sprint on that terrain.
+
+## Rules every plot follows
+
+- The narrator is always on the runner's side. Urgent, never belittling. A missed sprint gets "we'll get the next one".
+- Urgency comes from the character and the words, never from talking faster.
+- The chase always turns out to mean something other than "they want to hurt you".
+- The ending is something the runner caused.
+
+## Where this lives in the app
+
+The words themselves are in `Tenacity/Game/MissionLibrary.swift` (classic stories and everyday lines) and `Tenacity/Game/TerrainLibrary.swift` (snow, sleet and desert stories, obstacles and their day and night lines). These files are the outline; if a plot changes, change both.

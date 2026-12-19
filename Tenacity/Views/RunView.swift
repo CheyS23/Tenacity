@@ -418,7 +418,7 @@ struct PowerUpBar: View {
                         .font(.subheadline.weight(.bold).monospacedDigit())
                         .contentTransition(.numericText())
                 } else if isFree {
-                    Text("FREE").font(.subheadline.weight(.bold)).lineLimit(1).fixedSize()
+                    Text("FREE ×\(free[power] ?? 0)").font(.subheadline.weight(.bold).monospacedDigit()).lineLimit(1).fixedSize()
                 } else {
                     Image(systemName: mission.lootSymbol).font(.system(size: 11, weight: .bold))
                     Text("\(power.cost)").font(.subheadline.weight(.bold).monospacedDigit())

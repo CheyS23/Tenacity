@@ -17,19 +17,22 @@ pace and your loot multiplies, and every few minutes you have to sprint.
 - **[Live page with a playable demo](https://cheys23.github.io/Tenacity/)**: the app's
   game running in a browser, with the same rules, lines and sound effects. A slider
   stands in for your legs.
-- **[Demo video](https://cheys23.github.io/Tenacity/demo/tenacity-demo.mp4)** (1 min 56 s):
-  the iPhone app in the iOS Simulator. Recorded without sound; the commentator's
-  lines appear on screen.
+- **[Demo video](https://cheys23.github.io/Tenacity/demo/tenacity-demo.mp4)** (2 minutes,
+  with sound): the iPhone app in the iOS Simulator. It plays the terrain sounds, then
+  a run of The Landing in the snow: the opening of the story, a sprint, the twist at
+  the halfway mark and the ending. It is cut down from a longer run.
+- **[The plots](plots/README.md)**: every story the app tells, sorted by mission,
+  terrain and time of day.
 
 ## Screenshots
 
 <p>
-  <img src="docs/screenshots/home-streak.png" width="140" alt="Home screen with a 1-day streak, today's free power-ups, and the Dead City and The Landing missions">
-  <img src="docs/screenshots/landing-briefing.png" width="140" alt="Briefing for The Landing with a Female or Male commentator voice choice">
-  <img src="docs/screenshots/alert-sounds.png" width="140" alt="Terrain picker set to Snow, the mission music switch, and the alert sounds card with buttons to hear the visitors and the warning">
-  <img src="docs/screenshots/landing-run.png" width="140" alt="A run of The Landing in miles with the visitors 49 yards behind and a free Stop ready">
-  <img src="docs/screenshots/free-power-ups.png" width="140" alt="A Dead City run with the day's free Slow and Stop power-ups">
-  <img src="docs/screenshots/desert-sprint.png" width="140" alt="A desert run in miles during a sprint from a sliding dune, with the horde 70 yards behind">
+  <img src="docs/screenshots/home-five-and-two.png" width="140" alt="Home screen with a 1-day streak, today's free power-ups (Slow times 5, Stop times 2), and the Dead City and The Landing missions">
+  <img src="docs/screenshots/dead-city-plot-briefing.png" width="140" alt="Briefing for Dead City: Doctor Okafor's cure, six vials in your backpack, three hundred survivors waiting, with a Female or Male commentator voice choice">
+  <img src="docs/screenshots/terrain-sounds.png" width="140" alt="Settings for terrain sounds with a Hear this terrain button, mission music and alert sounds">
+  <img src="docs/screenshots/snow-story-run.png" width="140" alt="A Dead City run in the snow as Sergeant Finch opens the story, with free Slow and Stop buttons showing how many are left">
+  <img src="docs/screenshots/snow-sprint-obstacle.png" width="140" alt="A sprint from a roof avalanche in the snow, with 6 seconds left">
+  <img src="docs/screenshots/mission-complete.png" width="140" alt="Mission complete for The Landing: grade S, a 1-day streak, 1 km in 3:24 and both sprints won">
 </p>
 
 Pick a mission, choose the commentator's voice, the terrain and kilometres or miles,
@@ -37,23 +40,37 @@ then run: sprint when an obstacle appears, and the commentator reacts to how it 
 
 ## What's in it
 
-- **Three missions**, each with its own commentator, chaser, loot and story:
+- **Three missions**, each with its own commentator, chaser and loot:
   Dead City (zombies; Sarge on the watchtower), The Landing (aliens; Dot on her
   attic radio) and Station Zero (a failing space station; ARIA, the station AI).
+- **Stories with a plot**: each run tells a story with stakes at the start, a twist
+  at the halfway mark that changes what the chase means, and an ending the runner
+  causes. Each terrain tells a different story, and each changes again by day and by
+  night: twelve stories in all, outlined in the [plots folder](plots/README.md).
+- **A commentator on your side**: urgent when it matters, never belittling. A missed
+  sprint gets "we'll get the next one". Lines wait for the one before to finish, with
+  a breath between them; something urgent comes in at the end of a sentence, and a
+  story line that was interrupted picks up where it left off.
 - **Live game**: an adaptive pace baseline, a chaser gap, loot with a multiplier,
   20-second sprint challenges with a spoken countdown, and story beats along the way.
 - **Power-ups**: spend loot to slow or stop the chaser for 15 seconds, then a
   3-minute recharge. A premium preview switch makes them last a minute. Every day
-  starts with one free Slow and one free Stop.
+  starts with five free Slows and two free Stops.
 - **Voices**: each commentator can be read by a female or a male English voice,
   with a tone setting. Optional AI voices through ElevenLabs, using your own API
   key, with the built-in voice as a fallback.
   These are placeholders for the final voices (see the note above).
-- **Day and night**: each mission is narrated differently by day and by night,
+- **Day and night**: each story is told differently by day and by night,
   following the clock or set by hand.
 - **Terrain**: run any mission in its classic setting or through snow, sleet or
-  desert. Each terrain has its own obstacles to sprint from (an avalanche, black
-  ice, a sandstorm) and its own commentary, and the obstacle shows on the sprint banner.
+  desert. Each terrain has its own story, its own obstacles to sprint from (an
+  avalanche, black ice, a sandstorm) and its own commentary, and the obstacle shows
+  on the sprint banner.
+- **Terrain sounds**: a snowstorm, icy rain or desert wind plays quietly under the
+  run, and each obstacle makes its own sound as its sprint starts: an avalanche
+  rumbling down, a sandstorm arriving, ice cracking, a flood, a stampede with hooves
+  and bellowing cattle. The briefing has a button to hear them and a switch to turn
+  them off.
 - **Kilometres or miles**: one switch changes every distance and pace, on screen
   and spoken. In miles, the chaser's gap is given in yards.
 - **Music**: a generated score per mission that dips under the commentator and
@@ -65,7 +82,8 @@ then run: sprint when an obstacle appears, and the commentator reacts to how it 
   sprint starts or the chaser is on you. They pause your own music until the danger
   has passed, then it carries on. When the chaser is close you hear it behind you:
   growls, groans and shuffling feet, or heavy clicking. The briefing has buttons to
-  hear each sound, and a switch to turn them off. All of these sounds are generated
+  hear each sound, and a switch to turn them off. Every sound has three versions and
+  the same one never plays twice running. All of these sounds are generated
   placeholders.
 - **Daily streak**: run on consecutive days to build a streak, shown on the home
   screen and after each run.
@@ -90,6 +108,7 @@ ElevenLabs key into the app; nothing else needs setting up.
 ## Layout
 
 - `docs` holds the live page: the web demo, the demo video and the screenshots.
+- `plots` holds the story outlines, by mission, terrain and time of day.
 - `Tenacity/Game` holds the rules, missions, commentary, voices and music.
 - `Tenacity/Views` holds the screens.
 - `Tenacity/Support` holds units, theme, keychain and the premium switch.

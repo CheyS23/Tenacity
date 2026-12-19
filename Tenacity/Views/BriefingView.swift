@@ -18,6 +18,7 @@ struct BriefingView: View {
     @State private var useMiles = Units.useMiles
     @State private var musicOn = MusicBed.isEnabled
     @State private var alertsOn = AlertSound.isEnabled
+    @State private var terrainSoundsOn = Terrain.soundsEnabled
     /// True when this screen was opened from a friend's invite link.
     @State private var invited = false
     private let alertSample = AlertPlayer()
@@ -291,7 +292,7 @@ struct BriefingView: View {
             rule("bolt.heart.fill", "Beat the sprints",
                  "Every few minutes an obstacle appears. Sprint for 20 seconds to clear it and earn a bonus.")
             rule("hourglass", "Spend \(mission.loot) to buy time",
-                 "\(PowerUp.slow.cost) slows \(mission.chaser) for \(isPremium ? "a minute" : "15 seconds"). \(PowerUp.freeze.cost) is a full stop. After one ends, they recharge for 3 minutes. You get one free Slow and one free Stop every day.")
+                 "\(PowerUp.slow.cost) slows \(mission.chaser) for \(isPremium ? "a minute" : "15 seconds"). \(PowerUp.freeze.cost) is a full stop. After one ends, they recharge for 3 minutes. You get \(DailySupply.perDay(.slow)) free Slows and \(DailySupply.perDay(.freeze)) free Stops every day.")
         }
         .card()
     }
@@ -375,10 +376,30 @@ struct BriefingView: View {
             Text("Sprint from: " + mission.obstacles(on: terrain).map { $0.name.lowercased() }.joined(separator: ", ") + ".")
                 .font(.footnote.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
-            Text("The terrain changes what gets in your way and what \(mission.commentator.components(separatedBy: ",").first ?? "the commentator") has to say about it. It doesn't make the run harder or easier.")
+            Text("The terrain changes the story, what gets in your way and what \(mission.commentator.components(separatedBy: ",").first ?? "the commentator") has to say about it. It doesn't make the run harder or easier.")
                 .font(.footnote)
                 .foregroundStyle(Theme.dim)
                 .fixedSize(horizontal: false, vertical: true)
+            Toggle(isOn: $terrainSoundsOn) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Terrain sounds").font(.subheadline.weight(.bold))
+                    Text(terrain.ambience == nil
+                         ? "Each obstacle has its own sound as its sprint starts."
+                         : "The weather plays quietly under the run, and each obstacle has its own sound as its sprint starts.")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.dim)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .tint(mission.accent)
+            .onChange(of: terrainSoundsOn) { _, isOn in
+                Terrain.soundsEnabled = isOn
+                if !isOn { alertSample.stop() }
+            }
+            if terrainSoundsOn {
+                previewButton("Hear this terrain", symbol: "ear.fill",
+                              sounds: [terrain.ambience].compactMap { $0 } + mission.obstacles(on: terrain).compactMap(\.sound))
+            }
         }
         .card()
     }
@@ -524,8 +545,8 @@ struct BriefingView: View {
         var seen: [AlertSound] = []
         for sound in sounds where !seen.contains(sound) { seen.append(sound) }
         for (index, sound) in seen.enumerated() {
-            DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 3.0) {
-                alertSample.play(sound, volume: 0.8, dropsBack: false)
+            DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 3.2) {
+                alertSample.play(sound, volume: sound.loops ? 0.5 : 0.8, dropsBack: false)
             }
         }
     }

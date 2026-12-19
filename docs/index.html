@@ -144,7 +144,7 @@
         <source src="demo/tenacity-demo.mp4" type="video/mp4">
       </video>
     </div>
-    <p class="note">The iPhone app in the iOS Simulator, 1 min 56 s. Recorded without sound; the commentator's lines appear on screen.</p>
+    <p class="note">The iPhone app in the iOS Simulator, 2 minutes, with sound: the terrain sounds, then a run of The Landing in the snow from the opening of the story to its ending. Cut down from a longer run.</p>
   </div>
 </header>
 
@@ -188,8 +188,8 @@
             <div class="track" id="rTrack"><div class="fill" id="rFill"></div><div class="dot them" id="rThem"></div><div class="dot you"></div></div>
           </div>
           <div class="powers">
-            <button class="power" id="pSlow"><span>Slow</span><span id="pSlowCost">FREE</span></button>
-            <button class="power" id="pStop"><span>Stop</span><span id="pStopCost">FREE</span></button>
+            <button class="power" id="pSlow"><span>Slow</span><span id="pSlowCost">FREE ×5</span></button>
+            <button class="power" id="pStop"><span>Stop</span><span id="pStopCost">FREE ×2</span></button>
           </div>
           <div class="sprint" id="rSprint">
             <div class="label" id="rObstacle"></div>
@@ -233,7 +233,7 @@
           <li><b>Pick a mission</b> and a terrain. The commentator briefs you and the chase starts after a short warm-up.</li>
           <li><b>Drag "Your legs"</b> to run faster or slower. The chaser matches the pace you settle into, so easing off lets it close in.</li>
           <li><b>When SPRINT appears</b>, push the slider up for 20 seconds. Win it and you gain loot and distance from the chaser.</li>
-          <li><b>Slow and Stop</b> hold the chaser off for 15 seconds. You get one of each free, then they cost loot.</li>
+          <li><b>Slow and Stop</b> hold the chaser off for 15 seconds. You get 5 free Slows and 2 free Stops, then they cost loot.</li>
           <li><b>Kilometres or miles</b>: switch before you start, or beside the legs slider during a run. Every reading and the commentary follow it.</li>
         </ol>
         <div class="card">On a phone, the app does all of this from your real pace using GPS, with nothing to touch while you run. In Dead City and The Landing, listen for the sirens and for what's behind you.</div>
@@ -247,11 +247,11 @@
     <h2>What's in the iPhone app</h2>
     <p class="lead">Built in SwiftUI. Everything below is working in the prototype.</p>
     <div class="features">
-      <div class="feature"><h3>Three missions</h3><p>Dead City (zombies), The Landing (aliens) and Station Zero (a failing space station), each with its own commentator, story, chaser and loot.</p></div>
+      <div class="feature"><h3>Three missions</h3><p>Dead City (zombies), The Landing (aliens) and Station Zero (a failing space station), each with its own commentator, chaser and loot, and a story with a twist at the halfway mark.</p></div>
       <div class="feature"><h3>A game that reacts</h3><p>An adaptive pace baseline, a chaser gap, loot with a multiplier, and 20-second sprints with a spoken countdown.</p></div>
-      <div class="feature"><h3>Terrain and time of day</h3><p>Snow, sleet or desert change the obstacles you sprint from. The story is told differently by day and by night.</p></div>
+      <div class="feature"><h3>Terrain and time of day</h3><p>Snow, sleet and desert each tell a different story, with their own obstacles, weather sounds and ending. Every story changes again by day and by night.</p></div>
       <div class="feature"><h3>Works with your music</h3><p>Spotify or any other app keeps playing. Sirens and alarms pause it while the danger lasts, then it carries on.</p></div>
-      <div class="feature"><h3>Reasons to come back</h3><p>A daily streak, a free Slow and a free Stop every day, and an invite link that sets a friend up with the same run.</p></div>
+      <div class="feature"><h3>Reasons to come back</h3><p>A daily streak, 5 free Slows and 2 free Stops every day, and an invite link that sets a friend up with the same run.</p></div>
       <div class="feature"><h3>Kilometres or miles</h3><p>One switch changes every distance and pace, on screen and spoken.</p></div>
     </div>
   </div>
@@ -262,12 +262,12 @@
     <h2>Screens</h2>
     <p class="lead">From the app running in the iOS Simulator.</p>
     <div class="shots">
-      <img src="screenshots/home-streak.png" alt="Home screen with a daily streak, the day's free power-ups and the mission list" loading="lazy">
-      <img src="screenshots/landing-briefing.png" alt="Briefing for The Landing with the commentator voice choice" loading="lazy">
-      <img src="screenshots/alert-sounds.png" alt="Terrain, mission music and alert sound settings" loading="lazy">
-      <img src="screenshots/landing-run.png" alt="A run of The Landing with the visitors 49 yards behind" loading="lazy">
-      <img src="screenshots/free-power-ups.png" alt="A Dead City run with free Slow and Stop power-ups" loading="lazy">
-      <img src="screenshots/desert-sprint.png" alt="A sprint from a sliding dune in the desert" loading="lazy">
+      <img src="screenshots/home-five-and-two.png" alt="Home screen with a daily streak, the day's free power-ups (Slow times 5, Stop times 2) and the mission list" loading="lazy">
+      <img src="screenshots/dead-city-plot-briefing.png" alt="Briefing for Dead City with the story's premise and the commentator voice choice" loading="lazy">
+      <img src="screenshots/terrain-sounds.png" alt="Terrain sounds, mission music and alert sound settings" loading="lazy">
+      <img src="screenshots/snow-story-run.png" alt="A Dead City run in the snow as the story opens, with free Slow and Stop buttons" loading="lazy">
+      <img src="screenshots/snow-sprint-obstacle.png" alt="A sprint from a roof avalanche in the snow" loading="lazy">
+      <img src="screenshots/mission-complete.png" alt="Mission complete for The Landing with grade S and a 1-day streak" loading="lazy">
     </div>
   </div>
 </section>
@@ -282,6 +282,7 @@
     <div class="buttons" style="margin-top:22px">
       <a class="btn primary" href="https://github.com/CheyS23/Tenacity">Source code on GitHub</a>
       <a class="btn" href="demo/tenacity-demo.mp4">Demo video</a>
+      <a class="btn" href="https://github.com/CheyS23/Tenacity/tree/main/plots">The plots</a>
     </div>
   </div>
 </section>
@@ -305,7 +306,17 @@
 
   var mission, terrain = "standard", g, timer = null, paused = false, soundOn = true;
   var speaking = false, speakTimer = null, lastSaid = 0, lastLine = {}, lastAlert = -100, nextClose = 0, free, obstacle = null;
-  var audio = {};
+  var audio = {}, lastVersion = {};
+  // The line being spoken (sentence by sentence) and the ones waiting their turn.
+  var current = null, waiting = [], yieldSoon = false, token = 0, held = [];
+  var HOLD = { storyQuarter: 1, storyHalf: 1, storyThreeQuarter: 1, finalStretch: 1 };
+  var night = (function () { var h = new Date().getHours(); return h < 6 || h >= 19; })();
+  var WEATHER = { snow: "snowWind", sleet: "sleetRain", desert: "desertWind" };
+  var LOOPS = { snowWind: 1, sleetRain: 1, desertWind: 1 };
+  var POWER = { powerSlow: 1, powerFreeze: 1, powerSlowFree: 1, powerFreezeFree: 1 };
+  var STORY = { intro: 1, storyQuarter: 1, storyHalf: 1, storyThreeQuarter: 1, finish: 1, finalStretch: 1 };
+  var ALARM = { chaserCritical: 1, caught: 1, sprintBehind: 1, sprintStart: 1, chaserClose: 1, finalStretch: 1 };
+  var FAIR = ["skies", "puddles", "Sun on", "nice day", "big sky"];
 
   // ---------- Formatting
   function clock(t) { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2); }
@@ -334,28 +345,132 @@
   }
 
   // ---------- Voice and sounds
-  function voiceFor(lang) {
+  // The best English voice the browser has for this commentator: one the app
+  // itself uses if it's there, a natural-sounding one otherwise, never a novelty voice.
+  function voiceFor(m) {
     var all = window.speechSynthesis ? speechSynthesis.getVoices() : [];
-    var english = all.filter(function (v) { return /^en/i.test(v.lang); });
-    return english.filter(function (v) { return v.lang.replace("_", "-") === lang; })[0] || english[0] || null;
+    var male = m.id === "dead-city", best = null, top = -99;
+    all.forEach(function (v) {
+      if (!/^en/i.test(v.lang)) return;
+      var score = 0, name = v.name;
+      if (m.voices.some(function (n) { return name.indexOf(n) === 0; })) score += 5;
+      if (/natural|premium|enhanced|neural|online/i.test(name)) score += 4;
+      if (v.lang.replace("_", "-") === m.lang) score += 2;
+      var soundsMale = /\bmale\b|daniel|arthur|oliver|ryan|george|guy|david|mark|james|thomas|alex|tom|evan|aaron/i.test(name) && !/female/i.test(name);
+      var soundsFemale = /female|samantha|ava|allison|serena|kate|stephanie|susan|zira|aria|jenny|sonia|libby|karen|moira|tessa|victoria|fiona/i.test(name);
+      if (male ? soundsMale : soundsFemale) score += 3;
+      if (male ? soundsFemale : soundsMale) score -= 3;
+      if (/albert|bad news|bahh|bells|boing|bubbles|cellos|wobble|zarvox|trinoids|whisper|jester|organ|superstar|good news|fred|junior|ralph|eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley|novelty|eloquence/i.test(name)) score -= 20;
+      if (score > top) { top = score; best = v; }
+    });
+    return best;
+  }
+  // Splits a line into sentences, keeping short bursts ("Go! Go!") together so
+  // they aren't spoken with gaps between them.
+  function sentences(text) {
+    var out = [], from = 0;
+    for (var i = 0; i < text.length; i++) {
+      if (".!?".indexOf(text[i]) >= 0 && (i + 1 === text.length || text[i + 1] === " ")) {
+        var piece = text.slice(from, i + 1).trim();
+        if (piece) {
+          if (out.length && out[out.length - 1].length < 28) out[out.length - 1] += " " + piece; else out.push(piece);
+        }
+        from = i + 1;
+      }
+    }
+    var rest = text.slice(from).trim();
+    if (rest) out.push(rest);
+    return out;
   }
   function stopSpeech() {
-    clearTimeout(speakTimer); speaking = false;
+    token += 1; clearTimeout(speakTimer); speaking = false; current = null; waiting = []; yieldSoon = false;
     if (window.speechSynthesis) speechSynthesis.cancel();
+    duck();
+  }
+  function stale(line) {
+    var waited = Date.now() - line.asked;
+    if (line.kind === "sprintCountdown") return waited > 2000;
+    if (STORY[line.kind]) return false;
+    return waited > (line.high ? 14000 : 8000);
+  }
+  // Starts the next waiting line after a short breath, or goes quiet.
+  function advance() {
+    current = null; yieldSoon = false;
+    waiting = waiting.filter(function (l) { return !stale(l); });
+    var index = -1;
+    for (var i = 0; i < waiting.length; i++) { if (waiting[i].high) { index = i; break; } }
+    if (index < 0 && waiting.length) index = 0;
+    if (index < 0) { speaking = false; duck(); return; }
+    var next = waiting.splice(index, 1)[0], mine = ++token;
+    speakTimer = setTimeout(function () { if (mine === token) perform(next); }, next.high ? 180 : 350);
+  }
+  function perform(line) {
+    current = line; speaking = true; yieldSoon = false;
+    line.parts = line.kind === "sprintCountdown" ? [line.text] : sentences(line.text);
+    line.at = 0;
+    $("rSay").textContent = line.text;
+    if (g) lastSaid = g.elapsed;
+    duck();
+    speakPart();
+  }
+  function speakPart() {
+    var line = current; if (!line) return;
+    var text = line.parts[line.at], mine = ++token;
+    var done = function () {
+      if (mine !== token) return;
+      clearTimeout(speakTimer);
+      line.at += 1;
+      if (yieldSoon && line.at < line.parts.length && STORY[line.kind]) {
+        // The story made way for something urgent; it picks up where it left off.
+        var at = 0; while (at < waiting.length && waiting[at].high) at++;
+        waiting.splice(at, 0, { text: line.parts.slice(line.at).join(" "), kind: line.kind, high: true, asked: Date.now() });
+      }
+      if (yieldSoon || line.at >= line.parts.length) advance(); else speakPart();
+    };
+    // A timer always moves things on, in case the browser never reports the end.
+    speakTimer = setTimeout(done, Math.min(20000, 700 + text.length * (soundOn ? 95 : 45)));
+    if (soundOn && window.speechSynthesis) {
+      var u = new SpeechSynthesisUtterance(text);
+      var voice = voiceFor(mission);
+      if (voice) u.voice = voice;
+      u.lang = voice ? voice.lang : mission.lang;
+      // People don't talk on one note: the pitch wanders a little from sentence
+      // to sentence, lifts when it's urgent and settles at the end. Never faster.
+      var last = line.at === line.parts.length - 1 && line.parts.length > 1;
+      var wander = [0.06, -0.03, 0.04, -0.05, 0.02][line.at % 5];
+      u.pitch = Math.max(0.5, Math.min(1.6, mission.pitch + (last ? -0.05 : wander) + (ALARM[line.kind] ? 0.1 : 0) + (Math.random() - 0.5) * 0.05));
+      u.rate = 1;
+      u.onend = done; u.onerror = done;
+      speechSynthesis.speak(u);
+    }
+  }
+  function storyLine(kind) {
+    var t = mission.terrains[terrain], told = t.story && t.story[kind];
+    if (!told) return null;
+    var note = (t.times[night ? "night" : "day"] || {})[kind] || "";
+    return told.replace("{time} ", note ? note + " " : "");
   }
   function say(kind, extra) {
     var high = HIGH[kind], low = LOW[kind];
-    if (speaking && !high) return false;
-    var text;
+    if (speaking && low) return false;
+    // The story waits for a sprint to finish rather than compete with it.
+    if (HOLD[kind] && g.sprint) { held.push(kind); return false; }
+    // The last seconds of a sprint belong to the countdown.
+    if (g.sprint && g.sprint.left <= 8.5 && kind !== "sprintCountdown" && !POWER[kind]) return false;
+    var text, warning = true;
     if (kind === "sprintStart") {
       obstacle = pick(mission.terrains[terrain].obstacles, "obstacle");
       text = obstacle.line;
+      // Sometimes the obstacle's own sound stands in for the mission's warning.
+      warning = !(obstacle.sound && Math.random() < 0.5) && !!(SOUNDS[mission.id] || {}).sprintStart;
+      var sound = obstacle.sound;
+      if (sound) setTimeout(function () { if (g && g.sprint && !paused) play(sound, 0.75); }, warning ? 1400 : 0);
     } else if (kind === "ambient") {
-      var pool = mission.terrains[terrain].ambient.concat(mission.lines.ambient || []);
-      text = pick(pool, "ambient");
+      var usual = (variant(kind) || []);
+      if (terrain !== "standard") usual = usual.filter(function (l) { return !FAIR.some(function (w) { return l.indexOf(w) >= 0; }); });
+      text = pick(mission.terrains[terrain].ambient.concat(usual), "ambient");
     } else {
-      text = pick(mission.lines[kind], kind);
-      if (kind === "intro" && mission.terrains[terrain].intro) text += " " + mission.terrains[terrain].intro;
+      text = storyLine(kind) || pick(variant(kind), kind);
     }
     if (!text) return false;
     var values = {
@@ -365,27 +480,67 @@
       slowCost: 25, freezeCost: 50, powerTime: "15 seconds", bonus: (extra && extra.bonus) || 0
     };
     text = text.replace(/\{(\w+)\}/g, function (all, key) { return key in values ? values[key] : all; });
-    $("rSay").textContent = text;
-    lastSaid = g.elapsed;
-    stopSpeech();
-    speaking = true;
-    var finished = function () { speaking = false; };
-    // A timer always frees the voice, in case the browser never reports the end.
-    speakTimer = setTimeout(finished, Math.min(26000, 900 + text.length * (soundOn ? 85 : 55)));
-    if (soundOn && window.speechSynthesis) {
-      var u = new SpeechSynthesisUtterance(text);
-      var voice = voiceFor(mission.lang);
-      if (voice) u.voice = voice;
-      u.lang = mission.lang; u.pitch = mission.pitch; u.rate = 1;
-      u.onend = function () { clearTimeout(speakTimer); finished(); };
-      speechSynthesis.speak(u);
+    var line = { text: text, kind: kind, high: !!high, asked: Date.now() };
+    if (!low && warning) alertFor(kind);
+    if (!speaking) { speaking = true; perform(line); return true; }
+    var SPRINT = { sprintBehind: 1, sprintMid: 1, sprintStart: 1, chaserClose: 1, chaserCritical: 1 };
+    if (kind === "sprintCountdown") {
+      // A countdown can't wait: other sprint calls give way to it.
+      waiting = waiting.filter(function (l) { return !SPRINT[l.kind]; });
+      waiting.unshift(line);
+      yieldSoon = true;
+    } else if (high) {
+      // Urgent lines go next, but the sentence being spoken is allowed to finish.
+      // A newer shout of the same kind replaces one still waiting.
+      waiting = waiting.filter(function (l) { return l.kind !== kind; });
+      var at = 0; while (at < waiting.length && waiting[at].high) at++;
+      waiting.splice(at, 0, line);
+      if (current && !current.high) yieldSoon = true;
+    } else if (waiting.length < 3 || STORY[kind]) {
+      waiting.push(line);
     }
-    if (!low) alertFor(kind);
     return true;
+  }
+  // The classic story as told at this time of day.
+  function variant(kind) {
+    var v = (mission.variants || {})[night ? "night" : "day"];
+    return (v && v[kind]) || mission.lines[kind];
+  }
+  // The weather under the run: a loop through Web Audio so it repeats without a gap.
+  var ctx = null, loopGain = null, loopSource = null, loopName = null, buffers = {};
+  function weather(on) {
+    var name = on && soundOn ? WEATHER[terrain] : null;
+    if (name === loopName) return;
+    if (loopSource) { try { loopSource.stop(); } catch (e) {} loopSource = null; }
+    loopName = name;
+    if (!name) return;
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    if (!ctx) { ctx = new AC(); loopGain = ctx.createGain(); loopGain.connect(ctx.destination); }
+    if (ctx.state === "suspended") ctx.resume();
+    var begin = function (buffer) {
+      if (loopName !== name || loopSource) return;
+      loopSource = ctx.createBufferSource(); loopSource.buffer = buffer; loopSource.loop = true;
+      loopSource.connect(loopGain); loopGain.gain.value = 0; loopSource.start();
+      duck();
+    };
+    if (buffers[name]) { begin(buffers[name]); return; }
+    fetch("sounds/" + name + ".wav").then(function (r) { return r.arrayBuffer(); }).then(function (data) {
+      ctx.decodeAudioData(data, function (buffer) { buffers[name] = buffer; begin(buffer); }, function () {});
+    }).catch(function () {});
+  }
+  // The weather pulls back while the commentator is talking.
+  function duck() {
+    if (!ctx || !loopGain) return;
+    loopGain.gain.setTargetAtTime(speaking ? 0.09 : 0.22, ctx.currentTime, 0.25);
   }
   function play(name, volume) {
     if (!soundOn) return;
-    var a = audio[name] || (audio[name] = new Audio("sounds/" + name + ".m4a"));
+    // Each sound has three versions; the same one never plays twice running.
+    var v = Math.floor(Math.random() * 3);
+    if (v === lastVersion[name]) v = (v + 1) % 3;
+    lastVersion[name] = v;
+    var key = name + "-" + v;
+    var a = audio[key] || (audio[key] = new Audio("sounds/" + key + ".m4a"));
     a.volume = Math.max(0, Math.min(1, volume));
     a.currentTime = 0;
     var p = a.play(); if (p && p.catch) p.catch(function () {});
@@ -506,12 +661,12 @@
   }
   function canBuy(kind) {
     var cost = kind === "slow" ? 25 : 50;
-    return !g.finished && warmedUp() && !g.power && g.cooldown <= 0 && (free[kind] || g.loot >= cost);
+    return !g.finished && warmedUp() && !g.power && g.cooldown <= 0 && (free[kind] > 0 || g.loot >= cost);
   }
   function buy(kind) {
     if (!canBuy(kind) || paused) return;
-    var wasFree = free[kind];
-    if (wasFree) free[kind] = false; else g.loot -= kind === "slow" ? 25 : 50;
+    var wasFree = free[kind] > 0;
+    if (wasFree) free[kind] -= 1; else g.loot -= kind === "slow" ? 25 : 50;
     g.power = kind; g.powerLeft = 15;
     say(kind === "slow" ? (wasFree ? "powerSlowFree" : "powerSlow") : (wasFree ? "powerFreezeFree" : "powerFreeze"));
     draw();
@@ -524,14 +679,16 @@
     root.setProperty("--a", m ? m.colors[0] : "#6ba829"); root.setProperty("--b", m ? m.colors[1] : "#143d29");
   }
   function start(m) {
-    mission = m; GOAL = per(); g = newGame(); free = { slow: true, freeze: true }; paused = false; obstacle = null;
-    lastSaid = 0; lastAlert = -100; nextClose = 0; lastLine = {};
+    mission = m; GOAL = per(); g = newGame(); free = { slow: 5, freeze: 2 }; paused = false; obstacle = null;
+    lastSaid = 0; lastAlert = -100; nextClose = 0; lastLine = {}; held = [];
     theme(m);
     $("rTitle").textContent = m.title; $("rWho").textContent = m.commentator;
     $("rLootName").textContent = m.loot; $("rChaser").textContent = m.chaser;
     $("bPause").textContent = "Pause"; $("legs").value = 2.9; g.speed = 2.9;
     show("run"); draw();
+    stopSpeech();
     say("intro");
+    weather(true);
     clearInterval(timer);
     timer = setInterval(step, 250);
   }
@@ -540,6 +697,7 @@
     g.speed = parseFloat($("legs").value);
     var events = tick(0.25);
     events.forEach(function (e) { say(e[0], e[1]); });
+    if (!g.sprint && held.length) { var later = held; held = []; later.forEach(function (k) { say(k); }); }
     if (g.finished) { finish(true); return; }
     if (!speaking && !g.sprint && warmedUp() && g.elapsed - lastSaid > 16) say("ambient");
     closeSound();
@@ -559,7 +717,7 @@
     [["pSlow", "slow", 25], ["pStop", "freeze", 50]].forEach(function (p) {
       $(p[0]).disabled = !canBuy(p[1]);
       $(p[0]).classList.toggle("active", g.power === p[1]);
-      $(p[0] + "Cost").textContent = g.cooldown > 0 && !g.power ? clock(g.cooldown) : (free[p[1]] ? "FREE" : p[2]);
+      $(p[0] + "Cost").textContent = g.cooldown > 0 && !g.power ? clock(g.cooldown) : (free[p[1]] > 0 ? "FREE ×" + free[p[1]] : p[2]);
     });
     $("rSprint").classList.toggle("on", !!g.sprint);
     if (g.sprint) {
@@ -571,6 +729,7 @@
   function finish(reached) {
     clearInterval(timer); timer = null;
     if (!reached) stopSpeech();
+    weather(false);
     $("dHead").textContent = reached ? "MISSION COMPLETE" : "RUN ENDED";
     $("dTitle").textContent = mission.title;
     $("dDist").textContent = (g.distance / per()).toFixed(2) + " " + abbr(); $("dTime").textContent = clock(g.elapsed);
@@ -616,17 +775,20 @@
   $("bPause").addEventListener("click", function () {
     paused = !paused; this.textContent = paused ? "Resume" : "Pause";
     if (paused) stopSpeech();
+    weather(!paused);
   });
   $("bSound").addEventListener("click", function () {
     soundOn = !soundOn; this.textContent = soundOn ? "Sound on" : "Sound off";
     if (!soundOn) { stopSpeech(); Object.keys(audio).forEach(function (k) { audio[k].pause(); }); }
+    weather(soundOn && !paused && !!timer);
   });
   $("bEnd").addEventListener("click", function () { finish(false); });
-  $("bAgain").addEventListener("click", function () { stopSpeech(); theme(null); show("pick"); });
+  $("bAgain").addEventListener("click", function () { stopSpeech(); weather(false); theme(null); show("pick"); });
   if (window.speechSynthesis) speechSynthesis.getVoices();
-  window.addEventListener("pagehide", stopSpeech);
+  window.addEventListener("pagehide", function () { stopSpeech(); weather(false); });
   // For checking the game from the console.
-  window.tenacityDemo = { state: function () { return g; }, missions: missions, miles: function () { return miles; } };
+  window.tenacityDemo = { state: function () { return g; }, missions: missions, miles: function () { return miles; },
+    speech: function () { return { speaking: speaking, current: current && current.text, part: current && current.at, waiting: waiting.map(function (l) { return l.kind; }), night: night, free: free, weather: loopName }; } };
 })();
 </script>
 </body>

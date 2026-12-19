@@ -5,19 +5,30 @@ import SwiftUI
 // Writing notes: each commentator is a character, not a coach. Lines should sound
 // like something only that person would say. Short sentences and exclamation marks
 // change how a line is performed (see Commentator), so punctuation is direction.
+//
+// Every mission tells a story across the run: what's at stake in the opening, a
+// turn at the halfway mark that changes what the chase means, and a payoff at the
+// finish. Each terrain tells its own version (see TerrainLibrary).
+//
+// The commentator is always on the runner's side. Urgent, yes; never belittling.
+// A missed sprint or a slower stretch gets encouragement, not a telling-off.
 
 extension Mission {
     static let all: [Mission] = [deadCity, theLanding, stationZero]
 
     // MARK: Dead City
     // Sergeant Finch: a gruff watchtower sergeant talking a runner across a fallen
-    // city. Barks orders, gallows humor, and proud of you in a way he'd never admit.
+    // city. Barks orders, dry humor, and openly proud of whoever is carrying the cure.
+    //
+    // The story: the runner carries the only cure. Halfway, Finch works out that the
+    // horde isn't hunting the runner. It is following the cure, because some part of
+    // the infected wants it. At the gate they stop and wait.
 
     static let deadCity = Mission(
         id: "dead-city",
         title: "Dead City",
         tagline: "The cure is in your backpack. The horde is right behind it.",
-        brief: "The city fell three weeks ago. You're carrying the last cure samples from the hospital lab to the helicopter at the stadium, and every infected for ten blocks just heard you leave. Scavenge rations on the way and stay ahead of the horde.",
+        brief: "Doctor Okafor finished the cure an hour ago: six vials, in your backpack. Three hundred survivors are waiting for them behind the stadium wall, and every infected for ten blocks just heard you leave the hospital. Sergeant Finch will talk you in from the watchtower. Scavenge rations on the way.",
         symbol: "cross.vial.fill",
         colors: [Color(red: 0.42, green: 0.66, blue: 0.16), Color(red: 0.08, green: 0.24, blue: 0.16)],
         chaser: "the horde",
@@ -37,22 +48,22 @@ extension Mission {
         ],
         lines: [
             .intro: [
-                "This is Sergeant Finch, on the stadium watchtower. Listen carefully, because I say things once. The city is gone. You are carrying the only cure samples left in it. The helicopter on my roof leaves when you arrive, and not before. It's {goal}. Every infected for ten blocks just heard that hospital door slam. Move!"
+                "This is Sergeant Finch, on the stadium watchtower. Here's where we stand. Doctor Okafor finished the cure at Saint Jude's an hour ago. Six vials. They're in your backpack. She held the lab door so you could get out. There are three hundred people behind my wall waiting on those vials, and it's {goal} from you to my gate. Every infected for ten blocks heard that door. I'll be with you every step. Move!"
             ],
             .storyQuarter: [
-                "Quarter distance. You're clear of the hospital district and onto the high street. Abandoned cars, both sides. Do not touch the cars. The cars have alarms, and the alarms have fans."
+                "Quarter distance. You're out of the hospital district and onto the high street. Cars both sides. Stay off them, they've got alarms. Something odd, though. The horde isn't spreading out. Every one of them is on your road. Keep going. I'm working on it."
             ],
             .storyHalf: [
-                "Halfway. That's the old market ahead. Used to do a lovely bacon roll. Now it does a lovely ambush, so stay in the middle of the road. The horde is {gap} {gapUnit} back."
+                "Halfway, and I've worked it out. I've got Okafor's last notes in front of me. She says the infected can smell the cure. They're not hunting you. They're following the vials. Some part of them knows what's in that bag, and wants it. Which means there's someone left in there to save. They're {gap} {gapUnit} back. Don't let them have it yet."
             ],
             .storyThreeQuarter: [
-                "Three quarters! I can see you from the tower now. You look terrible. Keep going. The pilot's spinning up, and I've told him he leaves without you over my dead body. Poor choice of words."
+                "Three quarters! I can see you from the tower. The whole stadium's up on the wall, watching you come in. Three hundred people, and not one of them is sitting down. You've carried it this far. Bring it home."
             ],
             .finalStretch: [
-                "{remaining} to the gate! This is it! Everything you have left! The gate is open! Go! Go! Go!"
+                "{remaining} to the gate! It's open, and it stays open until you're through it! Everything you have left! Go! Go! Go!"
             ],
             .finish: [
-                "Gate shut! Samples secured, {loot} rations in the pack, and a very disappointed horde on the wrong side of the wall. That's {distance} at {avgPace}. Outstanding work. I'll deny I said that."
+                "Gate shut! Six vials, not a crack in them, and {loot} rations on top. That's {distance} at {avgPace}. And the horde. They've stopped at the fence. They're just standing there. Waiting. Right. Then we'd better make enough for all of them. You did that. Well run."
             ],
             .chaserClose: [
                 "They're gaining! {gap} {gapUnit}! I can hear them from up here! Pick it up! Pick it up!",
@@ -62,24 +73,24 @@ extension Mission {
             .chaserCritical: [
                 "Run! Run! They're right behind you! Do not let them touch you! Run!",
                 "Go! Go! Go! Arm's length! And they are all arms! Go!",
-                "Faster! One's got a hand on your pack! Faster! Faster than that! Now!",
+                "Faster! One's got a hand on your pack! Faster! You can do it! Now!",
                 "They're on you! Move! Move! Everything you've got! Move!"
             ],
             .chaserLost: [
                 "And they've lost you. {gap} {gapUnit} clear. The dead have many qualities. Stamina isn't one of them.",
-                "Good running. {gap} {gapUnit} of empty road behind you. Keep it that way."
+                "Good running. {gap} {gapUnit} of empty road behind you. That's all your doing."
             ],
             .caught: [
-                "Contact! One's got your backpack! Twist! Twist out of it! You're loose! It's kept a quarter of your rations, and it has no idea what to do with them. Run, before the rest catch up!",
-                "Grabbed! Elbow! Elbow! That's it! You're free! A quarter of the rations are gone, but you still have all your limbs. Use them!"
+                "Contact! One's got your backpack! Twist! Twist out of it! You're loose! It's kept a quarter of your rations, and the vials are safe. Run, before the rest catch up!",
+                "Grabbed! Elbow! Elbow! That's it! You're free! A quarter of the rations are gone. Never mind them. You've still got the cure, and your legs. Go!"
             ],
             .sprintMid: [
-                "Halfway! Do not slow down! They're still coming! Push!",
-                "Halfway! Keep going! Your legs are complaining! Overruled! Push!"
+                "Halfway! Don't ease up! They're still coming! Push!",
+                "Halfway! You're doing it! Hold that speed! Push!"
             ],
             .sprintBehind: [
-                "Faster! That is not a sprint! Faster! Come on!",
-                "Not enough! More! Give me more! Now!",
+                "Faster! You've got more than that! I've seen it! Come on!",
+                "More! Give me a bit more! You can! Now!",
                 "They're catching you! Dig in! Faster! Faster!"
             ],
             .sprintCountdown: [
@@ -87,27 +98,27 @@ extension Mission {
             ],
             .sprintWin: [
                 "Clear! That's how it's done! {bonus} bonus rations, and the horde is eating your dust.",
-                "Yes! Straight through, not a scratch! {bonus} rations. Don't let it go to your head.",
+                "Yes! Straight through, not a scratch! {bonus} rations. Brilliant.",
                 "Ha! Textbook! I'm putting that in the training manual. {bonus} rations!"
             ],
             .sprintFail: [
-                "Too slow. You made it, barely, and the horde just got a lot closer.",
-                "That was sloppy. They're {gap} {gapUnit} back now. Shake it off and fix it."
+                "Close. You're through, and the horde's gained a bit. No harm done. We'll get the next one.",
+                "That one got away from us. They're {gap} {gapUnit} back now. Shake it off. You've got this."
             ],
             .paceUp: [
-                "Well, well. Where did that come from? You're moving at {pace}, and the horde can't keep up.",
+                "Look at that! You're moving at {pace}, and the horde can't keep up.",
                 "Now that's running! Holding {pace}. Keep it there."
             ],
             .paceDown: [
-                "You're easing off. Down to {pace}. A reminder. They do not get tired. They do not get bored. They do not stop.",
-                "Pace is slipping. I'm not angry. I'm disappointed. The horde is delighted. Pick those feet up."
+                "You're easing off, down to {pace}. Deep breath, then bring it back up. They don't tire, so we stay ahead.",
+                "Pace is dipping. That's all right. Find your rhythm, pick the feet up, and we go again."
             ],
             .multiplierUp: [
                 "Multiplier's up to times {multiplier}! Steady feet, full pack.",
                 "Times {multiplier}! Every ration counts for more now. Hold that pace."
             ],
             .multiplierLost: [
-                "And the multiplier's gone. Back to times one. Find your rhythm again."
+                "The multiplier's back to times one. We'll build it again. Find your rhythm."
             ],
             .powerSlow: [
                 "You've lobbed {slowCost} ration tins down a side street! Clang! They're turning to look. That's slowed them. You've got {powerTime}!",
@@ -118,24 +129,25 @@ extension Mission {
                 "I've spent {freezeCost} of your rations on a favor. Church bells, the far side of town! Every one of them has stopped to listen. You've got {powerTime}!"
             ],
             .powerSlowFree: [
-                "Today's supply drop, coming in! Flares down the side street! They're turning to look. That's slowed them. You've got {powerTime}!"
+                "Supply drop, on the house! Flares down the side street! They're turning to look. That's slowed them. You've got {powerTime}!",
+                "A free one from the rooftops! Fireworks! The horde is distracted. That buys you {powerTime}!"
             ],
             .powerFreezeFree: [
-                "This one's on the house, and it's the only one today. The lads on the overpass have dropped the barricade! The horde is stuck. You've got {powerTime}. Go!"
+                "This one's on the house. The lads on the overpass have dropped the barricade! The horde is stuck. You've got {powerTime}. Go!"
             ],
             .powerEnd: [
-                "And they're moving again. Full speed. Break's over.",
-                "That's your time. The horde is back on your scent."
+                "And they're moving again. Full speed. Off we go.",
+                "That's your time. The horde is back on the scent."
             ],
             .milestone: [
-                "{distance} done. You're holding {pace}, you've scavenged {loot} rations, and the horde is {gap} {gapUnit} back. Acceptable numbers.",
+                "{distance} done. You're holding {pace}, you've scavenged {loot} rations, and the horde is {gap} {gapUnit} back. Good numbers.",
                 "That's {distance} behind you. {loot} rations, moving at {pace}. Carry on."
             ],
             .ambient: [
                 "Ration packs on the road ahead. Grab what you can without stopping. You've got {loot} so far.",
                 "For the record, the horde is {gap} {gapUnit} back. They're slow, but there are a great many of them, and they have nowhere else to be.",
-                "A pigeon just overtook you. The pigeons are doing very well out of all this.",
-                "I've talked a lot of runners across this city. You're in my top three. The other two aren't here to argue.",
+                "A pigeon is keeping pace with you. I think it's impressed.",
+                "I've talked a lot of runners across this city. You're one of the good ones.",
                 "Empty streets, clear skies, and you're holding {pace}. Almost a nice day out.",
                 "Breathe. In through the nose. That's an order."
             ]
@@ -143,19 +155,16 @@ extension Mission {
         variants: [
             .night: [
                 .intro: [
-                    "This is Sergeant Finch, on the stadium watchtower. Listen carefully, because I say things once. The city is gone, and so is the daylight. You are carrying the only cure samples left. The helicopter on my roof leaves when you arrive, and not before. It's {goal}. Keep your torch off. They can't see in the dark. Sadly, neither can you. Move!"
+                    "This is Sergeant Finch, on the stadium watchtower. Here's where we stand. Doctor Okafor finished the cure at Saint Jude's an hour ago. Six vials. They're in your backpack. She held the lab door so you could get out. There are three hundred people behind my wall waiting on those vials, and it's {goal} from you to my gate, in the dark. Keep your torch off. They can't see at night. I've got one searchlight, and it's yours. Move!"
                 ],
                 .storyQuarter: [
-                    "Quarter distance. You're clear of the hospital district and onto the high street. No street lights, cars both sides. Do not touch the cars. The cars have alarms, and the alarms have fans."
-                ],
-                .storyHalf: [
-                    "Halfway. That's the old market ahead, black as a boot. I've got one searchlight, and I'm keeping it on you. Stay in the middle of the road. The horde is {gap} {gapUnit} back."
+                    "Quarter distance. You're out of the hospital district and onto the high street. No street lights, cars both sides. Stay off them, they've got alarms. Something odd, though. The horde isn't spreading out. Every one of them is on your road. Keep going. I'm working on it."
                 ],
                 .storyThreeQuarter: [
-                    "Three quarters! See the floodlights? That's the stadium. That's me. Run at the light. The pilot's spinning up, and he leaves without you over my dead body. Poor choice of words."
+                    "Three quarters! See the floodlights? That's the stadium. That's me. The whole place is up on the wall, watching you come in. Three hundred people, and not one of them is sitting down. Run at the light. Bring it home."
                 ],
                 .finish: [
-                    "Gate shut! Samples secured, {loot} rations in the pack, and a very disappointed horde out there in the dark. That's {distance} at {avgPace}, at night. Outstanding work. I'll deny I said that."
+                    "Gate shut! Six vials, not a crack in them, and {loot} rations on top. That's {distance} at {avgPace}, at night. And the horde. They've stopped at the fence. They're just standing there in the dark. Waiting. Right. Then we'd better make enough for all of them. You did that. Well run."
                 ],
                 .chaserClose: [
                     "They're gaining! {gap} {gapUnit}! I can hear them in the dark! Pick it up! Pick it up!",
@@ -165,8 +174,8 @@ extension Mission {
                 .ambient: [
                     "Ration packs on the road ahead, in my searchlight. Grab what you can without stopping. You've got {loot} so far.",
                     "For the record, the horde is {gap} {gapUnit} back. You can't see them. Trust me, that's a kindness.",
-                    "A fox just overtook you. The foxes are doing very well out of all this.",
-                    "I've talked a lot of runners across this city at night. You're in my top three. The other two aren't here to argue.",
+                    "A fox is trotting along beside you. I think it's impressed.",
+                    "I've talked a lot of runners across this city at night. You're one of the good ones.",
                     "Quiet streets, a bit of moon, and you're holding {pace}. Almost peaceful.",
                     "If you hear moaning, that's them. If you hear humming, that's me. I hum when I'm nervous."
                 ]
@@ -183,14 +192,17 @@ extension Mission {
 
     // MARK: The Landing
     // Dot Pruitt: has run a late-night radio set from her farmhouse attic for forty
-    // years, telling anyone who'd listen that they were coming. Warm, giddy,
-    // vindicated, and a little frightened.
+    // years. Warm, giddy, brave, and entirely on the runner's side.
+    //
+    // The story: Dot's husband Walter vanished in 1984 after going to look at lights
+    // over the same field. Halfway, Dot recognizes the visitors' clicking as Morse
+    // code in Walter's own hand. At the tower, she answers.
 
     static let theLanding = Mission(
         id: "the-landing",
         title: "The Landing",
         tagline: "They came down in the cornfield. You saw them. They saw you.",
-        brief: "A ship has landed in Miller's field and its crew is hunting the only witness: you. Dot, on her attic radio, will talk you to the radio tower so the world can be warned. Pick up the glowing shards they drop as proof.",
+        brief: "A ship has landed in Miller's field, the same field where Dot Pruitt's husband vanished in 1984. Every phone in the county is dead. Dot, on her attic radio, will talk you to the old radio tower so the world can be told. Pick up the glowing shards they drop as proof.",
         symbol: "antenna.radiowaves.left.and.right",
         colors: [Color(red: 0.42, green: 0.24, blue: 0.80), Color(red: 0.05, green: 0.42, blue: 0.48)],
         chaser: "the visitors",
@@ -210,22 +222,22 @@ extension Mission {
         ],
         lines: [
             .intro: [
-                "Hello? Hello, is this thing on? This is Dot Pruitt, on the attic radio, and I have waited forty years to say this. They're here. A ship came down in Miller's field. You saw it, and they saw you. I can hear them clicking from my window. The radio tower is {goal} away. Get there, and the whole world hears about it. Run, sweetheart. Run!"
+                "Hello? Is this thing on? This is Dot Pruitt, on the attic radio. Listen close. In nineteen eighty-four my husband Walter went out to look at some lights over Miller's field, and he never came home. Tonight the lights are back. A ship's come down in that same field. You saw it, and they saw you. Every phone in the county is dead, but the old radio tower still works if somebody throws the switch by hand. It's {goal} away. Get there, and the whole world hears about this. Run, sweetheart. Run!"
             ],
             .storyQuarter: [
-                "Quarter of the way! You're out of the cornfield and onto the county road. Stay off the verge. Those crop circles are fresh, and I don't think they're decorative."
+                "Quarter of the way! You're out of the corn and onto the county road. Now, that clicking they make. I've had it on the headphones. It isn't just noise. It's got a rhythm. Long and short. I know that rhythm from somewhere. Keep running. I need to think."
             ],
             .storyHalf: [
-                "Halfway, and that's the old drive-in on your left. The screen's lit up. Nobody's run that projector since nineteen ninety-four. Don't look at it. The visitors are {gap} {gapUnit} back."
+                "Halfway. Sweetheart, I know what it is. It's Morse code. And every operator keys it their own way. We call it a fist. I'd know that fist anywhere. I listened to it for twenty years across the kitchen table. That's Walter's. Either he's with them, or they learned it from him. Until I know which, you stay ahead of them. They're {gap} {gapUnit} back."
             ],
             .storyThreeQuarter: [
-                "Three quarters! I can see the tower light from my attic. Red, blinking, beautiful. I've got the kettle on and the transmitter warm. Keep those legs going!"
+                "Three quarters! I can see the tower light from my window. I've written down what they're sending. It's two words, over and over. Dot. Tower. They're not after you, sweetheart. They're going where you're going. Get there first, and let me do the talking."
             ],
             .finalStretch: [
-                "{remaining} to the tower! This is it! Everything you've got! The door's open! Go! Go! Go!"
+                "{remaining} to the tower! The door's open! Everything you've got! Go! Go! Go!"
             ],
             .finish: [
-                "You're in! Door bolted, transmitter live, and the whole world is listening. {loot} shards for proof, and {distance} at {avgPace}. Forty years they laughed at me. Nobody's laughing now. You did that."
+                "You're in! Switch thrown, transmitter live, and {loot} shards for proof. That's {distance} at {avgPace}. I've keyed one word to them. Walter, question mark. They've stopped at the fence. They're answering. Home. Soon. Put. Kettle. On. Forty years. Oh, you wonderful thing. You did that."
             ],
             .chaserClose: [
                 "They're gaining! {gap} {gapUnit}! I can hear the clicking! Pick it up! Pick it up!",
@@ -235,7 +247,7 @@ extension Mission {
             .chaserCritical: [
                 "Run! Run! They're right behind you! Don't let it touch you! Run!",
                 "Go! Go! Go! It's reaching for you! It has too many fingers! Go!",
-                "Faster! The clicking's right on top of you! Faster! Faster than that! Now!",
+                "Faster! The clicking's right on top of you! Faster! You can do it! Now!",
                 "They're on you! Move! Move! Everything you've got! Move!"
             ],
             .chaserLost: [
@@ -244,15 +256,15 @@ extension Mission {
             ],
             .caught: [
                 "It's got you! The beam's on you! Kick! Kick! You're loose! It took a quarter of your shards, and it seems thrilled with them. Run, while it's busy!",
-                "Grabbed! Oh, I can't look! Wriggle! Wriggle! That's it, you're free! A quarter of the shards are gone, but you've still got your legs. Use them!"
+                "Grabbed! Oh, I can't look! Wriggle! Wriggle! That's it, you're free! A quarter of the shards are gone. Never mind them. You've still got your legs. Go!"
             ],
             .sprintMid: [
-                "Halfway! Don't slow down! It's still coming! Push!",
-                "Halfway! Keep going! You can ache tomorrow! Push!"
+                "Halfway! Don't ease up! It's still coming! Push!",
+                "Halfway! You're doing it! Keep going! Push!"
             ],
             .sprintBehind: [
-                "Faster! That's a jog! Faster! Come on!",
-                "Not enough! More! Give me more! Now!",
+                "Faster, sweetheart! You've got more in you! Come on!",
+                "A bit more! Just a bit more! Now!",
                 "They're catching you! Dig in! Faster! Faster!"
             ],
             .sprintCountdown: [
@@ -264,23 +276,23 @@ extension Mission {
                 "Ha! Did you see that? I saw that! {bonus} shards!"
             ],
             .sprintFail: [
-                "Oh. Not quick enough. You made it, just, and they're a lot closer now.",
-                "That one hurt. They're {gap} {gapUnit} back now. Shake it off, sweetheart."
+                "Oh, so close! You made it, and they've gained a little. Never mind. The next one's yours.",
+                "That one got away. They're {gap} {gapUnit} back now. Shake it off, sweetheart. You're doing fine."
             ],
             .paceUp: [
-                "Well now! Where did that come from? You're moving at {pace}, and they can't keep up.",
+                "Well now! Look at you go! You're moving at {pace}, and they can't keep up.",
                 "That's the stuff! Holding {pace}. Keep it right there."
             ],
             .paceDown: [
-                "You're easing off. Down to {pace}. I don't think they get tired. I don't think they have lungs.",
-                "Pace is slipping. I'm not nagging. I'm just an old woman with binoculars. Pick those feet up."
+                "You're easing off, down to {pace}. Catch your breath, then bring it back up. They don't seem to tire, the poor things.",
+                "Pace is dipping a little. That's all right. Shake your arms out, pick your feet up, and off we go."
             ],
             .multiplierUp: [
                 "Multiplier's up to times {multiplier}! Steady feet, full pockets.",
                 "Times {multiplier}! Every shard counts for more now. Hold that pace."
             ],
             .multiplierLost: [
-                "And the multiplier's gone. Back to times one. Find your rhythm again."
+                "The multiplier's back to times one. We'll build it again. Find your rhythm."
             ],
             .powerSlow: [
                 "You've thrown {slowCost} shards into the ditch! Look at them go. They can't resist anything shiny. That's slowed them. You've got {powerTime}!",
@@ -288,16 +300,17 @@ extension Mission {
             ],
             .powerFreeze: [
                 "I've used {freezeCost} of your shards to power the old air-raid horn. It works! They've frozen stiff. You've got {powerTime}. Go!",
-                "{freezeCost} shards into my transmitter, and I'm playing them polka at full volume. They've stopped dead. They hate polka. You've got {powerTime}!"
+                "{freezeCost} shards into my transmitter, and I'm playing them polka at full volume. They've stopped dead. I don't think they've heard polka before. You've got {powerTime}!"
             ],
             .powerSlowFree: [
-                "Today's free one! I've switched on every porch light in the county. They're dazzled. That's slowed them. You've got {powerTime}!"
+                "A free one! I've switched on every porch light in the county. They're dazzled. That's slowed them. You've got {powerTime}!",
+                "This one's free! The church bells! They've stopped to listen. That buys you {powerTime}!"
             ],
             .powerFreezeFree: [
-                "This one's on me, and it's the only one today. Polka! Full volume! They've stopped dead. You've got {powerTime}. Go!"
+                "This one's on me. Polka! Full volume! They've stopped dead. You've got {powerTime}. Go!"
             ],
             .powerEnd: [
-                "And they're moving again. Full speed. Break's over.",
+                "And they're moving again. Full speed. Off we go.",
                 "That's your time. They're back on your trail."
             ],
             .milestone: [
@@ -316,7 +329,7 @@ extension Mission {
         variants: [
             .day: [
                 .intro: [
-                    "Hello? Hello, is this thing on? This is Dot Pruitt, on the attic radio, and I have waited forty years to say this. They're here. A ship came down in Miller's field in broad daylight, bold as brass. You saw it, and they saw you. I can hear them clicking from my window. The radio tower is {goal} away. Get there, and the whole world hears about it. Run, sweetheart. Run!"
+                    "Hello? Is this thing on? This is Dot Pruitt, on the attic radio. Listen close. In nineteen eighty-four my husband Walter went out to look at some lights over Miller's field, and he never came home. Today, in broad daylight, the lights are back. A ship's come down in that same field. You saw it, and they saw you. Every phone in the county is dead, but the old radio tower still works if somebody throws the switch by hand. It's {goal} away. Get there, and the whole world hears about this. Run, sweetheart. Run!"
                 ],
                 .ambient: [
                     "Shards on the road ahead, glittering in the sun. Grab what you can. You've got {loot} so far.",
@@ -338,14 +351,18 @@ extension Mission {
     )
 
     // MARK: Station Zero
-    // ARIA: the station's AI. Deadpan, passive-aggressive, alarmingly calm. Never
-    // raises her voice; the jokes are in the pauses.
+    // ARIA: the station's AI. Precise, dry, calm, and quietly devoted to the runner.
+    // Never raises her voice until it matters; the warmth is in what she notices.
+    //
+    // The story: the swarm has marked the runner as the threat. Halfway, ARIA admits
+    // she told it to: she needed the swarm away from the reactor to repair it, and
+    // the runner is the distraction keeping four hundred sleepers alive.
 
     static let stationZero = Mission(
         id: "station-zero",
         title: "Station Zero",
         tagline: "The reactor is failing. The swarm thinks it's your fault.",
-        brief: "Station Zero is coming apart and its security swarm has marked you as the threat. ARIA, the station's intelligence, will talk you to the escape pod. Collect power cells so the pod can launch.",
+        brief: "Station Zero's reactor is failing with four hundred crew in cryosleep, and its security swarm has marked you as the cause. ARIA, the station's intelligence, will talk you to the escape pod. Collect power cells on the way.",
         symbol: "moon.stars.fill",
         colors: [Color(red: 0.10, green: 0.62, blue: 0.78), Color(red: 0.10, green: 0.22, blue: 0.62)],
         chaser: "the swarm",
@@ -357,142 +374,137 @@ extension Mission {
         voiceLanguage: "en-US",
         voiceRate: 0.47,
         voicePitch: 0.94,
-        voiceEnergy: 0.45,
-        voicePause: 1.7,
+        voiceEnergy: 0.55,
+        voicePause: 1.5,
         aiDirection: [
-            .story: "[sarcastic]", .easy: "[sarcastic]", .hype: "[sarcastic]",
-            .tense: "[sighs]"
+            .story: "[calmly]", .easy: "[warmly]", .hype: "[pleased]",
+            .tense: "[gently]"
         ],
         lines: [
             .intro: [
-                "Hello. I am ARIA, the intelligence that runs Station Zero. Two updates. One. The reactor is failing. Two. The security swarm has decided this is your fault. The escape pod is {goal} away. I calculate your odds of survival as, let us say, motivating. Begin running now."
+                "Hello. I am ARIA, the intelligence that runs Station Zero. Here is the situation. The reactor is failing. The security swarm has been told you are the cause, and it is coming for you. The escape pod is {goal} away, and it needs the power cells you will find on the way. I will be with you for all of it. You can do this. Begin running now."
             ],
             .storyQuarter: [
-                "Twenty five percent complete. You are leaving the reactor ring and entering hydroponics. Please do not step on the tomatoes. They are the only crew members I like."
+                "Twenty five percent complete. You are leaving the reactor ring and entering hydroponics. Mind the tomatoes. I grew them myself. I should tell you that the swarm is behaving exactly as I predicted. That is good news. I will explain shortly."
             ],
             .storyHalf: [
-                "Halfway. You are crossing the observation bridge. The view of the planet is spectacular. The swarm is {gap} {gapUnit} behind you. Enjoy one of those facts."
+                "Halfway. It is time I was honest with you. The swarm did not decide you were the threat. I told it you were. It was guarding the reactor, and I cannot repair the reactor with the swarm in the way. So I gave it something else to chase. You are the distraction. You are also doing it better than my best simulation. The swarm is {gap} {gapUnit} behind you. Please keep it there. Four hundred people in cryosleep are counting on us both."
             ],
             .storyThreeQuarter: [
-                "Seventy five percent. The pod bay is on this level. I have begun warming the engines. And composing your eulogy. Just in case."
+                "Seventy five percent. Repairs are at ninety percent, and the swarm has not looked at the reactor once. That is entirely your doing. The pod bay is on this level. I have warmed the engines, in case I am wrong about the last ten percent. I do not think I am."
             ],
             .finalStretch: [
-                "Final corridor. {remaining} to the pod. Maximum effort. Now. I mean it. Go."
+                "Final corridor. {remaining} to go. One last effort, and it is done. Go. Go now."
             ],
             .finish: [
-                "Pod sealed. Launch confirmed. You escaped with {loot} power cells, covering {distance} at {avgPace}. I have deleted the eulogy. It was very moving."
+                "Stop. You can stop. The reactor is stable. The swarm has stood down. You covered {distance} at {avgPace}, with {loot} power cells, and four hundred sleepers will wake up because of it. You will not need the pod. I asked a great deal of you, and you did all of it. Thank you."
             ],
             .chaserClose: [
-                "Warning. The swarm is {gap} {gapUnit} behind you. Run faster. Now, please.",
-                "Proximity alert. {gap} {gapUnit}. The numbers say run. So run. Faster.",
-                "The swarm is closing. {gap} {gapUnit}. They do not get tired. You do. Faster."
+                "Warning. The swarm is {gap} {gapUnit} behind you. A little faster, please. Now.",
+                "Proximity alert. {gap} {gapUnit}. You have more speed available. Use it.",
+                "The swarm is closing. {gap} {gapUnit}. You can outrun it. You have before. Faster."
             ],
             .chaserCritical: [
-                "Run. Run. They are directly behind you. That was not a suggestion. Run!",
-                "Critical proximity! Whatever you were saving your energy for. This is it. Go!",
-                "Contact in three seconds. Faster. Faster! I am not exaggerating. Faster!",
+                "Run. Run. They are directly behind you. Run!",
+                "Critical proximity! Everything you have. This is the moment. Go!",
+                "Contact in three seconds. Faster. Faster! You can do this. Faster!",
                 "Run! I do not raise my voice. I am raising my voice. Run!"
             ],
             .chaserLost: [
                 "The swarm has lost your signature. {gap} {gapUnit} clear. I am experiencing something like relief.",
-                "Separation restored. You may feel briefly pleased with yourself."
+                "Separation restored. That was well run."
             ],
             .caught: [
-                "Contact. A drone has attached itself to you. I have overloaded it. You are welcome. You have lost a quarter of your power cells. The swarm is rebooting. I suggest you leave.",
-                "They have you. One moment. There. I vented that corridor. A quarter of your power cells went with it. Do not thank me. Run."
+                "Contact. A drone has attached itself to you. I have overloaded it. You have lost a quarter of your power cells. The swarm is rebooting. You are free. Go.",
+                "They have you. One moment. There. I vented that corridor. A quarter of your power cells went with it. You are clear. Run."
             ],
             .sprintMid: [
-                "Halfway. Do not slow down. The door is still closing. Faster.",
-                "Half complete. Do not slow down. I will know. Push."
+                "Halfway. Hold this speed. The door is still closing. You are on target.",
+                "Half complete. This is working. Keep pushing."
             ],
             .sprintBehind: [
-                "Faster. You are below target. Faster. Now.",
-                "Insufficient. More speed. More. Now!",
-                "You are losing this. I would prefer you did not. Faster!"
+                "Faster. You are just below target. You can close it. Now.",
+                "More speed. A little more. Now!",
+                "Do not let this one go. I know you can do it. Faster!"
             ],
             .sprintCountdown: [
                 "Five. Four. Three. Two. One."
             ],
             .sprintWin: [
-                "You made it. {bonus} bonus power cells recovered. I did not expect that. Recalculating my opinion of you.",
-                "Cleared. Plus {bonus} cells. The swarm has fallen back. I am almost impressed."
+                "You made it. {bonus} bonus power cells recovered. That was excellent.",
+                "Cleared. Plus {bonus} cells. The swarm has fallen back. I am impressed."
             ],
             .sprintFail: [
-                "Too slow. The door clipped you, and the swarm has gained. I will not say I told you so. I will log it.",
-                "Insufficient speed. The swarm is {gap} {gapUnit} back now. Let us both pretend that did not happen."
+                "Close. The door clipped you, and the swarm has gained a little. No lasting harm. We will take the next one.",
+                "Just short. The swarm is {gap} {gapUnit} back now. Reset. You are still well in this."
             ],
             .paceUp: [
-                "Speed increase detected. You are moving at {pace}. I did not know you could do that. Neither, I suspect, did you.",
+                "Speed increase detected. You are moving at {pace}. That is your best so far.",
                 "Notable acceleration. Holding {pace}. Whatever you are thinking about, think about it more."
             ],
             .paceDown: [
-                "Your speed has dropped to {pace}. The swarm has not dropped anything. Adjust.",
-                "You are slowing. I am not angry. I am a computer. I am, however, taking notes."
+                "Your speed has dropped to {pace}. Take a breath, then bring it back. The swarm has not slowed, so we should not for long.",
+                "You are slowing a little. That is allowed. Find your rhythm. I will keep watch."
             ],
             .multiplierUp: [
-                "Cell multiplier increased to times {multiplier}. Consistency. How refreshing.",
-                "Multiplier is times {multiplier}. You are being rewarded for doing the same thing repeatedly. Welcome to my world."
+                "Cell multiplier increased to times {multiplier}. Consistency. I admire it.",
+                "Multiplier is times {multiplier}. Steady running is being rewarded. As it should be."
             ],
             .multiplierLost: [
-                "Multiplier reset to times one. We were doing so well."
+                "Multiplier reset to times one. We will build it again."
             ],
             .powerSlow: [
                 "Spending {slowCost} power cells. I am rerouting them to the corridor shields. The swarm is slowed for {powerTime}. You are welcome.",
                 "{slowCost} power cells spent. I have thickened the air behind you. The swarm will struggle for {powerTime}."
             ],
             .powerFreeze: [
-                "Spending {freezeCost} power cells. Electromagnetic pulse deployed. The swarm is frozen for {powerTime}. I suggest you use it.",
+                "Spending {freezeCost} power cells. Electromagnetic pulse deployed. The swarm is frozen for {powerTime}. Use it well.",
                 "{freezeCost} power cells spent. I have switched the swarm off and on again. It will take {powerTime}."
             ],
             .powerSlowFree: [
-                "Using today's complimentary shield charge. No power cells required. The swarm is slowed for {powerTime}. You are welcome."
+                "Using a complimentary shield charge. No power cells required. The swarm is slowed for {powerTime}. You are welcome.",
+                "A free one. I have dimmed the lights behind you. The swarm is slowed for {powerTime}."
             ],
             .powerFreezeFree: [
-                "Using today's complimentary pulse. It is the only one until tomorrow. The swarm is frozen for {powerTime}. I suggest you use it."
+                "Using a complimentary pulse. No power cells required. The swarm is frozen for {powerTime}. Use it well."
             ],
             .powerEnd: [
-                "The swarm is back to full speed. That was expensive. I hope it was worth it.",
-                "Time elapsed. The swarm has resumed. So should you."
+                "The swarm is back to full speed. That bought you good distance.",
+                "Time elapsed. The swarm has resumed. So should we."
             ],
             .milestone: [
-                "{distance} complete. You are holding {pace}, with {loot} power cells. Swarm at {gap} {gapUnit}. Acceptable.",
-                "Status report. {distance} covered, {loot} cells collected, moving at {pace}. I have seen worse. Not often."
+                "{distance} complete. You are holding {pace}, with {loot} power cells. Swarm at {gap} {gapUnit}. Good numbers.",
+                "Status report. {distance} covered, {loot} cells collected, moving at {pace}. Better than my forecast."
             ],
             .ambient: [
-                "Power cells detected along this corridor. You have {loot}. The pod needs them. I simply enjoy counting.",
-                "All systems are nominal. Except the reactor. And life support. And the lights. Continue.",
-                "Fun fact. This station cost nine trillion credits. Please run carefully.",
-                "The swarm is {gap} {gapUnit} behind you. I find it helps not to think about it. I cannot stop thinking about it.",
-                "You are holding {pace}. In my simulations, you were slower. Well done for beating a pessimist.",
-                "I have been alone on this station for eleven years. It is nice to have someone to talk at."
+                "Power cells detected along this corridor. You have {loot}. I enjoy counting them.",
+                "All systems are nominal. Except the reactor. And life support. And the lights. You, however, are performing well.",
+                "Fun fact. This station cost nine trillion credits. You are currently the most valuable thing on it.",
+                "The swarm is {gap} {gapUnit} behind you. I am watching it, so that you do not have to.",
+                "You are holding {pace}. In my simulations, you were slower. I am glad to be wrong.",
+                "I have been awake on this station for eleven years. It is good to have someone to talk to."
             ]
         ],
         variants: [
             .day: [
                 .intro: [
-                    "Good morning. I am ARIA, the intelligence that runs Station Zero. It is the day cycle. All lights are at full brightness, so you can see exactly how much is on fire. Two updates. One. The reactor is failing. Two. The security swarm has decided this is your fault. The escape pod is {goal} away. Begin running now."
-                ],
-                .storyHalf: [
-                    "Halfway. You are crossing the observation bridge. The sun is rising over the planet. It is spectacular. The swarm is {gap} {gapUnit} behind you. Enjoy one of those facts."
+                    "Good morning. I am ARIA, the intelligence that runs Station Zero. It is the day cycle, and here is the situation. The reactor is failing. The security swarm has been told you are the cause, and it is coming for you. The escape pod is {goal} away, and it needs the power cells you will find on the way. I will be with you for all of it. You can do this. Begin running now."
                 ]
             ],
             .night: [
                 .intro: [
-                    "Good evening. I am ARIA, the intelligence that runs Station Zero. It is the night cycle. The lights are dimmed to save power. We do not have power. Two updates. One. The reactor is failing. Two. The security swarm has decided this is your fault. The escape pod is {goal} away. Begin running now."
+                    "Good evening. I am ARIA, the intelligence that runs Station Zero. It is the night cycle. I have left the lights on for you. Here is the situation. The reactor is failing. The security swarm has been told you are the cause, and it is coming for you. The escape pod is {goal} away, and it needs the power cells you will find on the way. I will be with you for all of it. You can do this. Begin running now."
                 ],
                 .storyQuarter: [
-                    "Twenty five percent complete. You are entering hydroponics. The grow lamps are off for the night. Please do not step on the tomatoes. They are sleeping. They are the only crew members I like."
-                ],
-                .storyHalf: [
-                    "Halfway. You are crossing the observation bridge. We are on the night side of the planet. There is nothing to see but the dark. And the swarm, {gap} {gapUnit} behind you. It glows. It is almost pretty."
+                    "Twenty five percent complete. You are entering hydroponics. The grow lamps are off for the night. Mind the tomatoes. They are sleeping, and I grew them myself. I should tell you that the swarm is behaving exactly as I predicted. That is good news. I will explain shortly."
                 ],
                 .ambient: [
-                    "Power cells detected along this corridor. You have {loot}. They glow in the dark. So does the swarm. Do not confuse them.",
-                    "All systems are nominal. Except the reactor. And life support. And the lights. Especially the lights. Continue.",
-                    "It is the night cycle. The crew would normally be asleep. There is no crew. Please run quietly.",
-                    "The swarm is {gap} {gapUnit} behind you. In the dark, it is easier not to think about it. I cannot stop thinking about it.",
-                    "You are holding {pace}. In my simulations, you were slower. Well done for beating a pessimist.",
-                    "I have been alone on this station for eleven years. The nights are the long part. It is nice to have someone to talk at."
+                    "Power cells detected along this corridor. You have {loot}. They glow in the dark. So does the swarm. I will tell you which is which.",
+                    "All systems are nominal. Except the reactor. And life support. And the lights. You, however, are performing well.",
+                    "It is the night cycle. The crew are asleep. Four hundred of them. You are the only one I can talk to.",
+                    "The swarm is {gap} {gapUnit} behind you. I am watching it, so that you do not have to.",
+                    "You are holding {pace}. In my simulations, you were slower. I am glad to be wrong.",
+                    "I have been awake on this station for eleven years. The nights are the long part. It is good to have someone to talk to."
                 ]
             ]
         ],

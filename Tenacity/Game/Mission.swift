@@ -2,6 +2,17 @@ import SwiftUI
 
 /// The moments the commentator can call. Every mission supplies its own lines for each.
 enum LineKind: String, CaseIterable {
+    /// True for the parts of the story that are held until a sprint is over,
+    /// so they are never talked over or cut short by it.
+    var waitsForSprint: Bool {
+        self == .storyQuarter || self == .storyHalf || self == .storyThreeQuarter || self == .finalStretch
+    }
+
+    /// True for the lines spoken when the runner uses a power-up.
+    var isPowerUp: Bool {
+        self == .powerSlow || self == .powerFreeze || self == .powerSlowFree || self == .powerFreezeFree
+    }
+
     case intro
     case storyQuarter, storyHalf, storyThreeQuarter, finalStretch, finish
     case chaserClose, chaserCritical, chaserLost, caught
@@ -183,7 +194,7 @@ struct Mission: Identifiable, Hashable {
 
     /// Words that give away fair weather; lines using them are left out when the
     /// run is set in snow, sleet or sand.
-    private static let fairWeatherWords = ["skies", "puddles", "Sun on", "nice day"]
+    private static let fairWeatherWords = ["skies", "puddles", "Sun on", "nice day", "big sky"]
 
     /// The things that can set off a sprint on this terrain.
     func obstacles(on terrain: Terrain) -> [Obstacle] {
@@ -194,6 +205,10 @@ struct Mission: Identifiable, Hashable {
     /// The lines for a moment, as told at this time of day on this terrain.
     func lines(for kind: LineKind, at time: TimeOfDay, terrain: Terrain = .standard) -> [String] {
         let usual = variants[time]?[kind] ?? lines[kind] ?? []
+        if let script = terrains[terrain], let told = script.story[kind], !told.isEmpty {
+            let note = script.times[time]?[kind] ?? ""
+            return told.map { $0.replacingOccurrences(of: "{time} ", with: note.isEmpty ? "" : note + " ") }
+        }
         switch kind {
         case .sprintStart:
             let calls = obstacles(on: terrain).map(\.line)
