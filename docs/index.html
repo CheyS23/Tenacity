@@ -56,6 +56,7 @@
   .seg button { flex: 1; border: 0; background: none; color: var(--text); font: inherit; font-size: 13px; font-weight: 600;
     padding: 7px 4px; border-radius: 8px; cursor: pointer; }
   .seg button.on { background: rgba(255,255,255,.22); }
+  .seg.small { flex: none; } .seg.small button { padding: 4px 10px; font-size: 12px; }
 
   .top { display: flex; justify-content: space-between; align-items: center; }
   .top b { font-size: 19px; } .top small { display: block; color: var(--dim); font-size: 13px; }
@@ -90,7 +91,8 @@
   .sprint .line { display: flex; justify-content: space-between; font-size: 26px; font-weight: 900; }
   .sprint .bar { background: rgba(0,0,0,.18); margin-top: 6px; } .sprint .bar i { background: #06140a; }
   .say { min-height: 96px; font-size: 16px; line-height: 1.4; margin-bottom: 10px; }
-  .legs .head { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .legs .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 10px; }
+  .legs .right { display: flex; align-items: center; gap: 10px; }
   .legs b { color: var(--dim); font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; }
   input[type=range] { width: 100%; accent-color: var(--a); height: 30px; }
   .controls { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 10px; }
@@ -162,6 +164,10 @@
             <button data-v="standard" class="on">Classic</button><button data-v="snow">Snow</button>
             <button data-v="sleet">Sleet</button><button data-v="desert">Desert</button>
           </div></div>
+          <div class="label" style="margin-top:14px">Distance in</div>
+          <div class="row"><div class="seg units">
+            <button data-v="km" class="on">Kilometres</button><button data-v="mi">Miles</button>
+          </div></div>
         </div>
 
         <div class="screen" id="run">
@@ -170,10 +176,10 @@
             <span class="tag">WEB DEMO</span>
           </div>
           <div class="big" id="rDist">0.00</div>
-          <div class="of label">KM OF 1 KM</div>
+          <div class="of label" id="rOf">KM OF 1 KM</div>
           <div class="bar"><i id="rProg"></i></div>
           <div class="stats">
-            <div class="card"><div class="label">Pace</div><b><span id="rPace">–</span> <small>/km</small></b></div>
+            <div class="card"><div class="label">Pace</div><b><span id="rPace">–</span> <small id="rPaceUnit">/km</small></b></div>
             <div class="card"><div class="label">Time</div><b id="rTime">0:00</b></div>
             <div class="card"><div class="label" id="rLootName">Loot</div><b><span id="rLoot">0</span> <small id="rMult">×1</small></b></div>
           </div>
@@ -192,7 +198,11 @@
           </div>
           <div class="card say" id="rSay" aria-live="polite"></div>
           <div class="card legs">
-            <div class="head"><span class="label">Your legs</span><b id="rLegs"></b></div>
+            <div class="head"><span class="label">Your legs</span>
+              <div class="right"><b id="rLegs"></b>
+                <div class="seg small units" aria-label="Kilometres or miles"><button data-v="km" class="on">km</button><button data-v="mi">mi</button></div>
+              </div>
+            </div>
             <input type="range" id="legs" min="1.4" max="6" step="0.05" value="2.9" aria-label="Your running speed">
           </div>
           <div class="controls">
@@ -224,6 +234,7 @@
           <li><b>Drag "Your legs"</b> to run faster or slower. The chaser matches the pace you settle into, so easing off lets it close in.</li>
           <li><b>When SPRINT appears</b>, push the slider up for 20 seconds. Win it and you gain loot and distance from the chaser.</li>
           <li><b>Slow and Stop</b> hold the chaser off for 15 seconds. You get one of each free, then they cost loot.</li>
+          <li><b>Kilometres or miles</b>: switch before you start, or beside the legs slider during a run. Every reading and the commentary follow it.</li>
         </ol>
         <div class="card">On a phone, the app does all of this from your real pace using GPS, with nothing to touch while you run. In Dead City and The Landing, listen for the sirens and for what's behind you.</div>
       </div>
@@ -283,7 +294,8 @@
   "use strict";
   var missions = window.TENACITY_MISSIONS || [];
   var $ = function (id) { return document.getElementById(id); };
-  var GOAL = 1000, MAX_GAP = 100;
+  var GOAL = 1000, MAX_GAP = 100, MILE = 1609.344;
+  var miles = /^en-US$/i.test(navigator.language || "");
   var SOUNDS = {
     "dead-city": { sprintStart: ["siren", "ambulance"], chaserCritical: ["hordeAlarm"], caught: ["hordeAlarm"], close: ["growl", "shuffle", "groan"] },
     "the-landing": { sprintStart: ["squawk"], chaserCritical: ["squawk"], caught: ["squawk"], close: ["clicks", "clicks", "squawk"] }
@@ -297,15 +309,21 @@
 
   // ---------- Formatting
   function clock(t) { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2); }
-  function pace(speed) { return speed > 0.3 ? clock(1000 / speed) : "–"; }
+  // The same formats as the app's Units: kilometres and meters, or miles and yards.
+  function per() { return miles ? MILE : 1000; }
+  function abbr() { return miles ? "mi" : "km"; }
+  function pace(speed) { return speed > 0.3 ? clock(per() / speed) : "–"; }
+  function shownGap(m) { return Math.round(Math.max(0, m) * (miles ? 1.0936 : 1)); }
+  function shownGoal() { var u = GOAL / per(); return (u === Math.round(u) ? u : u.toFixed(1)) + " " + abbr(); }
   function spokenPace(speed) {
-    if (speed <= 0.3) return "a standstill";
-    var s = Math.round(1000 / speed), m = Math.floor(s / 60), r = s % 60;
-    return m + (m === 1 ? " minute" : " minutes") + (r ? " " + r : "") + " per kilometer";
+    if (speed <= 0.9) return "an easy walk";
+    var s = Math.round(per() / speed), m = Math.floor(s / 60), r = s % 60;
+    return m + " minutes" + (r ? " " + r : "") + (miles ? " per mile" : " per kilometer");
   }
   function spokenDistance(m) {
-    if (m >= 1000) { var k = Math.round(m / 100) / 10; return k + (k === 1 ? " kilometer" : " kilometers"); }
-    return Math.max(10, Math.round(m / 10) * 10) + " meters";
+    if (!miles && m < 1000) return Math.max(50, Math.round(m / 50) * 50) + " meters";
+    var u = Math.round(m / per() * 10) / 10, word = miles ? "mile" : "kilometer";
+    return (u === Math.round(u) ? u : u.toFixed(1)) + " " + (u === 1 ? word : word + "s");
   }
   function pick(list, key) {
     if (!list || !list.length) return null;
@@ -343,7 +361,7 @@
     var values = {
       goal: spokenDistance(GOAL), distance: spokenDistance(g.distance), remaining: spokenDistance(Math.max(0, GOAL - g.distance)),
       pace: spokenPace(g.speed), avgPace: spokenPace(g.elapsed > 0 ? g.distance / g.elapsed : 0), loot: g.loot,
-      gap: Math.max(1, Math.round(g.gap)), gapUnit: "meters", multiplier: g.multiplier, seconds: 20,
+      gap: Math.max(1, shownGap(g.gap)), gapUnit: miles ? "yards" : "meters", multiplier: g.multiplier, seconds: 20,
       slowCost: 25, freezeCost: 50, powerTime: "15 seconds", bonus: (extra && extra.bonus) || 0
     };
     text = text.replace(/\{(\w+)\}/g, function (all, key) { return key in values ? values[key] : all; });
@@ -506,7 +524,7 @@
     root.setProperty("--a", m ? m.colors[0] : "#6ba829"); root.setProperty("--b", m ? m.colors[1] : "#143d29");
   }
   function start(m) {
-    mission = m; g = newGame(); free = { slow: true, freeze: true }; paused = false; obstacle = null;
+    mission = m; GOAL = per(); g = newGame(); free = { slow: true, freeze: true }; paused = false; obstacle = null;
     lastSaid = 0; lastAlert = -100; nextClose = 0; lastLine = {};
     theme(m);
     $("rTitle").textContent = m.title; $("rWho").textContent = m.commentator;
@@ -528,13 +546,14 @@
     draw();
   }
   function draw() {
-    $("rDist").textContent = (g.distance / 1000).toFixed(2);
+    $("rDist").textContent = (g.distance / per()).toFixed(2);
+    $("rOf").textContent = (abbr() + " of " + shownGoal()).toUpperCase(); $("rPaceUnit").textContent = "/" + abbr();
     $("rProg").style.width = Math.min(100, g.distance / GOAL * 100) + "%";
     $("rPace").textContent = pace(g.speed); $("rTime").textContent = clock(g.elapsed);
     $("rLoot").textContent = g.loot; $("rMult").textContent = "×" + g.multiplier;
-    $("rLegs").textContent = pace(g.speed) + " /km";
+    $("rLegs").textContent = pace(g.speed) + " /" + abbr();
     var gap = Math.max(0, g.gap), where = (1 - gap / MAX_GAP) * 100;
-    $("rGap").textContent = g.power ? (g.power === "slow" ? "slowed " : "stopped ") + Math.ceil(g.powerLeft) + "s" : Math.round(gap) + " m behind";
+    $("rGap").textContent = g.power ? (g.power === "slow" ? "slowed " : "stopped ") + Math.ceil(g.powerLeft) + "s" : shownGap(gap) + (miles ? " yd behind" : " m behind");
     $("rThem").style.left = where + "%"; $("rFill").style.left = where + "%";
     $("rTrack").classList.toggle("danger", gap < 25 && !g.power);
     [["pSlow", "slow", 25], ["pStop", "freeze", 50]].forEach(function (p) {
@@ -554,8 +573,8 @@
     if (!reached) stopSpeech();
     $("dHead").textContent = reached ? "MISSION COMPLETE" : "RUN ENDED";
     $("dTitle").textContent = mission.title;
-    $("dDist").textContent = (g.distance / 1000).toFixed(2) + " km"; $("dTime").textContent = clock(g.elapsed);
-    $("dPace").textContent = pace(g.elapsed > 0 ? g.distance / g.elapsed : 0) + " /km";
+    $("dDist").textContent = (g.distance / per()).toFixed(2) + " " + abbr(); $("dTime").textContent = clock(g.elapsed);
+    $("dPace").textContent = pace(g.elapsed > 0 ? g.distance / g.elapsed : 0) + " /" + abbr();
     $("dLootName").textContent = mission.loot; $("dLoot").textContent = g.loot;
     $("dSprints").textContent = g.sprintsWon + " of " + g.sprintsTotal; $("dCaught").textContent = g.caught;
     show("done");
@@ -578,7 +597,20 @@
     terrain = v;
     Array.prototype.forEach.call(this.children, function (c) { c.classList.toggle("on", c === e.target); });
   });
-  $("legs").addEventListener("input", function () { if (g) { g.speed = parseFloat(this.value); $("rLegs").textContent = pace(g.speed) + " /km"; $("rPace").textContent = pace(g.speed); } });
+  $("legs").addEventListener("input", function () { if (g) { g.speed = parseFloat(this.value); $("rLegs").textContent = pace(g.speed) + " /" + abbr(); $("rPace").textContent = pace(g.speed); } });
+  function setUnits(useMiles) {
+    miles = useMiles;
+    Array.prototype.forEach.call(document.querySelectorAll(".units button"), function (b) {
+      b.classList.toggle("on", (b.getAttribute("data-v") === "mi") === miles);
+    });
+    if (g && $("run").classList.contains("on")) draw();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".units"), function (seg) {
+    seg.addEventListener("click", function (e) {
+      var v = e.target.getAttribute("data-v"); if (v) setUnits(v === "mi");
+    });
+  });
+  setUnits(miles);
   $("pSlow").addEventListener("click", function () { buy("slow"); });
   $("pStop").addEventListener("click", function () { buy("freeze"); });
   $("bPause").addEventListener("click", function () {
@@ -594,7 +626,7 @@
   if (window.speechSynthesis) speechSynthesis.getVoices();
   window.addEventListener("pagehide", stopSpeech);
   // For checking the game from the console.
-  window.tenacityDemo = { state: function () { return g; }, missions: missions };
+  window.tenacityDemo = { state: function () { return g; }, missions: missions, miles: function () { return miles; } };
 })();
 </script>
 </body>
