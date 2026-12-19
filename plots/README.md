@@ -8,6 +8,8 @@ Every story Tenacity tells, sorted by **theme** (the mission), then **terrain**,
 | The Landing | Dot Pruitt, on her attic radio | the visitors | [the-landing.md](the-landing.md) |
 | Station Zero | ARIA, the station's intelligence | the swarm | [station-zero.md](station-zero.md) |
 
+The lines that cut in when the chaser closes on the runner are the same in every story. They are in [danger-calls.md](danger-calls.md), in the order they build.
+
 ## How a plot is laid out
 
 Each theme has four terrains (classic, snow, sleet, desert) and each terrain tells a different story. Every story has the same shape, tied to how far the runner has got:
@@ -30,7 +32,7 @@ Under each terrain you will find:
 ## Rules every plot follows
 
 - The narrator is always on the runner's side. Urgent, never belittling. A missed sprint gets "we'll get the next one".
-- Urgency comes from the character and the words, never from talking faster.
+- Urgency comes from the character and the words, never from talking faster. The closer the chaser, the more it takes over: the story stops, and the warnings get shorter, higher and more often.
 - The chase always turns out to mean something other than "they want to hurt you".
 - The ending is something the runner caused.
 

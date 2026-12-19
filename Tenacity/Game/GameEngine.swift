@@ -78,7 +78,7 @@ struct GameEngine {
     /// Seconds until a power-up can be bought again.
     private(set) var powerCooldown: Double = 0
 
-    private enum Zone: Int { case critical, close, mid, far }
+    private enum Zone: Int { case critical, close, near, mid, far }
 
     private var movingTime: Double = 0
     private var movingDistance: Double = 0
@@ -86,6 +86,11 @@ struct GameEngine {
     private var zone = Zone.mid
     private var wasThreatened = false
     private var lastChaserCall: Double = -100
+    private var lastNearCall: Double = -100
+    private var lastPullCall: Double = -100
+    /// The smallest the gap has been since the chaser got close, to notice the
+    /// runner pulling away again.
+    private var closestGap = Double.infinity
     private var graceUntil: Double = 0
     private var recoveryUntil: Double = 0
     private var nextSprintAt: Double
@@ -215,6 +220,7 @@ struct GameEngine {
             graceUntil = elapsed + 20
             zone = .mid
             wasThreatened = false
+            closestGap = .infinity
             sprint = nil
             nextSprintAt = max(nextSprintAt, elapsed + (lively ? 30 : 60))
             events.append(GameEvent(kind: .caught, priority: .high))
@@ -233,7 +239,7 @@ struct GameEngine {
                 zone = .close
                 wasThreatened = true
                 lastChaserCall = elapsed
-                events.append(GameEvent(kind: .chaserClose))
+                events.append(GameEvent(kind: .chaserClose, priority: .high))
             } else if zone == .critical && gap > 15 {
                 zone = .close
             }
@@ -243,16 +249,38 @@ struct GameEngine {
                 events.append(GameEvent(kind: .chaserLost))
             }
             zone = .far
-        } else if gap > 35 {
+        } else if gap > 50 {
             if zone.rawValue < Zone.mid.rawValue { zone = .mid }
+        } else if gap < 40, zone.rawValue > Zone.near.rawValue {
+            // It has started to gain: say so early, while it is easy to fix.
+            zone = .near
+            if activePower == nil, elapsed - lastNearCall > 40 {
+                lastNearCall = elapsed
+                events.append(GameEvent(kind: .chaserNear))
+            }
+        } else if gap > 35, zone.rawValue < Zone.near.rawValue {
+            zone = .near
         }
 
-        // Still in trouble: keep the pressure on, more often the closer it gets.
-        let reminderGap: Double = zone == .critical ? 8 : 15
-        if zone.rawValue <= Zone.close.rawValue, elapsed - lastChaserCall > reminderGap {
+        guard zone.rawValue <= Zone.close.rawValue else {
+            closestGap = .infinity
+            return
+        }
+        // The runner has answered: the gap is opening again. Say so, so the
+        // effort is felt, and hold the next warning back a moment.
+        closestGap = min(closestGap, gap)
+        if activePower == nil, sprint == nil, gap >= closestGap + 6, elapsed - lastPullCall > 12 {
+            closestGap = gap
+            lastPullCall = elapsed
             lastChaserCall = elapsed
-            let kind: LineKind = zone == .critical ? .chaserCritical : .chaserClose
-            events.append(GameEvent(kind: kind, priority: zone == .critical ? .high : .normal))
+            events.append(GameEvent(kind: .pullAway, priority: .high))
+            return
+        }
+        // Still in trouble: keep the pressure on, more often the closer it gets.
+        let reminderGap: Double = zone == .critical ? 6 : 10
+        if elapsed - lastChaserCall > reminderGap {
+            lastChaserCall = elapsed
+            events.append(GameEvent(kind: zone == .critical ? .chaserCritical : .chaserClose, priority: .high))
         }
     }
 
@@ -334,7 +362,8 @@ struct GameEngine {
     }
 
     private mutating func updatePaceCalls(dt: Double, speed: Double, events: inout [GameEvent]) {
-        guard sprint == nil, elapsed >= recoveryUntil else {
+        // No pace talk during a sprint, just after one, or just after being caught.
+        guard sprint == nil, elapsed >= recoveryUntil, elapsed >= graceUntil else {
             fastTime = 0
             slowTime = 0
             return

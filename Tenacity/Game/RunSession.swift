@@ -143,8 +143,16 @@ final class RunSession: ObservableObject, Identifiable {
         }
     }
 
-    /// Story beats that came up during a sprint, waiting for it to end.
+    /// Story beats that came up during a sprint or with the chaser right
+    /// behind, waiting for the danger to pass.
     private var heldStory: [(LineKind, SpeechPriority)] = []
+    private var heldSince = Date.distantPast
+    private var dangerSince: Date?
+
+    /// True while the chaser is close enough that nothing else matters.
+    private var inDanger: Bool {
+        engine.isWarmedUp && engine.gap < 25 && engine.activePower != .freeze
+    }
 
     // MARK: Weather and obstacles
 
@@ -190,7 +198,8 @@ final class RunSession: ObservableObject, Identifiable {
     private func alertSound(for kind: LineKind) -> AlertSound? {
         guard AlertSound.isEnabled, let sounds = mission.alerts[kind], !sounds.isEmpty else { return nil }
         if kind != .sprintStart {
-            guard Date().timeIntervalSince(lastAlert) >= 45 else { return nil }
+            // With the runner's own music playing, don't keep cutting into it.
+            guard Date().timeIntervalSince(lastAlert) >= (musicOn ? 25 : 45) else { return nil }
             lastAlert = Date()
         }
         return sounds.randomElement()
@@ -229,7 +238,8 @@ final class RunSession: ObservableObject, Identifiable {
         guard AlertSound.isEnabled, engine.isWarmedUp, engine.sprint == nil, engine.gap < 45,
               engine.activePower != .freeze, !commentator.isSpeaking, Date() >= nextCloseSound,
               let sound = mission.closeSounds.randomElement() else { return }
-        nextCloseSound = Date().addingTimeInterval(Double.random(in: 8...16))
+        // Heard more often the nearer it gets.
+        nextCloseSound = Date().addingTimeInterval(engine.gap < 15 ? Double.random(in: 4...8) : Double.random(in: 8...16))
         let closeness = Float(1 - max(0, engine.gap) / 45)
         alertPlayer.play(sound, volume: 0.4 + 0.45 * closeness, pan: Bool.random() ? -0.55 : 0.55, dropsBack: false)
         // With the runner's own music playing, let it come back up afterwards.
@@ -301,10 +311,15 @@ final class RunSession: ObservableObject, Identifiable {
         }
 
         if engine.sprint == nil, obstacle != nil { obstacle = nil }
-        if engine.sprint == nil, !heldStory.isEmpty {
+        // No storytelling during a sprint, or (for a while) with the chaser this close.
+        dangerSince = inDanger ? (dangerSince ?? Date()) : nil
+        commentator.storyOnHold = engine.sprint != nil || dangerSince.map { Date().timeIntervalSince($0) < 40 } == true
+        // The story comes back once the danger has passed (or, if the chaser
+        // just won't be shaken, after a while anyway).
+        if engine.sprint == nil, !heldStory.isEmpty, !inDanger || Date().timeIntervalSince(heldSince) > 40 {
             let held = heldStory
             heldStory = []
-            held.forEach { say($0.0, priority: $0.1) }
+            held.forEach { say($0.0, priority: $0.1, released: true) }
         }
         updateAlertHold()
         playCloseSoundIfDue()
@@ -364,7 +379,7 @@ final class RunSession: ObservableObject, Identifiable {
 
     // MARK: Commentary
 
-    private func say(_ kind: LineKind, priority: SpeechPriority, extra: [String: String] = [:]) {
+    private func say(_ kind: LineKind, priority: SpeechPriority, extra: [String: String] = [:], released: Bool = false) {
         let averageSpeed = engine.elapsed > 0 ? engine.distance / engine.elapsed : 0
         var values: [String: String] = [
             "goal": Units.spokenDistance(goal),
@@ -381,11 +396,18 @@ final class RunSession: ObservableObject, Identifiable {
             "powerTime": powerTime
         ]
         values.merge(extra) { _, new in new }
-        // The story waits for a sprint to finish rather than compete with it.
-        if kind.waitsForSprint, engine.sprint != nil {
+        // The story waits for a sprint to finish rather than compete with it,
+        // and nobody tells a story with the chaser at the runner's heels.
+        if (kind.waitsForSprint && engine.sprint != nil) || (kind.delivery == .story && kind != .intro && inDanger && !released) {
+            if heldStory.isEmpty { heldSince = Date() }
             heldStory.append((kind, priority))
             return
         }
+        // A sprint has its own calls; the chaser's wait until it is over.
+        if engine.sprint != nil, [.chaserNear, .chaserClose, .chaserCritical, .pullAway].contains(kind) { return }
+        // With the chaser this close, the score and the small talk can wait.
+        // So can the debrief of a lost sprint: the warning says it all.
+        if kind.isChatter || kind == .sprintFail, inDanger { return }
         // The last seconds of a sprint belong to the countdown: nothing else is
         // started that could push it late, apart from a power-up the runner just used.
         if let sprint = engine.sprint, sprint.remaining <= 8.5, kind != .sprintCountdown, !kind.isPowerUp {

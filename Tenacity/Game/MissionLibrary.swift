@@ -66,15 +66,31 @@ extension Mission {
                 "Gate shut! Six vials, not a crack in them, and {loot} rations on top. That's {distance} at {avgPace}. And the horde. They've stopped at the fence. They're just standing there. Waiting. Right. Then we'd better make enough for all of them. You did that. Well run."
             ],
             .chaserClose: [
-                "They're gaining! {gap} {gapUnit}! I can hear them from up here! Pick it up! Pick it up!",
-                "Move! The horde is {gap} {gapUnit} back and closing! Faster! Come on, faster!",
-                "Don't look back! {gap} {gapUnit}! There's more of them than there was! Go! Go!"
+                "Emergency! {gap} {gapUnit}! They're gaining on you! Pick it up! Pick it up now!",
+                "Move! Move! The horde is {gap} {gapUnit} back and closing fast! I need more speed! Now!",
+                "Don't look back! {gap} {gapUnit}! I can hear them from up here! Go! Go! Go!",
+                "This is bad! {gap} {gapUnit} and dropping! The cure does not die on this road! Faster!",
+                "{gap} {gapUnit}! That's all you've got left! Drive your arms! Knees up! Go!",
+                "Red alert! They're {gap} {gapUnit} behind you, and they are not slowing! You have to go! Now!"
             ],
             .chaserCritical: [
                 "Run! Run! They're right behind you! Do not let them touch you! Run!",
                 "Go! Go! Go! Arm's length! And they are all arms! Go!",
-                "Faster! One's got a hand on your pack! Faster! You can do it! Now!",
-                "They're on you! Move! Move! Everything you've got! Move!"
+                "Sprint! Now! One's got a hand on your pack! Sprint! Sprint!",
+                "They're on you! Move! Everything you've got! Everything! Move!",
+                "{gap} {gapUnit}! That is nothing! Run for your life! Run!",
+                "Now! Now! Now! I can see fingers on your collar! Go!",
+                "Mayday! Mayday! They're on my runner! Not on my watch! Run! Run!"
+            ],
+            .pullAway: [
+                "That's it! It's working! {gap} {gapUnit} and growing! Stay on it! Keep going!",
+                "Yes! You're pulling clear! {gap} {gapUnit}! Hold that speed! Hold it!",
+                "There! Daylight between you and them! {gap} {gapUnit}! Keep driving!"
+            ],
+            .chaserNear: [
+                "Listen to me. They've found some speed. {gap} {gapUnit}, and shrinking. Lift your pace now, before this turns into an emergency.",
+                "I don't like what I'm seeing. The front of the horde is {gap} {gapUnit} back, and gaining. Pick it up. Now, while it's still easy.",
+                "They're closing. {gap} {gapUnit}. That gap is the only thing between them and the cure. Stretch it out."
             ],
             .chaserLost: [
                 "And they've lost you. {gap} {gapUnit} clear. The dead have many qualities. Stamina isn't one of them.",
@@ -91,7 +107,8 @@ extension Mission {
             .sprintBehind: [
                 "Faster! You've got more than that! I've seen it! Come on!",
                 "More! Give me a bit more! You can! Now!",
-                "They're catching you! Dig in! Faster! Faster!"
+                "They're catching you! Dig in! Faster! Faster!",
+                "More speed! It's right there! Everything you've got! Now!"
             ],
             .sprintCountdown: [
                 "Five! Four! Three! Two! One!"
@@ -167,9 +184,12 @@ extension Mission {
                     "Gate shut! Six vials, not a crack in them, and {loot} rations on top. That's {distance} at {avgPace}, at night. And the horde. They've stopped at the fence. They're just standing there in the dark. Waiting. Right. Then we'd better make enough for all of them. You did that. Well run."
                 ],
                 .chaserClose: [
-                    "They're gaining! {gap} {gapUnit}! I can hear them in the dark! Pick it up! Pick it up!",
-                    "Move! The horde is {gap} {gapUnit} back and closing! Faster! Come on, faster!",
-                    "Don't look back! {gap} {gapUnit}! There's more of them than there was! Go! Go!"
+                    "Emergency! {gap} {gapUnit}! They're gaining on you in the dark! Pick it up! Pick it up now!",
+                    "Move! Move! The horde is {gap} {gapUnit} back and closing fast! I need more speed! Now!",
+                    "Don't look back! {gap} {gapUnit}! You don't want to see what's in my searchlight! Go! Go! Go!",
+                    "This is bad! {gap} {gapUnit} and dropping! The cure does not die on this road! Faster!",
+                    "{gap} {gapUnit}! That's all you've got left! Drive your arms! Knees up! Go!",
+                    "Red alert! They're {gap} {gapUnit} behind you, and they are not slowing! You have to go! Now!"
                 ],
                 .ambient: [
                     "Ration packs on the road ahead, in my searchlight. Grab what you can without stopping. You've got {loot} so far.",
@@ -240,15 +260,31 @@ extension Mission {
                 "You're in! Switch thrown, transmitter live, and {loot} shards for proof. That's {distance} at {avgPace}. I've keyed one word to them. Walter, question mark. They've stopped at the fence. They're answering. Home. Soon. Put. Kettle. On. Forty years. Oh, you wonderful thing. You did that."
             ],
             .chaserClose: [
-                "They're gaining! {gap} {gapUnit}! I can hear the clicking! Pick it up! Pick it up!",
-                "Move! The visitors are {gap} {gapUnit} back and closing! Faster! Come on, faster!",
-                "Don't look back! {gap} {gapUnit}! That light on the road is not a car! Go! Go!"
+                "Oh no! Oh no! {gap} {gapUnit}! They're gaining on you! Pick it up! Pick it up now!",
+                "Move! Move! They're {gap} {gapUnit} back and closing fast! Faster, sweetheart! Now!",
+                "Don't look back! {gap} {gapUnit}! That light on the road is not a car! Go! Go! Go!",
+                "This is an emergency! {gap} {gapUnit} and dropping! They are not taking you too! Faster!",
+                "{gap} {gapUnit}! That's all there is! Arms! Legs! Everything! Go!",
+                "Listen to me! They're {gap} {gapUnit} behind you, and they're not slowing down! You have to run! Now!"
             ],
             .chaserCritical: [
                 "Run! Run! They're right behind you! Don't let it touch you! Run!",
                 "Go! Go! Go! It's reaching for you! It has too many fingers! Go!",
-                "Faster! The clicking's right on top of you! Faster! You can do it! Now!",
-                "They're on you! Move! Move! Everything you've got! Move!"
+                "Sprint! Now! The clicking's right on top of you! Sprint! Sprint!",
+                "They're on you! Move! Everything you've got! Everything! Move!",
+                "{gap} {gapUnit}! That's nothing at all! Run for your life! Run!",
+                "Now! Now! Now! The beam's on your heels! Go!",
+                "No! No! Not this one! You leave this one alone! Run, sweetheart! Run!"
+            ],
+            .pullAway: [
+                "That's it! It's working! {gap} {gapUnit} and growing! Don't stop now! Keep going!",
+                "Yes! Yes! You're pulling away! {gap} {gapUnit}! Hold that speed! Hold it!",
+                "Oh, thank goodness! There's road between you again! {gap} {gapUnit}! Keep it coming!"
+            ],
+            .chaserNear: [
+                "Oh, I don't like this. They've sped up. {gap} {gapUnit}, and shrinking. Pick it up now, sweetheart, before it gets any worse.",
+                "Now listen. The clicking's getting louder in my headphones. They're {gap} {gapUnit} back, and gaining. A bit faster. Right now.",
+                "They're closing on you. {gap} {gapUnit}. I am not losing another one to that field. Stretch it out."
             ],
             .chaserLost: [
                 "And they've lost you! {gap} {gapUnit} clear. They've stopped to examine a mailbox. Bless them.",
@@ -265,7 +301,8 @@ extension Mission {
             .sprintBehind: [
                 "Faster, sweetheart! You've got more in you! Come on!",
                 "A bit more! Just a bit more! Now!",
-                "They're catching you! Dig in! Faster! Faster!"
+                "They're catching you! Dig in! Faster! Faster!",
+                "More speed! It's right there! Everything you've got! Now!"
             ],
             .sprintCountdown: [
                 "Five! Four! Three! Two! One!"
@@ -378,7 +415,7 @@ extension Mission {
         voicePause: 1.5,
         aiDirection: [
             .story: "[calmly]", .easy: "[warmly]", .hype: "[pleased]",
-            .tense: "[gently]"
+            .urgent: "[urgently]", .alarm: "[shouting]", .tense: "[gently]"
         ],
         lines: [
             .intro: [
@@ -394,41 +431,58 @@ extension Mission {
                 "Seventy five percent. Repairs are at ninety percent, and the swarm has not looked at the reactor once. That is entirely your doing. The pod bay is on this level. I have warmed the engines, in case I am wrong about the last ten percent. I do not think I am."
             ],
             .finalStretch: [
-                "Final corridor. {remaining} to go. One last effort, and it is done. Go. Go now."
+                "Final corridor! {remaining} to go! One last effort, and it is done. Go! Go now!"
             ],
             .finish: [
                 "Stop. You can stop. The reactor is stable. The swarm has stood down. You covered {distance} at {avgPace}, with {loot} power cells, and four hundred sleepers will wake up because of it. You will not need the pod. I asked a great deal of you, and you did all of it. Thank you."
             ],
             .chaserClose: [
-                "Warning. The swarm is {gap} {gapUnit} behind you. A little faster, please. Now.",
-                "Proximity alert. {gap} {gapUnit}. You have more speed available. Use it.",
-                "The swarm is closing. {gap} {gapUnit}. You can outrun it. You have before. Faster."
+                "Warning! The swarm is {gap} {gapUnit} behind you! It is closing! Faster! Now!",
+                "Proximity alert! {gap} {gapUnit}! This is an emergency! You have more speed! Use it!",
+                "{gap} {gapUnit}, and falling! I cannot slow them from here! You must run faster! Go!",
+                "Emergency! The swarm is closing fast! {gap} {gapUnit}! You have outrun it before! Do it again! Now!",
+                "This is not a drill! {gap} {gapUnit}! Every door behind you is open! Run! Faster!",
+                "Alert! Alert! {gap} {gapUnit}! I am out of tricks! It has to be your legs! Go!"
             ],
             .chaserCritical: [
-                "Run. Run. They are directly behind you. Run!",
-                "Critical proximity! Everything you have. This is the moment. Go!",
-                "Contact in three seconds. Faster. Faster! You can do this. Faster!",
-                "Run! I do not raise my voice. I am raising my voice. Run!"
+                "Run! Run! They are directly behind you! Run!",
+                "Critical proximity! Everything you have! This is the moment! Go!",
+                "Contact in three seconds! Faster! Faster! You can do this! Faster!",
+                "Run! I do not raise my voice! I am raising my voice! Run!",
+                "{gap} {gapUnit}! That is no distance at all! Sprint! Sprint! Now!",
+                "Now! Now! Now! They are at your heels! Go!",
+                "No! I will not lose you! Not after all this! Run! Run!"
+            ],
+            .pullAway: [
+                "Yes! It is working! {gap} {gapUnit}, and increasing! Do not stop! Keep going!",
+                "Separation is growing! {gap} {gapUnit}! Hold this speed! Hold it!",
+                "There! The gap is opening! {gap} {gapUnit}! That is you! Keep running!"
+            ],
+            .chaserNear: [
+                "Attention. The swarm has accelerated. {gap} {gapUnit}, and decreasing. Increase your speed now, while the margin is still comfortable.",
+                "I am watching the gap. I do not like it. {gap} {gapUnit}, and closing. Faster, please. Now.",
+                "The swarm is closing. {gap} {gapUnit}. That distance is the one thing I cannot rebuild. Protect it."
             ],
             .chaserLost: [
                 "The swarm has lost your signature. {gap} {gapUnit} clear. I am experiencing something like relief.",
                 "Separation restored. That was well run."
             ],
             .caught: [
-                "Contact. A drone has attached itself to you. I have overloaded it. You have lost a quarter of your power cells. The swarm is rebooting. You are free. Go.",
-                "They have you. One moment. There. I vented that corridor. A quarter of your power cells went with it. You are clear. Run."
+                "Contact! A drone has attached itself to you! I have overloaded it. You have lost a quarter of your power cells. The swarm is rebooting. You are free. Go! Go!",
+                "They have you! One moment. There! I vented that corridor. A quarter of your power cells went with it. You are clear. Run! Run!"
             ],
             .sprintMid: [
-                "Halfway. Hold this speed. The door is still closing. You are on target.",
-                "Half complete. This is working. Keep pushing."
+                "Halfway! Hold this speed! You are on target! Keep going!",
+                "Half complete! This is working! Keep pushing!"
             ],
             .sprintBehind: [
-                "Faster. You are just below target. You can close it. Now.",
-                "More speed. A little more. Now!",
-                "Do not let this one go. I know you can do it. Faster!"
+                "Faster! You are just below target! You can close it! Now!",
+                "More speed! A little more! Now!",
+                "Do not let this one go! I know you can do it! Faster!",
+                "You are so close to target! More speed! Everything! Now!"
             ],
             .sprintCountdown: [
-                "Five. Four. Three. Two. One."
+                "Five! Four! Three! Two! One!"
             ],
             .sprintWin: [
                 "You made it. {bonus} bonus power cells recovered. That was excellent.",

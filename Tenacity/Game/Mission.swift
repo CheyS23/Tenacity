@@ -8,6 +8,15 @@ enum LineKind: String, CaseIterable {
         self == .storyQuarter || self == .storyHalf || self == .storyThreeQuarter || self == .finalStretch
     }
 
+    /// True for chat that has no place while the chaser is right behind: the
+    /// score, the pace, small talk. Danger calls take over until it's dealt with.
+    var isChatter: Bool {
+        switch self {
+        case .milestone, .ambient, .multiplierUp, .multiplierLost, .paceUp, .paceDown: return true
+        default: return false
+        }
+    }
+
     /// True for the lines spoken when the runner uses a power-up.
     var isPowerUp: Bool {
         self == .powerSlow || self == .powerFreeze || self == .powerSlowFree || self == .powerFreezeFree
@@ -15,7 +24,11 @@ enum LineKind: String, CaseIterable {
 
     case intro
     case storyQuarter, storyHalf, storyThreeQuarter, finalStretch, finish
+    /// The chaser has started to gain: an early, low warning.
+    case chaserNear
     case chaserClose, chaserCritical, chaserLost, caught
+    /// The runner answered a danger call and the gap is opening again.
+    case pullAway
     case sprintStart, sprintMid, sprintBehind, sprintCountdown, sprintWin, sprintFail
     case paceUp, paceDown
     case multiplierUp, multiplierLost
@@ -31,12 +44,12 @@ enum LineKind: String, CaseIterable {
             return .story
         case .chaserCritical, .caught, .sprintBehind:
             return .alarm
-        case .finalStretch, .sprintStart, .sprintMid, .chaserClose:
+        case .finalStretch, .sprintStart, .sprintMid, .chaserClose, .pullAway:
             return .urgent
         case .finish, .sprintWin, .paceUp, .multiplierUp, .chaserLost, .powerSlow, .powerFreeze,
              .powerSlowFree, .powerFreezeFree:
             return .hype
-        case .sprintFail, .paceDown, .multiplierLost, .powerEnd:
+        case .sprintFail, .paceDown, .multiplierLost, .powerEnd, .chaserNear:
             return .tense
         case .sprintCountdown:
             return .countdown
@@ -110,6 +123,16 @@ enum Delivery {
     /// Counting a sprint down: one beat per number, climbing as it goes.
     case countdown
 
+    /// How hard a line presses to be heard now. A line that presses harder than
+    /// the one being spoken comes in at the end of the sentence, whatever is being said.
+    var pressure: Int {
+        switch self {
+        case .alarm, .countdown: return 3
+        case .urgent: return 2
+        default: return 0
+        }
+    }
+
     var style: (rate: Float, pitch: Float, volume: Float, pause: Double) {
         switch self {
         // Speed (the first number) stays close to normal in every mood so each
@@ -117,8 +140,10 @@ enum Delivery {
         case .story: return (-0.02, -0.05, 0.85, 0.28)
         case .easy: return (-0.01, 0, 0.8, 0.18)
         case .hype: return (0, 0.2, 1, 0.1)
-        case .urgent: return (0.01, 0.3, 1, 0.05)
-        case .alarm: return (0.01, 0.38, 1, 0.03)
+        // Danger lifts the voice, but leaves room above for the words that
+        // matter ("Run!") to jump out of the line.
+        case .urgent: return (0, 0.2, 1, 0.05)
+        case .alarm: return (0, 0.26, 1, 0.03)
         case .tense: return (-0.03, -0.15, 0.9, 0.32)
         case .countdown: return (0, 0.24, 1, 0.45)
         }

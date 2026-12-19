@@ -42,6 +42,8 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
             case .countdown: return waited > 2
             // The story is never skipped, however long it waits its turn.
             case .story: return false
+            // "It's right behind you" is only true for a moment.
+            case .alarm: return waited > 8
             default: return waited > (priority == .high ? 14 : 8)
             }
         }
@@ -79,6 +81,8 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     /// at a time, so an urgent line can come in at the end of a sentence
     /// instead of chopping a word in half.
     private var currentParts: [AVSpeechUtterance] = []
+    /// Which of those end a sentence (a sentence may be spoken in several clauses).
+    private var sentenceEnds: Set<Int> = []
     /// Set when something urgent is waiting: stop at the end of this sentence.
     private var yieldAfterSentence = false
     /// The AI clip for the current line.
@@ -87,6 +91,16 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     private var utterStarted = Date()
     private var lastIndex: [LineKind: Int] = [:]
     private var lastFinished = Date()
+
+    /// Set while a sprint is on or the chaser is right behind: the story
+    /// (including one that was interrupted) waits until it is over.
+    var storyOnHold = false {
+        didSet {
+            guard oldValue, !storyOnHold, !isSpeaking, !waiting.isEmpty else { return }
+            isSpeaking = true
+            advance()
+        }
+    }
 
     override init() {
         super.init()
@@ -219,6 +233,10 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
             return
         }
 
+        // A warning sweeps away the calm remarks waiting behind it: by the time
+        // they'd be said, they would be about a moment that's gone.
+        if delivery.pressure >= 2 { waiting.removeAll { $0.delivery == .tense || $0.delivery == .easy } }
+
         if delivery == .countdown {
             // A countdown can't wait: other sprint calls give way to it, and
             // whatever is being said stops at the end of its sentence.
@@ -226,10 +244,13 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
             log("next, after this sentence: \(text)")
             waiting.insert(line, at: 0)
             yieldSoon()
-        } else if priority == .high && currentPriority != .high {
-            // Urgent calls go next, but the sentence being spoken is allowed to finish.
+        } else if priority == .high && (currentPriority != .high || delivery.pressure > currentDelivery.pressure) {
+            // Urgent calls go next, whatever is being said: a story, a score,
+            // even another warning that matters less. Only the sentence being
+            // spoken is allowed to finish.
             log("next, after this sentence: \(text)")
-            let after = waiting.firstIndex { $0.priority != .high } ?? waiting.count
+            if delivery == .alarm { waiting.removeAll { $0.delivery == .alarm } }
+            let after = waiting.firstIndex { $0.priority != .high || $0.delivery.pressure < delivery.pressure } ?? waiting.count
             waiting.insert(line, at: after)
             yieldSoon()
         } else if priority != .low {
@@ -242,7 +263,9 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
                 }
                 // A newer shout of the same kind replaces one still waiting.
                 if delivery == .alarm { waiting.removeAll { $0.delivery == .alarm } }
-                waiting.append(line)
+                // The most pressing line waiting is the next one said.
+                let after = waiting.firstIndex { $0.priority != .high || $0.delivery.pressure < delivery.pressure } ?? waiting.count
+                waiting.insert(line, at: after)
             } else {
                 // One ordinary line waits at a time. The story is never the one dropped.
                 waiting.removeAll { $0.priority != .high && $0.delivery != .story }
@@ -363,14 +386,22 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
 
     private func speakBuiltIn(_ line: Line) {
         let parts = utterances(for: line.text, delivery: line.delivery)
-        // Each sentence carries its own lead-in pause, since they are sent one by one.
-        for index in parts.indices.dropFirst() {
-            parts[index].preUtteranceDelay = parts[index - 1].postUtteranceDelay
-        }
-        parts.forEach { $0.postUtteranceDelay = 0 }
-        currentParts = parts
+        currentParts = parts.map(\.utterance)
+        sentenceEnds = Set(parts.indices.filter { parts[$0].endsSentence })
         yieldAfterSentence = false
-        if let first = parts.first { synthesizer.speak(first) } else { advance() }
+        if parts.isEmpty { advance() } else { speakSentence(from: 0) }
+    }
+
+    /// Hands the built-in voice one whole sentence (every clause of it), so
+    /// there is no gap inside a sentence. The next sentence waits its turn, so
+    /// an urgent line can still come in between two sentences.
+    private func speakSentence(from index: Int) {
+        var at = index
+        while at < currentParts.count {
+            synthesizer.speak(currentParts[at])
+            if sentenceEnds.contains(at) { break }
+            at += 1
+        }
     }
 
     /// Makes room for an urgent line without cutting a word off: the built-in
@@ -393,80 +424,177 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         }
     }
 
-    /// One utterance per sentence, each with its own pitch and pause.
+    /// One utterance per clause, each with its own pitch, volume and pause, so
+    /// the voice rises and falls the way a person's does.
     ///
     /// Speed barely changes with the mood: a line the runner can't follow isn't
-    /// urgent, it's noise. Urgency comes from pitch climbing through the line,
-    /// tight gaps between sentences, volume, and the words themselves.
-    private func utterances(for text: String, delivery: Delivery) -> [AVSpeechUtterance] {
+    /// urgent, it's noise. Urgency comes from the shape of the line: orders
+    /// ("Run!") jump out high and loud, a repeated order climbs each time, the
+    /// explanation between them drops, and the last word is the peak.
+    private func utterances(for text: String, delivery: Delivery) -> [(utterance: AVSpeechUtterance, endsSentence: Bool)] {
         let sentences = Self.sentences(in: text)
         let mood = delivery.style
-        let pressing = delivery == .urgent || delivery == .alarm || delivery == .countdown
+        let pressing = delivery == .urgent || delivery == .alarm
         // Danger overrides a character's reserve: even the deadpan ones crack.
-        let energy = delivery == .alarm ? max(self.energy, 0.85) : (delivery == .urgent ? max(self.energy, 0.6) : self.energy)
-        return sentences.enumerated().map { index, sentence in
+        let energy = delivery == .alarm ? max(self.energy, 0.95) : (delivery == .urgent ? max(self.energy, 0.8) : self.energy)
+        var result: [(utterance: AVSpeechUtterance, endsSentence: Bool)] = []
+        var repeats = 0
+        var previousPause: Double = 0
+
+        for (index, sentence) in sentences.enumerated() {
             // How far into the line we are, capped so long lines don't run away.
-            let build = Float(min(index, 4))
+            let build = Float(min(index, 3))
+            let last = index == sentences.count - 1
+            let words = sentence.split(separator: " ").count
+            // An order: "Run!", "Pick it up now!"
+            let short = words <= (pressing ? 4 : 3)
             var rate = baseRate + mood.rate
             var pitch = basePitch + mood.pitch * energy
-            var pause = mood.pause * (pressing ? min(pauseScale, 1) : pauseScale)
-            let words = sentence.split(separator: " ").count
+            var volume = mood.volume
+            var pause = mood.pause * (pressing || delivery == .countdown ? min(pauseScale, 1) : pauseScale)
+
+            // The same order again ("Run! Run!", "Go! Go! Go!") steps up each time.
+            let sameAsBefore = index > 0 && sentence.lowercased() == sentences[index - 1].lowercased()
+            repeats = sameAsBefore ? repeats + 1 : 0
 
             switch delivery {
-            case .alarm:
-                // Climb hard: every sentence higher than the last.
-                pitch += 0.06 * energy * build
-            case .urgent, .hype, .countdown:
-                // Build through the line: each sentence a notch higher.
+            case .alarm, .urgent:
+                let punch: Float = delivery == .alarm ? 0.22 : 0.16
+                pitch += 0.04 * energy * build
+                if short {
+                    // Orders jump out of the line, tight against each other.
+                    pitch += (punch + 0.07 * Float(min(repeats, 2))) * energy
+                    pause *= 0.6
+                    if last {
+                        // The last order is the peak, and it is held, not rushed.
+                        pitch += 0.07 * energy
+                        rate -= 0.02
+                    }
+                } else if words >= 6 {
+                    // What's happening is said lower and a shade quieter, so the
+                    // order after it lands; a beat first to set it up.
+                    pitch -= 0.08 * energy
+                    volume = min(volume, 0.93)
+                    rate -= 0.008
+                    if !last { pause += 0.1 }
+                } else if sentence.hasSuffix("!") {
+                    pitch += 0.04 * energy
+                }
+            case .hype:
+                // Builds through the line, bouncing a little as it goes.
+                pitch += 0.05 * energy * build + [0.03, -0.03, 0.04, -0.02][index % 4] * energy
+                if sentence.hasSuffix("!") { pitch += (short ? 0.14 : 0.08) * energy }
+                if short { pause *= 0.6 }
+            case .countdown:
+                // One clean beat per number, climbing.
                 pitch += 0.05 * energy * build
             case .tense:
-                // Sink through the line instead.
-                pitch -= 0.02 * energy * build
+                // Starts level and sinks: bad news lands low, with room after it.
+                pitch += (index == 0 ? 0.05 : -0.02 * build) * max(energy, 0.5)
+                if last && sentences.count > 1 {
+                    pitch -= 0.03
+                    rate -= 0.012
+                }
+                if short { pause = pause * 1.4 }
+                volume = min(1, volume + (index == 0 ? 0.04 : 0))
             case .story, .easy:
-                // People don't talk on one note: start a touch high, wander a
-                // little sentence to sentence, and settle at the end.
-                let last = index == sentences.count - 1
-                let wander: Float = [0.05, -0.02, 0.03, -0.04, 0.02][index % 5]
-                pitch += (last && sentences.count > 1 ? -0.05 : wander) * max(energy, 0.5)
+                // People don't talk on one note: start a touch high, wander
+                // from sentence to sentence, and settle at the end.
+                let swing = max(energy, 0.6)
+                let wander: Float = [0.07, -0.04, 0.05, -0.07, 0.03][index % 5]
+                pitch += (last && sentences.count > 1 ? -0.07 : wander) * swing
+                volume = max(0.7, min(1, volume + [0.03, -0.03, 0.02, -0.05, 0][index % 5]))
                 if last && sentences.count > 1 { rate -= 0.01 }
+                if sentence.hasSuffix("!") {
+                    pitch += (short ? 0.14 : 0.08) * swing
+                } else if short {
+                    // Short flat statements land harder slower, lower, with a beat after.
+                    rate -= 0.02
+                    pitch -= 0.05
+                    pause = pause * 1.5
+                }
             }
             // Longer sentences are taken a shade quicker, short ones given room.
-            rate += words >= 14 ? 0.008 : (words <= 5 ? -0.006 : 0)
-
-            if delivery == .countdown {
-                // One clean beat per number.
-            } else if sentence.hasSuffix("!") {
-                // Exclamations lift; short ones ("Run!") punch higher still.
-                pitch += 0.09 * energy
-                if words <= 3 {
-                    pitch += 0.08 * energy
-                    pause *= 0.6
-                }
-            } else if sentence.hasSuffix("?") {
-                pitch += 0.08 * energy
-            } else if words <= 3 && pressing {
-                // Clipped orders ("Run. Now.") stay tight and firm under pressure.
-                pitch += 0.03 * energy
-                pause *= 0.7
-            } else if words <= 3 {
-                // Short flat statements land harder slower, lower, with a beat after.
-                rate -= 0.02
-                pitch -= 0.04
-                pause = pause * 1.5 + (pressing ? 0.1 : 0)
-            }
+            rate += words >= 14 && !pressing ? 0.008 : (words <= 5 ? -0.006 : 0)
             // A little natural drift so a repeated line never sounds identical.
-            pitch += Float.random(in: -0.03...0.03)
-            rate += Float.random(in: -0.006...0.006)
+            pitch += Float.random(in: -0.02...0.02)
+            rate += Float.random(in: -0.005...0.005)
 
-            let utterance = AVSpeechUtterance(string: sentence)
-            utterance.voice = voice
-            // 0.5 is the system's normal speaking speed; never go meaningfully past it.
-            utterance.rate = min(0.52, max(0.4, rate))
-            utterance.pitchMultiplier = min(1.8, max(0.55, pitch))
-            utterance.volume = mood.volume
-            utterance.postUtteranceDelay = index == sentences.count - 1 ? 0 : pause
-            return utterance
+            // Within a sentence, the voice lifts towards each comma and comes
+            // down at the full stop (or up, for a question).
+            let clauses = delivery == .countdown ? [sentence] : Self.clauses(in: sentence)
+            for (place, clause) in clauses.enumerated() {
+                let final = place == clauses.count - 1
+                var bend: Float = 0
+                if clauses.count > 1 {
+                    bend = final ? -0.05 : (place % 2 == 0 ? 0.06 : 0.02)
+                }
+                if final && sentence.hasSuffix("?") { bend += 0.12 }
+                let utterance = AVSpeechUtterance(string: clause)
+                utterance.voice = voice
+                // 0.5 is the system's normal speaking speed; never go meaningfully past it.
+                utterance.rate = min(0.51, max(0.4, rate))
+                utterance.pitchMultiplier = min(1.95, max(0.5, pitch + bend * max(energy, 0.6)))
+                utterance.volume = volume
+                // Each sentence carries its own lead-in pause, since they are sent one by one.
+                utterance.preUtteranceDelay = place == 0 && index > 0 ? previousPause : 0
+                result.append((utterance, final))
+            }
+            previousPause = last ? 0 : pause
         }
+        // Keep the whole line inside the voice's range without flattening its
+        // shape: if the top would hit the ceiling, squeeze the line to fit under it.
+        let floor = max(0.6, basePitch - 0.22), ceiling: Float = 1.72
+        let pitches = result.map(\.utterance.pitchMultiplier)
+        if let top = pitches.max(), let bottom = pitches.min(), top > bottom {
+            let middle = basePitch + mood.pitch * energy
+            for part in result {
+                var value = part.utterance.pitchMultiplier
+                if top > ceiling, value > middle { value = middle + (value - middle) * (ceiling - middle) / (top - middle) }
+                if bottom < floor, value < middle { value = middle - (middle - value) * (middle - floor) / (middle - bottom) }
+                part.utterance.pitchMultiplier = value
+            }
+        }
+        if isLogging {
+            let shape = result.map { String(format: "%.2f", $0.utterance.pitchMultiplier) + ($0.endsSentence ? "" : "~") }
+            log("voice shape (\(delivery)): \(shape.joined(separator: " "))")
+        }
+        return result
+    }
+
+    /// Splits a long sentence where a speaker would take a half-breath: at a
+    /// comma, semicolon or colon with a real clause on either side.
+    private static func clauses(in sentence: String) -> [String] {
+        guard sentence.split(separator: " ").count >= 10 else { return [sentence] }
+        var pieces: [String] = []
+        var current = ""
+        let characters = Array(sentence)
+        for (index, character) in characters.enumerated() {
+            current.append(character)
+            guard ",;:".contains(character), index + 1 < characters.count, characters[index + 1] == " " else { continue }
+            pieces.append(current.trimmingCharacters(in: .whitespaces))
+            current = ""
+        }
+        let rest = current.trimmingCharacters(in: .whitespaces)
+        if !rest.isEmpty { pieces.append(rest) }
+        // Too short to stand alone ("Now, ...", "..., sweetheart"): keep it with its neighbour.
+        var merged: [String] = []
+        for piece in pieces {
+            if let previous = merged.last, previous.split(separator: " ").count < 4 {
+                merged[merged.count - 1] = previous + " " + piece
+            } else {
+                merged.append(piece)
+            }
+        }
+        if merged.count > 1, let tail = merged.last, tail.split(separator: " ").count < 4 {
+            merged.removeLast()
+            merged[merged.count - 1] += " " + tail
+        }
+        // No more than four bends in a sentence: fold any extra into the last.
+        if merged.count > 4 {
+            merged = Array(merged.prefix(3)) + [merged[3...].joined(separator: " ")]
+        }
+        return merged
     }
 
     /// Splits at sentence ends, leaving decimals like "2.5" alone.
@@ -510,14 +638,16 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         yieldAfterSentence = false
         // Anything that waited too long is about a moment that's gone.
         waiting.removeAll { $0.isStale }
-        // Important lines go first, in the order they came.
-        if let index = waiting.firstIndex(where: { $0.priority == .high }) ?? waiting.indices.first {
+        // Important lines go first, in the order they came. The story sits out
+        // while it is on hold.
+        let ready = waiting.indices.filter { !(storyOnHold && waiting[$0].delivery == .story) }
+        if let index = ready.first(where: { waiting[$0].priority == .high }) ?? ready.first {
             let next = waiting.remove(at: index)
-            // A breath between lines, shorter when the next one is urgent.
             let id = UUID()
             currentID = id
             utterStarted = Date()
-            let pause = next.priority == .high ? Self.breath * 0.5 : Self.breath
+            // A breath between lines; next to none when the next one is a warning.
+            let pause = next.delivery.pressure > 0 ? 0.08 : (next.priority == .high ? Self.breath * 0.5 : Self.breath)
             DispatchQueue.main.asyncAfter(deadline: .now() + pause) { [weak self] in
                 guard let self, self.currentID == id, self.isSpeaking else { return }
                 self.perform(next)
@@ -538,18 +668,29 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     /// of the current line count; late callbacks for older lines are ignored.
     private func partEnded(_ utterance: AVSpeechUtterance, cancelled: Bool) {
         guard let index = currentParts.firstIndex(where: { $0 === utterance }) else { return }
-        if cancelled || yieldAfterSentence || index == currentParts.count - 1 {
-            if !cancelled, yieldAfterSentence, index < currentParts.count - 1, currentDelivery == .story {
+        if cancelled {
+            // Everything queued with it is cancelled too; move on once.
+            currentParts = []
+            advance()
+            return
+        }
+        // Mid-sentence: the next clause is already on its way.
+        guard sentenceEnds.contains(index) || index == currentParts.count - 1 else { return }
+        if yieldAfterSentence || index == currentParts.count - 1 {
+            if yieldAfterSentence, index < currentParts.count - 1, currentDelivery == .story {
                 // The story made way for something urgent. It picks up where it
                 // left off afterwards, so no part of the plot is lost.
                 let rest = currentParts[(index + 1)...].map(\.speechString).joined(separator: " ")
-                let after = waiting.firstIndex { $0.priority != .high } ?? waiting.count
-                waiting.insert(Line(text: rest, priority: .high, delivery: .story), at: after)
-                log("story continues after: \(rest)")
+                // A scrap ("Move!") isn't worth coming back for.
+                if rest.split(separator: " ").count >= 4 {
+                    let after = waiting.firstIndex { $0.priority != .high } ?? waiting.count
+                    waiting.insert(Line(text: rest, priority: .high, delivery: .story), at: after)
+                    log("story continues after: \(rest)")
+                }
             }
             advance()
         } else {
-            synthesizer.speak(currentParts[index + 1])
+            speakSentence(from: index + 1)
         }
     }
 
@@ -577,6 +718,14 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
             self.log("released audio: other apps resume")
         }
+    }
+
+    private var isLogging: Bool {
+        #if DEBUG
+        return true
+        #else
+        return false
+        #endif
     }
 
     private func log(_ message: String) {

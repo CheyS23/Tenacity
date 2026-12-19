@@ -266,17 +266,17 @@ extension Mission {
 
     static let stationZeroTerrains: [Terrain: TerrainScript] = [
         .standard: TerrainScript(obstacles: [
-            Obstacle("Blast door", "lock.fill", "Sprint. Now. A blast door is closing. {seconds} seconds. I am holding it as long as I can. Go."),
-            Obstacle("Losing air", "wind", "Sprint. This section is losing air. {seconds} seconds. There is plenty in the next one. Go."),
-            Obstacle("Laser grid", "rays", "Sprint. The laser grid is powering up. {seconds} seconds. You can be through before it does. Go."),
-            Obstacle("Gravity failure", "arrow.up.arrow.down", "Sprint. Gravity is failing. {seconds} seconds. While the floor is still a floor. Go.")
+            Obstacle("Blast door", "lock.fill", "Sprint! Now! A blast door is closing. {seconds} seconds! I am holding it as long as I can. Go!"),
+            Obstacle("Losing air", "wind", "Sprint! This section is losing air. {seconds} seconds! There is plenty in the next one. Go!"),
+            Obstacle("Laser grid", "rays", "Sprint! The laser grid is powering up. {seconds} seconds! You can be through before it does. Go!"),
+            Obstacle("Gravity failure", "arrow.up.arrow.down", "Sprint! Gravity is failing. {seconds} seconds! While the floor is still a floor. Go!")
         ]),
         .snow: TerrainScript(
             obstacles: [
-                Obstacle("Coolant blizzard", "wind.snow", "Sprint. Now. A coolant line has burst. There is a blizzard in the corridor. {seconds} seconds. Go."),
-                Obstacle("Freezing door", "snowflake", "Sprint. The next door is freezing shut. {seconds} seconds. You can reach it. Go."),
-                Obstacle("Flash freeze", "thermometer.snowflake", "Sprint. The floor behind you is turning to ice. The floor ahead is next. {seconds} seconds. Go."),
-                Obstacle("Snow vents", "cloud.snow.fill", "Sprint. The vents are filling this section with snow. {seconds} seconds. It is deeper than you are tall. Go.")
+                Obstacle("Coolant blizzard", "wind.snow", "Sprint! Now! A coolant line has burst. There is a blizzard in the corridor. {seconds} seconds! Go!"),
+                Obstacle("Freezing door", "snowflake", "Sprint! The next door is freezing shut. {seconds} seconds! You can reach it. Go!"),
+                Obstacle("Flash freeze", "thermometer.snowflake", "Sprint! The floor behind you is turning to ice. The floor ahead is next. {seconds} seconds! Go!"),
+                Obstacle("Snow vents", "cloud.snow.fill", "Sprint! The vents are filling this section with snow. {seconds} seconds! It is deeper than you are tall. Go!")
             ],
             ambient: [
                 "It is minus twelve on this deck. You are generating a great deal of heat. Well done. You are holding {pace}.",
@@ -308,10 +308,10 @@ extension Mission {
         ),
         .sleet: TerrainScript(
             obstacles: [
-                Obstacle("Ice slick", "cloud.sleet.fill", "Sprint. Now. The deck ahead is icing over. Cross it before it finishes. {seconds} seconds. Go."),
-                Obstacle("Short circuit", "bolt.fill", "Sprint. Slush has reached the wiring. This corridor is about to be electric. {seconds} seconds. Go."),
-                Obstacle("Ice cannon", "cloud.hail.fill", "Sprint. The freezers are firing ice at speed. {seconds} seconds. You are faster. Go."),
-                Obstacle("Flooding deck", "water.waves", "Sprint. This section is flooding with slush. {seconds} seconds. The next deck is dry. Go.")
+                Obstacle("Ice slick", "cloud.sleet.fill", "Sprint! Now! The deck ahead is icing over. Cross it before it finishes. {seconds} seconds! Go!"),
+                Obstacle("Short circuit", "bolt.fill", "Sprint! Slush has reached the wiring. This corridor is about to be electric. {seconds} seconds! Go!"),
+                Obstacle("Ice cannon", "cloud.hail.fill", "Sprint! The freezers are firing ice at speed. {seconds} seconds! You are faster. Go!"),
+                Obstacle("Flooding deck", "water.waves", "Sprint! This section is flooding with slush. {seconds} seconds! The next deck is dry. Go!")
             ],
             ambient: [
                 "Sleet. The worst of the available weathers. I have filed a complaint with myself. You are holding {pace} regardless.",
@@ -343,10 +343,10 @@ extension Mission {
         ),
         .desert: TerrainScript(
             obstacles: [
-                Obstacle("Sandstorm", "sun.dust.fill", "Sprint. Now. The fans have reversed. There is a sandstorm in the dome. {seconds} seconds. Go."),
-                Obstacle("Sun overload", "sun.max.fill", "Sprint. The artificial sun is overheating. Reach the shade. {seconds} seconds. Go."),
-                Obstacle("Draining sand", "arrow.down.to.line", "Sprint. The sand is draining through the floor. {seconds} seconds. While the dune is still a dune. Go."),
-                Obstacle("Dome breach", "exclamationmark.triangle.fill", "Sprint. The dome is cracking. Sand and air are leaving. {seconds} seconds. Leave faster. Go.")
+                Obstacle("Sandstorm", "sun.dust.fill", "Sprint! Now! The fans have reversed. There is a sandstorm in the dome. {seconds} seconds! Go!"),
+                Obstacle("Sun overload", "sun.max.fill", "Sprint! The artificial sun is overheating. Reach the shade. {seconds} seconds! Go!"),
+                Obstacle("Draining sand", "arrow.down.to.line", "Sprint! The sand is draining through the floor. {seconds} seconds! While the dune is still a dune. Go!"),
+                Obstacle("Dome breach", "exclamationmark.triangle.fill", "Sprint! The dome is cracking. Sand and air are leaving. {seconds} seconds! Leave faster. Go!")
             ],
             ambient: [
                 "Dome temperature is forty one degrees. You are coping with it admirably. You are holding {pace}.",

@@ -49,8 +49,16 @@ then run: sprint when an obstacle appears, and the commentator reacts to how it 
   night: twelve stories in all, outlined in the [plots folder](plots/README.md).
 - **A commentator on your side**: urgent when it matters, never belittling. A missed
   sprint gets "we'll get the next one". Lines wait for the one before to finish, with
-  a breath between them; something urgent comes in at the end of a sentence, and a
-  story line that was interrupted picks up where it left off.
+  a breath between them, and a story line that was interrupted picks up where it left off.
+- **Danger that builds**: when the chaser starts to gain, the commentator says so low
+  and early. Under 25 meters the story stops and the calls turn urgent, every ten
+  seconds; under 10 meters they are alarms, every six, with the chaser heard right
+  behind. Speed up and the commentator tells you it is working. A danger call cuts
+  in at the end of whatever sentence is being spoken. All of these lines are in
+  [plots/danger-calls.md](plots/danger-calls.md).
+- **A voice that rises and falls**: the built-in voice is shaped line by line. Orders
+  ("Run!") jump out high, a repeated order climbs each time, what is happening is
+  said lower, and a story wanders and settles the way speech does. It is never sped up.
 - **Live game**: an adaptive pace baseline, a chaser gap, loot with a multiplier,
   20-second sprint challenges with a spoken countdown, and story beats along the way.
 - **Power-ups**: spend loot to slow or stop the chaser for 15 seconds, then a

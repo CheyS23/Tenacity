@@ -248,7 +248,7 @@
     <p class="lead">Built in SwiftUI. Everything below is working in the prototype.</p>
     <div class="features">
       <div class="feature"><h3>Three missions</h3><p>Dead City (zombies), The Landing (aliens) and Station Zero (a failing space station), each with its own commentator, chaser and loot, and a story with a twist at the halfway mark.</p></div>
-      <div class="feature"><h3>A game that reacts</h3><p>An adaptive pace baseline, a chaser gap, loot with a multiplier, and 20-second sprints with a spoken countdown.</p></div>
+      <div class="feature"><h3>A game that reacts</h3><p>An adaptive pace baseline, a chaser gap, loot with a multiplier, and 20-second sprints with a spoken countdown. Slow down and the warnings build: low and early, then urgent, then an alarm when it is on you.</p></div>
       <div class="feature"><h3>Terrain and time of day</h3><p>Snow, sleet and desert each tell a different story, with their own obstacles, weather sounds and ending. Every story changes again by day and by night.</p></div>
       <div class="feature"><h3>Works with your music</h3><p>Spotify or any other app keeps playing. Sirens and alarms pause it while the danger lasts, then it carries on.</p></div>
       <div class="feature"><h3>Reasons to come back</h3><p>A daily streak, 5 free Slows and 2 free Stops every day, and an invite link that sets a friend up with the same run.</p></div>
@@ -301,7 +301,7 @@
     "dead-city": { sprintStart: ["siren", "ambulance"], chaserCritical: ["hordeAlarm"], caught: ["hordeAlarm"], close: ["growl", "shuffle", "groan"] },
     "the-landing": { sprintStart: ["squawk"], chaserCritical: ["squawk"], caught: ["squawk"], close: ["clicks", "clicks", "squawk"] }
   };
-  var HIGH = { caught: 1, chaserCritical: 1, sprintStart: 1, sprintBehind: 1, sprintCountdown: 1, sprintWin: 1, sprintFail: 1, finish: 1, finalStretch: 1, intro: 1, powerSlow: 1, powerFreeze: 1, powerSlowFree: 1, powerFreezeFree: 1 };
+  var HIGH = { caught: 1, chaserCritical: 1, chaserClose: 1, pullAway: 1, sprintStart: 1, sprintBehind: 1, sprintCountdown: 1, sprintWin: 1, sprintFail: 1, finish: 1, finalStretch: 1, intro: 1, powerSlow: 1, powerFreeze: 1, powerSlowFree: 1, powerFreezeFree: 1 };
   var LOW = { multiplierUp: 1, multiplierLost: 1, ambient: 1 };
 
   var mission, terrain = "standard", g, timer = null, paused = false, soundOn = true;
@@ -315,7 +315,18 @@
   var LOOPS = { snowWind: 1, sleetRain: 1, desertWind: 1 };
   var POWER = { powerSlow: 1, powerFreeze: 1, powerSlowFree: 1, powerFreezeFree: 1 };
   var STORY = { intro: 1, storyQuarter: 1, storyHalf: 1, storyThreeQuarter: 1, finish: 1, finalStretch: 1 };
-  var ALARM = { chaserCritical: 1, caught: 1, sprintBehind: 1, sprintStart: 1, chaserClose: 1, finalStretch: 1 };
+  // How hard a line presses to be heard now: one that presses harder than the
+  // line being spoken comes in at the end of its sentence.
+  var PRESS = { chaserCritical: 3, caught: 3, sprintBehind: 3, sprintCountdown: 3, sprintStart: 2, sprintMid: 2, chaserClose: 2, pullAway: 2, finalStretch: 2 };
+  var CHASER = { chaserNear: 1, chaserClose: 1, chaserCritical: 1, pullAway: 1 };
+  var CHATTER = { milestone: 1, ambient: 1, multiplierUp: 1, multiplierLost: 1, paceUp: 1, paceDown: 1 };
+  var LOWER = { sprintFail: 1, paceDown: 1, multiplierLost: 1, powerEnd: 1, chaserNear: 1 };
+  var BRIGHT = { finish: 1, sprintWin: 1, paceUp: 1, multiplierUp: 1, chaserLost: 1, powerSlow: 1, powerFreeze: 1, powerSlowFree: 1, powerFreezeFree: 1 };
+  var heldAt = 0, dangerAt = null;
+  // No storytelling during a sprint, or (for a while) with the chaser this close.
+  function storyHold() { return !!g && (!!g.sprint || (dangerAt !== null && g.elapsed - dangerAt < 40)); }
+  function press(kind) { return PRESS[kind] || 0; }
+  function inDanger() { return g && warmedUp() && g.gap < 25 && g.power !== "freeze"; }
   var FAIR = ["skies", "puddles", "Sun on", "nice day", "big sky"];
 
   // ---------- Formatting
@@ -391,18 +402,23 @@
     var waited = Date.now() - line.asked;
     if (line.kind === "sprintCountdown") return waited > 2000;
     if (STORY[line.kind]) return false;
+    if (press(line.kind) === 3) return waited > 8000;
     return waited > (line.high ? 14000 : 8000);
   }
   // Starts the next waiting line after a short breath, or goes quiet.
   function advance() {
     current = null; yieldSoon = false;
     waiting = waiting.filter(function (l) { return !stale(l); });
-    var index = -1;
-    for (var i = 0; i < waiting.length; i++) { if (waiting[i].high) { index = i; break; } }
-    if (index < 0 && waiting.length) index = 0;
+    var index = -1, hold = storyHold(), first = -1;
+    for (var i = 0; i < waiting.length; i++) {
+      if (hold && STORY[waiting[i].kind]) continue;
+      if (first < 0) first = i;
+      if (waiting[i].high) { index = i; break; }
+    }
+    if (index < 0) index = first;
     if (index < 0) { speaking = false; duck(); return; }
     var next = waiting.splice(index, 1)[0], mine = ++token;
-    speakTimer = setTimeout(function () { if (mine === token) perform(next); }, next.high ? 180 : 350);
+    speakTimer = setTimeout(function () { if (mine === token) perform(next); }, press(next.kind) ? 80 : (next.high ? 180 : 350));
   }
   function perform(line) {
     current = line; speaking = true; yieldSoon = false;
@@ -423,7 +439,9 @@
       if (yieldSoon && line.at < line.parts.length && STORY[line.kind]) {
         // The story made way for something urgent; it picks up where it left off.
         var at = 0; while (at < waiting.length && waiting[at].high) at++;
-        waiting.splice(at, 0, { text: line.parts.slice(line.at).join(" "), kind: line.kind, high: true, asked: Date.now() });
+        var rest = line.parts.slice(line.at).join(" ");
+        // A scrap ("Move!") isn't worth coming back for.
+        if (rest.split(" ").length >= 4) waiting.splice(at, 0, { text: rest, kind: line.kind, high: true, asked: Date.now() });
       }
       if (yieldSoon || line.at >= line.parts.length) advance(); else speakPart();
     };
@@ -434,15 +452,31 @@
       var voice = voiceFor(mission);
       if (voice) u.voice = voice;
       u.lang = voice ? voice.lang : mission.lang;
-      // People don't talk on one note: the pitch wanders a little from sentence
-      // to sentence, lifts when it's urgent and settles at the end. Never faster.
-      var last = line.at === line.parts.length - 1 && line.parts.length > 1;
-      var wander = [0.06, -0.03, 0.04, -0.05, 0.02][line.at % 5];
-      u.pitch = Math.max(0.5, Math.min(1.6, mission.pitch + (last ? -0.05 : wander) + (ALARM[line.kind] ? 0.1 : 0) + (Math.random() - 0.5) * 0.05));
+      u.pitch = Math.max(0.4, Math.min(1.9, mission.pitch + shape(line, text)));
+      u.volume = press(line.kind) && text.split(" ").length >= 6 ? 0.92 : 1;
       u.rate = 1;
       u.onend = done; u.onerror = done;
       speechSynthesis.speak(u);
     }
+  }
+  // People don't talk on one note. A warning is shaped so the orders ("Run!")
+  // jump out high, a repeated order climbs, what's happening is said lower, and
+  // the last word is the peak. A story wanders and settles. Never faster.
+  function shape(line, text) {
+    var at = line.at, parts = line.parts, last = at === parts.length - 1, words = text.split(" ").length;
+    var drift = (Math.random() - 0.5) * 0.04, p = press(line.kind);
+    if (line.kind === "sprintCountdown") return 0.2 + drift;
+    if (p) {
+      var lift = (p === 3 ? 0.22 : 0.16) + 0.04 * Math.min(at, 3);
+      if (words <= 4) lift += (p === 3 ? 0.2 : 0.14) + (last ? 0.08 : 0);
+      else if (words >= 6) lift -= 0.1;
+      return lift + drift;
+    }
+    if (LOWER[line.kind]) return (at === 0 ? -0.06 : -0.1 - 0.04 * Math.min(at, 3)) + drift;
+    var wander = [0.1, -0.06, 0.07, -0.1, 0.04][at % 5];
+    var bend = last && parts.length > 1 ? -0.1 : wander;
+    if (/\?$/.test(text)) bend += 0.15; else if (/!$/.test(text)) bend += 0.1;
+    return bend + (BRIGHT[line.kind] ? 0.14 + 0.04 * Math.min(at, 3) : 0) + drift;
   }
   function storyLine(kind) {
     var t = mission.terrains[terrain], told = t.story && t.story[kind];
@@ -453,8 +487,16 @@
   function say(kind, extra) {
     var high = HIGH[kind], low = LOW[kind];
     if (speaking && low) return false;
-    // The story waits for a sprint to finish rather than compete with it.
-    if (HOLD[kind] && g.sprint) { held.push(kind); return false; }
+    // The story waits for a sprint to finish rather than compete with it, and
+    // nobody tells a story with the chaser at the runner's heels.
+    if ((HOLD[kind] && g.sprint) || (STORY[kind] && kind !== "intro" && kind !== "finish" && kind !== "finalStretch" && inDanger() && !(extra && extra.released))) {
+      if (!held.length) heldAt = g.elapsed;
+      held.push(kind); return false;
+    }
+    // A sprint has its own calls; the chaser's wait until it is over.
+    if (g.sprint && CHASER[kind]) return false;
+    // With the chaser this close, the score and the small talk can wait.
+    if ((CHATTER[kind] || kind === "sprintFail") && inDanger()) return false;
     // The last seconds of a sprint belong to the countdown.
     if (g.sprint && g.sprint.left <= 8.5 && kind !== "sprintCountdown" && !POWER[kind]) return false;
     var text, warning = true;
@@ -483,6 +525,8 @@
     var line = { text: text, kind: kind, high: !!high, asked: Date.now() };
     if (!low && warning) alertFor(kind);
     if (!speaking) { speaking = true; perform(line); return true; }
+    // A warning sweeps away the calm remarks waiting behind it.
+    if (press(kind) >= 2) waiting = waiting.filter(function (l) { return !LOWER[l.kind] && !CHATTER[l.kind]; });
     var SPRINT = { sprintBehind: 1, sprintMid: 1, sprintStart: 1, chaserClose: 1, chaserCritical: 1 };
     if (kind === "sprintCountdown") {
       // A countdown can't wait: other sprint calls give way to it.
@@ -492,10 +536,11 @@
     } else if (high) {
       // Urgent lines go next, but the sentence being spoken is allowed to finish.
       // A newer shout of the same kind replaces one still waiting.
-      waiting = waiting.filter(function (l) { return l.kind !== kind; });
-      var at = 0; while (at < waiting.length && waiting[at].high) at++;
+      waiting = waiting.filter(function (l) { return l.kind !== kind && !(press(kind) === 3 && l.kind === "chaserCritical"); });
+      var at = 0; while (at < waiting.length && waiting[at].high && press(waiting[at].kind) >= press(kind)) at++;
       waiting.splice(at, 0, line);
-      if (current && !current.high) yieldSoon = true;
+      // Whatever is being said (a story, a score, a lesser warning) makes way.
+      if (current && (!current.high || press(kind) > press(current.kind))) yieldSoon = true;
     } else if (waiting.length < 3 || STORY[kind]) {
       waiting.push(line);
     }
@@ -548,7 +593,7 @@
   function alertFor(kind) {
     var set = SOUNDS[mission.id]; if (!set || !set[kind]) return;
     if (kind !== "sprintStart") {
-      if (g.elapsed - lastAlert < 45) return;
+      if (g.elapsed - lastAlert < 25) return;
       lastAlert = g.elapsed;
     }
     play(set[kind][Math.floor(Math.random() * set[kind].length)], 0.6);
@@ -556,7 +601,7 @@
   function closeSound() {
     var set = SOUNDS[mission.id];
     if (!set || g.sprint || speaking || g.gap >= 45 || !warmedUp() || g.elapsed < nextClose) return;
-    nextClose = g.elapsed + 8 + Math.random() * 8;
+    nextClose = g.elapsed + (g.gap < 15 ? 4 + Math.random() * 4 : 8 + Math.random() * 8);
     play(set.close[Math.floor(Math.random() * set.close.length)], 0.4 + 0.45 * (1 - Math.max(0, g.gap) / 45));
   }
 
@@ -564,7 +609,7 @@
   function newGame() {
     return { elapsed: 0, distance: 0, speed: 0, gap: 60, loot: 0, multiplier: 1, caught: 0, sprintsWon: 0, sprintsTotal: 0,
       sprint: null, finished: false, baseline: 0, power: null, powerLeft: 0, cooldown: 0, movingTime: 0, movingDistance: 0,
-      sampleTime: 0, zone: 2, threatened: false, lastChaserCall: -100, graceUntil: 0, recoveryUntil: 0, nextSprintAt: 35,
+      sampleTime: 0, zone: 3, threatened: false, lastChaserCall: -100, lastNearCall: -100, lastPullCall: -100, closest: Infinity, graceUntil: 0, recoveryUntil: 0, nextSprintAt: 35,
       nextLootAt: 50, story: 0, finalStretch: false, steady: 0, slack: 0, fast: 0, slow: 0, lastPaceCall: -100 };
   }
   function warmedUp() { return g.movingTime >= 12; }
@@ -616,10 +661,11 @@
     g.gap = Math.min(MAX_GAP, g.gap + (speed - chaser) * dt);
     if (g.gap <= 0) {
       g.caught += 1; g.loot -= Math.floor(g.loot / 4); g.multiplier = 1; g.steady = 0; g.gap = 45;
-      g.graceUntil = g.elapsed + 20; g.zone = 2; g.threatened = false; g.sprint = null; obstacle = null;
+      g.graceUntil = g.elapsed + 20; g.zone = 3; g.threatened = false; g.closest = Infinity; g.sprint = null; obstacle = null;
       g.nextSprintAt = Math.max(g.nextSprintAt, g.elapsed + 30);
       events.push(["caught"]); return;
     }
+    // Zones: 0 on top of you, 1 close, 2 starting to gain, 3 middling, 4 far.
     if (g.gap < 10) {
       if (g.zone !== 0) { g.zone = 0; g.threatened = true; g.lastChaserCall = g.elapsed; events.push(["chaserCritical"]); }
     } else if (g.gap < 25) {
@@ -627,10 +673,21 @@
       else if (g.zone === 0 && g.gap > 15) g.zone = 1;
     } else if (g.gap > 70) {
       if (g.threatened) { g.threatened = false; events.push(["chaserLost"]); }
-      g.zone = 3;
-    } else if (g.gap > 35) { if (g.zone < 2) g.zone = 2; }
-    var reminder = g.zone === 0 ? 8 : 15;
-    if (g.zone <= 1 && g.elapsed - g.lastChaserCall > reminder) {
+      g.zone = 4;
+    } else if (g.gap > 50) { if (g.zone < 3) g.zone = 3; }
+    else if (g.gap < 40 && g.zone > 2) {
+      // It has started to gain: say so early, while it is easy to fix.
+      g.zone = 2;
+      if (!g.power && g.elapsed - g.lastNearCall > 40) { g.lastNearCall = g.elapsed; events.push(["chaserNear"]); }
+    } else if (g.gap > 35 && g.zone < 2) g.zone = 2;
+    if (g.zone > 1) { g.closest = Infinity; return; }
+    // The runner has answered and the gap is opening again: say so.
+    g.closest = Math.min(g.closest, g.gap);
+    if (!g.power && !g.sprint && g.gap >= g.closest + 6 && g.elapsed - g.lastPullCall > 12) {
+      g.closest = g.gap; g.lastPullCall = g.elapsed; g.lastChaserCall = g.elapsed; events.push(["pullAway"]); return;
+    }
+    // Still in trouble: keep the pressure on, more often the closer it gets.
+    if (g.elapsed - g.lastChaserCall > (g.zone === 0 ? 6 : 10)) {
       g.lastChaserCall = g.elapsed; events.push([g.zone === 0 ? "chaserCritical" : "chaserClose"]);
     }
   }
@@ -646,7 +703,7 @@
     if (g.slack >= 20) { g.slack = 0; g.steady = 0; if (g.multiplier > 1) { g.multiplier = 1; events.push(["multiplierLost"]); } }
   }
   function paceRules(dt, speed, events) {
-    if (g.sprint || g.elapsed < g.recoveryUntil) { g.fast = 0; g.slow = 0; return; }
+    if (g.sprint || g.elapsed < g.recoveryUntil || g.elapsed < g.graceUntil) { g.fast = 0; g.slow = 0; return; }
     g.fast = speed > g.baseline * 1.1 ? g.fast + dt : 0;
     g.slow = (speed < g.baseline * 0.87 && speed > 0.3) ? g.slow + dt : 0;
     if (g.elapsed - g.lastPaceCall <= 25) return;
@@ -680,7 +737,7 @@
   }
   function start(m) {
     mission = m; GOAL = per(); g = newGame(); free = { slow: 5, freeze: 2 }; paused = false; obstacle = null;
-    lastSaid = 0; lastAlert = -100; nextClose = 0; lastLine = {}; held = [];
+    lastSaid = 0; lastAlert = -100; nextClose = 0; lastLine = {}; held = []; heldAt = 0; dangerAt = null;
     theme(m);
     $("rTitle").textContent = m.title; $("rWho").textContent = m.commentator;
     $("rLootName").textContent = m.loot; $("rChaser").textContent = m.chaser;
@@ -696,8 +753,11 @@
     if (paused) return;
     g.speed = parseFloat($("legs").value);
     var events = tick(0.25);
+    dangerAt = inDanger() ? (dangerAt === null ? g.elapsed : dangerAt) : null;
     events.forEach(function (e) { say(e[0], e[1]); });
-    if (!g.sprint && held.length) { var later = held; held = []; later.forEach(function (k) { say(k); }); }
+    // A story that was waiting for the danger to pass picks up again.
+    if (!speaking && waiting.length && !storyHold()) { speaking = true; advance(); }
+    if (!g.sprint && held.length && (!inDanger() || g.elapsed - heldAt > 40)) { var later = held; held = []; later.forEach(function (k) { say(k, { released: true }); }); }
     if (g.finished) { finish(true); return; }
     if (!speaking && !g.sprint && warmedUp() && g.elapsed - lastSaid > 16) say("ambient");
     closeSound();
