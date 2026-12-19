@@ -4,7 +4,7 @@ window.TENACITY_MISSIONS = [
   "id": "dead-city",
   "title": "Dead City",
   "tagline": "The cure is in your backpack. The horde is right behind it.",
-  "brief": "Doctor Okafor finished the cure an hour ago: six vials, in your backpack. Three hundred survivors are waiting for them behind the stadium wall, and every infected for ten blocks just heard you leave the hospital. Sergeant Finch will talk you in from the watchtower. Scavenge rations on the way.",
+  "brief": "The horde is on your heels, and the only cure there is sits in your backpack. Get its six vials to the three hundred survivors behind the stadium wall. Sergeant Finch talks you in from the watchtower. Grab rations on the way.",
   "chaser": "the horde",
   "loot": "rations",
   "commentator": "Sarge, watchtower",
@@ -21,22 +21,22 @@ window.TENACITY_MISSIONS = [
   ],
   "lines": {
    "intro": [
-    "This is Sergeant Finch, on the stadium watchtower. Here's where we stand. Doctor Okafor finished the cure at Saint Jude's an hour ago. Six vials. They're in your backpack. She held the lab door so you could get out. There are three hundred people behind my wall waiting on those vials, and it's {goal} from you to my gate. Every infected for ten blocks heard that door. I'll be with you every step. Move!"
+    "The horde is right behind you, and you're carrying the only cure there is! Six vials, {goal} to my gate, three hundred people waiting. I'm Sergeant Finch, on the watchtower. I'll talk you in. Move!"
    ],
    "storyQuarter": [
-    "Quarter distance. You're out of the hospital district and onto the high street. Cars both sides. Stay off them, they've got alarms. Something odd, though. The horde isn't spreading out. Every one of them is on your road. Keep going. I'm working on it."
+    "Quarter distance. You're on the high street. Stay off the cars, they've got alarms. Something's odd. The horde isn't spreading out. Every one of them is on your road."
    ],
    "storyHalf": [
-    "Halfway, and I've worked it out. I've got Okafor's last notes in front of me. She says the infected can smell the cure. They're not hunting you. They're following the vials. Some part of them knows what's in that bag, and wants it. Which means there's someone left in there to save. They're {gap} {gapUnit} back. Don't let them have it yet."
+    "Halfway, and I've worked it out. Doctor Okafor made that cure, and her notes say the infected can smell it. They're not hunting you. They're following the vials. Part of them wants it. So there's someone in there to save. They're {gap} {gapUnit} back. Stay ahead."
    ],
    "storyThreeQuarter": [
-    "Three quarters! I can see you from the tower. The whole stadium's up on the wall, watching you come in. Three hundred people, and not one of them is sitting down. You've carried it this far. Bring it home."
+    "Three quarters! I can see you from the tower. Three hundred people are up on the wall watching you come in, and not one is sitting down. Bring it home."
    ],
    "finalStretch": [
     "{remaining} to the gate! It's open, and it stays open until you're through it! Everything you have left! Go! Go! Go!"
    ],
    "finish": [
-    "Gate shut! Six vials, not a crack in them, and {loot} rations on top. That's {distance} at {avgPace}. And the horde. They've stopped at the fence. They're just standing there. Waiting. Right. Then we'd better make enough for all of them. You did that. Well run."
+    "Gate shut! Six vials, not a crack in them, and {loot} rations on top. {distance} at {avgPace}. And the horde's stopped at the fence. Just standing there, waiting. Then we'd better make enough for all of them. You did that. Well run."
    ],
    "chaserClose": [
     "Emergency! {gap} {gapUnit}! They're gaining on you! Pick it up! Pick it up now!",
@@ -149,16 +149,16 @@ window.TENACITY_MISSIONS = [
   "variants": {
    "night": {
     "intro": [
-     "This is Sergeant Finch, on the stadium watchtower. Here's where we stand. Doctor Okafor finished the cure at Saint Jude's an hour ago. Six vials. They're in your backpack. She held the lab door so you could get out. There are three hundred people behind my wall waiting on those vials, and it's {goal} from you to my gate, in the dark. Keep your torch off. They can't see at night. I've got one searchlight, and it's yours. Move!"
+     "The horde is right behind you, and you're carrying the only cure there is! Six vials, {goal} to my gate, three hundred people waiting. Keep your torch off. They can't see in the dark. I'm Sergeant Finch, and my searchlight's on you. Move!"
     ],
     "storyQuarter": [
-     "Quarter distance. You're out of the hospital district and onto the high street. No street lights, cars both sides. Stay off them, they've got alarms. Something odd, though. The horde isn't spreading out. Every one of them is on your road. Keep going. I'm working on it."
+     "Quarter distance. You're on the high street, no lights. Stay off the cars, they've got alarms. Something's odd. The horde isn't spreading out. Every one of them is on your road."
     ],
     "storyThreeQuarter": [
-     "Three quarters! See the floodlights? That's the stadium. That's me. The whole place is up on the wall, watching you come in. Three hundred people, and not one of them is sitting down. Run at the light. Bring it home."
+     "Three quarters! See the floodlights? That's the stadium. Three hundred people are up on the wall watching you come in. Run at the light. Bring it home."
     ],
     "finish": [
-     "Gate shut! Six vials, not a crack in them, and {loot} rations on top. That's {distance} at {avgPace}, at night. And the horde. They've stopped at the fence. They're just standing there in the dark. Waiting. Right. Then we'd better make enough for all of them. You did that. Well run."
+     "Gate shut! Six vials, not a crack in them, and {loot} rations on top. {distance} at {avgPace}, at night. And the horde's stopped at the fence. Standing there in the dark, waiting. Then we'd better make enough for all of them. You did that. Well run."
     ],
     "chaserClose": [
      "Emergency! {gap} {gapUnit}! They're gaining on you in the dark! Pick it up! Pick it up now!",
@@ -232,11 +232,11 @@ window.TENACITY_MISSIONS = [
      }
     ],
     "story": {
-     "intro": "This is Sergeant Finch, on the stadium watchtower. Here's where we stand. Doctor Okafor finished the cure an hour ago. Six vials, in your backpack. Three hundred people behind my wall are waiting on them. Now. We blew the bridges in the first week, so there's been no way across the river. Until last night. It froze. Solid, bank to bank. It's {goal} to my gate, straight over the ice, and it's been snowing since Tuesday. {time} Mind your footing. I'll be with you every step. Move!",
-     "storyQuarter": "Quarter distance. You're down off the high street and onto the embankment. I can see your footprints in the snow from here. So can they. The whole horde is walking in your tracks, single file. Good. Let them.",
-     "storyHalf": "Halfway, and you're out on the river. Hear that creaking? That's the ice. I had the engineers measure it at first light. It'll carry one runner, easily. It will not carry four hundred of them. That's not luck. That's the plan. You get across, and the river does the rest. {time} They're {gap} {gapUnit} back. Keep your feet light.",
-     "storyThreeQuarter": "Three quarters! You're past the middle, and they've followed you onto the ice. Every last one. I can hear it groaning from the tower. {time} You're nearly on the bank. Don't stop now. The whole stadium's on the wall, watching you come in.",
-     "finish": "Gate shut! Six vials, not a crack in them, and {loot} rations on top. That's {distance} at {avgPace}. And the river's gone. The ice went, right behind you. They're standing in the shallows, stuck to the knees, and they'll stay there till the thaw. By then we'll have made enough for every one of them. You did that. Well run."
+     "intro": "The horde is right behind you, and you're carrying the only cure there is! Six vials, {goal} to my gate. The bridges are gone, but the river froze last night, so you're going straight across the ice. {time} I'm Sergeant Finch, on the watchtower. Move!",
+     "storyQuarter": "Quarter distance. I can see your footprints in the snow from here. So can they. The whole horde is walking in your tracks, single file. Good. Let them.",
+     "storyHalf": "Halfway, and you're out on the river. That creaking is the ice. It'll carry one runner. It will not carry four hundred of them. That's the plan. You get across, and the river does the rest. {time} They're {gap} {gapUnit} back. Feet light.",
+     "storyThreeQuarter": "Three quarters! They've followed you onto the ice, every last one. I can hear it groaning from here. {time} You're nearly on the bank. Don't stop now.",
+     "finish": "Gate shut! Six vials, not a crack in them, and {loot} rations on top. {distance} at {avgPace}. And the ice went, right behind you. They're stuck in the shallows till the thaw. By then we'll have made enough for every one of them. You did that. Well run."
     },
     "times": {
      "day": {
@@ -244,8 +244,8 @@ window.TENACITY_MISSIONS = [
       "storyHalf": "And the sun's softening it by the minute."
      },
      "night": {
-      "intro": "It's black as a boot out there, so I've lit oil drums along the far bank. Run at the fires.",
-      "storyHalf": "You won't see them out there in the dark. You'll hear them, when they step onto it.",
+      "intro": "It's black out there, so I've lit oil drums on the far bank. Run at the fires.",
+      "storyHalf": "You won't see them out there. You'll hear them step onto it.",
       "storyThreeQuarter": "Three fires left."
      }
     },
@@ -280,20 +280,20 @@ window.TENACITY_MISSIONS = [
      }
     ],
     "story": {
-     "intro": "This is Sergeant Finch, on the stadium watchtower. Here's where we stand. Doctor Okafor finished the cure an hour ago. Six vials, in your backpack. Three hundred people behind my wall are waiting on them. It's {goal} to my gate, and it's sleeting sideways. The roads are glass. The ice has brought the power lines down, so the stadium's dark and you'll have to come in on my voice. {time} I'll be with you every step. Move!",
-     "storyQuarter": "Quarter distance. You're onto the high street. Watch the hill, it's slick. I'll be straight with you. It's not only the lights that are out. The fence is dead too, and there's a crowd of them leaning on my east wall. I'm handling it. You keep coming.",
-     "storyHalf": "Halfway. Something's just happened. You came over the hill, and every one of them on my east wall turned round and walked away from it. Towards you. They can smell the vials. You're pulling them off us. So here's the new plan. Stay in front of them, and bring them the long way round. The engineers need a few more minutes on the generator. They're {gap} {gapUnit} back. You're not just the courier now. You're the reason that wall is holding.",
-     "storyThreeQuarter": "Three quarters! Lights! Do you see that? The generator's running. The fence is live, and the whole stadium's lit up like Christmas. {time} That's your doing. Now come in out of the weather.",
-     "finish": "Gate shut! Six vials, not a crack in them, and {loot} rations on top. That's {distance} at {avgPace}, on ice. The fence is humming, the wall held, and three hundred people are warm and dry because you took the long way round. And the horde. They followed you all the way, and now they're standing in the sleet, looking at the lights. Waiting. Then we'd better make enough for all of them. Well run."
+     "intro": "The horde is right behind you, and you're carrying the only cure there is! Six vials, {goal} to my gate. It's sleeting, the roads are glass, and the power's out, so the stadium's dark. Come in on my voice. {time} I'm Sergeant Finch. Move!",
+     "storyQuarter": "Quarter distance. Watch the hill, it's slick. I'll be straight with you. The fence is dead too, and there's a crowd of them leaning on my east wall. I'm handling it. Keep coming.",
+     "storyHalf": "Halfway. Every one of them on my east wall just turned and walked away from it. Towards you. They can smell the vials. So bring them the long way round while the engineers fix the generator. They're {gap} {gapUnit} back. You're the reason that wall is holding.",
+     "storyThreeQuarter": "Three quarters! Lights! The generator's running, and the fence is live. {time} That's your doing. Now come in out of the weather.",
+     "finish": "Gate shut! Six vials, not a crack in them, and {loot} rations on top. {distance} at {avgPace}, on ice. The wall held because you took the long way round. The horde's standing in the sleet now, looking at the lights. Waiting. Then we'd better make enough for all of them. Well run."
     },
     "times": {
      "day": {
-      "intro": "It's daylight, for what that's worth. Grey as dishwater.",
+      "intro": "It's daylight, for what that's worth.",
       "storyThreeQuarter": "Even in this murk, you can't miss it."
      },
      "night": {
-      "intro": "And it's pitch black. Not a light on in the whole city.",
-      "storyThreeQuarter": "You can see it from the other side of the city."
+      "intro": "Not a light on in the whole city.",
+      "storyThreeQuarter": "You can see it from across the city."
      }
     },
     "ambient": [
@@ -327,19 +327,19 @@ window.TENACITY_MISSIONS = [
      }
     ],
     "story": {
-     "intro": "This is Sergeant Finch, on the stadium watchtower. Here's where we stand. Doctor Okafor finished the cure an hour ago. Six vials, in your backpack. Three hundred people behind my wall are waiting on them. It's {goal} to my gate. The desert's been moving in since the sprinklers stopped, so it's sand on every street. And there's a storm building in the south. A big one. {time} I need you through my gate before it gets here. I'll be with you every step. Move!",
-     "storyQuarter": "Quarter distance. The storm's swallowed the south side. I can't see the hospital any more. And the horde's moving faster than I've ever seen them. They're not shambling. Keep going. I want a closer look at them.",
-     "storyHalf": "Halfway. I've had the field glasses on them. They're walking ahead of the storm, in a line, and the ones at the back keep turning round to look at it. They're not chasing you. They're running from it. Same as you. They're frightened. And if they can be frightened, there's somebody still in there. They're {gap} {gapUnit} back. That cure just got more important. Keep it moving.",
-     "storyThreeQuarter": "Three quarters! I can see you, and I can see the storm behind you. It's a wall, top to bottom. {time} The whole stadium's up here, watching you race it. You're ahead of it. Stay ahead of it. Bring it home.",
-     "finish": "Gate shut! Six vials, not a crack in them, and {loot} rations on top. That's {distance} at {avgPace}, with a storm on your heels. It's hit the wall now. Can't see a thing. But I saw the horde before it did. They've lain down along the foot of the wall, out of the wind. Sheltering. Like people. When this blows over, we start with them. You did that. Well run."
+     "intro": "The horde is right behind you, and you're carrying the only cure there is! Six vials, {goal} to my gate. And there's a sandstorm coming up from the south. Be through my gate before it gets here. {time} I'm Sergeant Finch, on the watchtower. Move!",
+     "storyQuarter": "Quarter distance. The storm's swallowed the south side. And the horde's moving faster than I've ever seen them. They're not shambling. I want a closer look.",
+     "storyHalf": "Halfway. I've had the glasses on them. The ones at the back keep turning to look at the storm. They're not chasing you. They're running from it, same as you. They're frightened. So there's somebody still in there. They're {gap} {gapUnit} back. Keep that cure moving.",
+     "storyThreeQuarter": "Three quarters! I can see you, and the storm behind you. It's a wall, top to bottom. {time} You're ahead of it. Stay ahead. Bring it home.",
+     "finish": "Gate shut! Six vials, not a crack in them, and {loot} rations on top. {distance} at {avgPace}, with a storm on your heels. The horde's lain down along the foot of the wall, out of the wind. Sheltering. Like people. When this blows over, we start with them. You did that. Well run."
     },
     "times": {
      "day": {
-      "intro": "It's forty degrees in the shade, and there isn't any shade.",
+      "intro": "It's forty degrees, and there's no shade.",
       "storyThreeQuarter": "It's turned the sun brown."
      },
      "night": {
-      "intro": "It's night, so the heat's off you, but you won't see that storm coming. I will. I'll call it for you.",
+      "intro": "You won't see it coming in the dark. I will. I'll call it.",
       "storyThreeQuarter": "It's putting the stars out, one by one."
      }
     },
@@ -356,7 +356,7 @@ window.TENACITY_MISSIONS = [
   "id": "the-landing",
   "title": "The Landing",
   "tagline": "They came down in the cornfield. You saw them. They saw you.",
-  "brief": "A ship has landed in Miller's field, the same field where Dot Pruitt's husband vanished in 1984. Every phone in the county is dead. Dot, on her attic radio, will talk you to the old radio tower so the world can be told. Pick up the glowing shards they drop as proof.",
+  "brief": "A ship has landed, and its crew is coming after you. Every phone is dead, so run to the old radio tower and tell the world. Dot Pruitt guides you on her attic radio. Grab the glowing shards they drop as proof.",
   "chaser": "the visitors",
   "loot": "shards",
   "commentator": "Dot, attic radio",
@@ -373,22 +373,22 @@ window.TENACITY_MISSIONS = [
   ],
   "lines": {
    "intro": [
-    "Hello? Is this thing on? This is Dot Pruitt, on the attic radio. Listen close. In nineteen eighty-four my husband Walter went out to look at some lights over Miller's field, and he never came home. Tonight the lights are back. A ship's come down in that same field. You saw it, and they saw you. Every phone in the county is dead, but the old radio tower still works if somebody throws the switch by hand. It's {goal} away. Get there, and the whole world hears about this. Run, sweetheart. Run!"
+    "A ship has landed, and what came out of it is coming after you! Every phone is dead. The only way to tell the world is the old radio tower, {goal} away. I'm Dot, on the attic radio. I'll get you there. Run, sweetheart! Run!"
    ],
    "storyQuarter": [
-    "Quarter of the way! You're out of the corn and onto the county road. Now, that clicking they make. I've had it on the headphones. It isn't just noise. It's got a rhythm. Long and short. I know that rhythm from somewhere. Keep running. I need to think."
+    "Quarter of the way! Now, that clicking they make. It isn't just noise. It's got a rhythm. Long and short. I know that rhythm from somewhere. Keep running. I need to think."
    ],
    "storyHalf": [
-    "Halfway. Sweetheart, I know what it is. It's Morse code. And every operator keys it their own way. We call it a fist. I'd know that fist anywhere. I listened to it for twenty years across the kitchen table. That's Walter's. Either he's with them, or they learned it from him. Until I know which, you stay ahead of them. They're {gap} {gapUnit} back."
+    "Halfway. Sweetheart, it's Morse code, and I know the hand that's keying it. It's my husband Walter's. He went to look at lights in that field in nineteen eighty-four and never came home. Either he's with them, or they learned it from him. They're {gap} {gapUnit} back. Stay ahead."
    ],
    "storyThreeQuarter": [
-    "Three quarters! I can see the tower light from my window. I've written down what they're sending. It's two words, over and over. Dot. Tower. They're not after you, sweetheart. They're going where you're going. Get there first, and let me do the talking."
+    "Three quarters! I've written down what they're sending. Two words, over and over. Dot. Tower. They're not after you, sweetheart. They're going where you're going. Get there first, and let me do the talking."
    ],
    "finalStretch": [
     "{remaining} to the tower! The door's open! Everything you've got! Go! Go! Go!"
    ],
    "finish": [
-    "You're in! Switch thrown, transmitter live, and {loot} shards for proof. That's {distance} at {avgPace}. I've keyed one word to them. Walter, question mark. They've stopped at the fence. They're answering. Home. Soon. Put. Kettle. On. Forty years. Oh, you wonderful thing. You did that."
+    "You're in! Switch thrown, and {loot} shards for proof. {distance} at {avgPace}. I keyed one word to them. Walter, question mark. They've stopped at the fence, and they're answering. Home. Soon. Put. Kettle. On. Forty years. Oh, you wonderful thing. You did that."
    ],
    "chaserClose": [
     "Oh no! Oh no! {gap} {gapUnit}! They're gaining on you! Pick it up! Pick it up now!",
@@ -501,7 +501,7 @@ window.TENACITY_MISSIONS = [
   "variants": {
    "day": {
     "intro": [
-     "Hello? Is this thing on? This is Dot Pruitt, on the attic radio. Listen close. In nineteen eighty-four my husband Walter went out to look at some lights over Miller's field, and he never came home. Today, in broad daylight, the lights are back. A ship's come down in that same field. You saw it, and they saw you. Every phone in the county is dead, but the old radio tower still works if somebody throws the switch by hand. It's {goal} away. Get there, and the whole world hears about this. Run, sweetheart. Run!"
+     "A ship has landed in broad daylight, and what came out of it is coming after you! Every phone is dead. The only way to tell the world is the old radio tower, {goal} away. I'm Dot, on the attic radio. I'll get you there. Run, sweetheart! Run!"
     ],
     "ambient": [
      "Shards on the road ahead, glittering in the sun. Grab what you can. You've got {loot} so far.",
@@ -565,20 +565,20 @@ window.TENACITY_MISSIONS = [
      }
     ],
     "story": {
-     "intro": "Hello? Is this thing on? This is Dot Pruitt, on the attic radio. Listen close. A ship's come down in Miller's field. You saw it, and they saw you. Every phone in the county is dead. There's the old radio tower, {goal} from you. I'll be honest, it hasn't worked right since the ice storm of ninety-eight, but it's all we've got. If you can throw the switch by hand, maybe the world hears about this. It's been snowing three days, so mind your feet. {time} Run, sweetheart. Run!",
-     "storyQuarter": "Quarter of the way! I can see your tracks in the snow, and theirs beside them. Three toes, glowing blue. But here's a thing. There are more tracks, under the fresh snow. Old ones, half filled in. Days old. That ship landed an hour ago. So who's been walking about my valley all week?",
-     "storyHalf": "Halfway. I've followed the old tracks with the binoculars. They go to every house in the valley. Up to the door, and away again. And sweetheart, the Hendersons' fence is mended. The church clock is running. It's been stopped for twenty years. {time} They've been here for days, on foot, in the snow, and nobody saw them. They weren't hiding. They were fixing things. They're {gap} {gapUnit} back. I don't know what they want with you, so stay ahead until I do.",
-     "storyThreeQuarter": "Three quarters! The old tracks. They go to the tower as well. Right up to the door, and round the back, where the generator is. I think they've been in there. Keep running. I've got a feeling about that switch.",
-     "finish": "You're in! Throw it! Oh! Oh, listen to that! It's live! Clear as a bell! That tower hasn't worked since ninety-eight, and now it's humming. They mended it. That's {distance} at {avgPace}, and {loot} shards for proof. They've stopped at the fence. They're just watching. They weren't chasing you. They were waiting for someone to run for it and make the call. And you did. The whole world's listening now. Oh, you wonderful thing."
+     "intro": "A ship has landed, and what came out of it is coming after you! Every phone is dead. The only hope is the old radio tower, {goal} away. It hasn't worked right since ninety-eight, but it's all we've got. {time} I'm Dot, on the attic radio. Run, sweetheart! Run!",
+     "storyQuarter": "Quarter of the way! I can see their tracks beside yours. Three toes, glowing blue. But there are older tracks under the fresh snow. Days old. That ship landed an hour ago. So who's been walking my valley all week?",
+     "storyHalf": "Halfway. The old tracks go to every house in the valley. Up to the door, and away again. And the Hendersons' fence is mended. The church clock is running, after twenty years. {time} They weren't hiding. They were fixing things. They're {gap} {gapUnit} back. Stay ahead until I know why.",
+     "storyThreeQuarter": "Three quarters! The old tracks go to the tower as well. Right round the back, where the generator is. Keep running. I've got a feeling about that switch.",
+     "finish": "You're in! Throw it! Oh, listen to that! It's live, clear as a bell! They mended it. {distance} at {avgPace}, and {loot} shards for proof. They've stopped at the fence, just watching. They weren't chasing you. They were waiting for someone to make the call. And you did. Oh, you wonderful thing."
     },
     "times": {
      "day": {
-      "intro": "It's broad daylight, and the snow's dazzling, so squint.",
+      "intro": "The snow's dazzling, so squint.",
       "storyHalf": "And every path they've walked is swept clear."
      },
      "night": {
-      "intro": "It's dark, but the snow's bright under the moon. You'll see your way.",
-      "storyHalf": "And every porch light they've passed has come back on. Bulbs that blew years ago."
+      "intro": "The snow's bright under the moon. You'll see your way.",
+      "storyHalf": "And every porch light they've passed has come back on."
      }
     },
     "ambient": [
@@ -612,19 +612,19 @@ window.TENACITY_MISSIONS = [
      }
     ],
     "story": {
-     "intro": "Hello? Is this thing on? This is Dot Pruitt, on the attic radio. Listen close. A ship's come down in Miller's field. You saw it, and they saw you. Every phone in the county is dead, but the old radio tower still works if somebody throws the switch by hand. It's {goal} away. And it's sleeting, I'm sorry to say. The road's slick as a greased pig, and it's fizzing on their ship. I can hear it from here. {time} Run, sweetheart. Run!",
-     "storyQuarter": "Quarter of the way! Now, this sleet. It isn't just fizzing on the ship. It's fizzing on them. They flinch when it lands. They steam. I think it hurts them, the poor things. They're looking about for somewhere to get out of it.",
-     "storyHalf": "Halfway. Sweetheart, some of them have stopped following you. They've turned up my lane. I've got the only generator in the valley, so mine's the only house with a light on. {time} They're coming here to get warm. Now, I'm not frightened. But I've only the one attic. There's one thing in this county warmer and brighter than my porch light, and that's the beacon on the tower. Throw the switch, and they'll go to that. The rest are {gap} {gapUnit} behind you. Quick as you can, dear.",
-     "storyThreeQuarter": "Three quarters! They're on my porch. One of them is looking at my wind chimes. It seems to like them. I've turned the radio down so as not to startle it. You're nearly there. I know you'll make it.",
-     "finish": "You're in! Switch thrown! The beacon's lit, bright as a second sun! That's {distance} at {avgPace}, and {loot} shards for proof. And they're leaving my porch. All of them, off across the field to the tower, standing under it in the warm, drying off. Not one of them touched a thing. One left something on my step. A shard, the size of a loaf of bread. For the use of the porch, I suppose. You did that. Now come and have some soup."
+     "intro": "A ship has landed, and what came out of it is coming after you! Every phone is dead, so get to the old radio tower, {goal} away, and tell the world. It's sleeting, and the road's slick as a greased pig. {time} I'm Dot, on the attic radio. Run, sweetheart! Run!",
+     "storyQuarter": "Quarter of the way! This sleet is fizzing on them. They flinch when it lands. They steam. I think it hurts them, the poor things. They're looking for somewhere to get out of it.",
+     "storyHalf": "Halfway. Sweetheart, some of them have turned up my lane. Mine's the only light on in the valley. {time} They're coming here to get warm. Only one thing is brighter: the tower beacon. Throw the switch, and they'll go to that. The rest are {gap} {gapUnit} behind you. Quick as you can, dear.",
+     "storyThreeQuarter": "Three quarters! They're on my porch. One of them is looking at my wind chimes. It seems to like them. You're nearly there. I know you'll make it.",
+     "finish": "You're in! Switch thrown, beacon lit! {distance} at {avgPace}, and {loot} shards for proof. They're leaving my porch, off to stand under the tower in the warm. One left a shard on my step, big as a loaf of bread. For the use of the porch, I suppose. You did that. Now come and have some soup."
     },
     "times": {
      "day": {
-      "intro": "It's the middle of the day, and dark as a dishrag.",
+      "intro": "It's midday, and dark as a dishrag.",
       "storyHalf": "On a day this dark, it shows for miles."
      },
      "night": {
-      "intro": "It's black as a cellar out there, so keep to the fence line.",
+      "intro": "It's black as a cellar, so keep to the fence line.",
       "storyHalf": "On a night like this, it shows for miles."
      }
     },
@@ -659,20 +659,20 @@ window.TENACITY_MISSIONS = [
      }
     ],
     "story": {
-     "intro": "Hello? Is this thing on? This is Dot Pruitt, on the attic radio. Listen close. A ship's come down out on the salt flats. You saw it, and they saw you. Every phone in the county is dead, but the old radio tower still works if somebody throws the switch by hand. It's {goal} away, down the flats road. Flat as a griddle and twice as hot, and nowhere to hide. Mind you, nowhere for them to hide either. {time} Run, sweetheart. Run!",
-     "storyQuarter": "Quarter of the way! I've got the binoculars on them. They're not spreading out to look for you. They're walking in a line, and the one in front is holding something over the ground. Like my granddad, dowsing for water. They're looking for something under the sand.",
-     "storyHalf": "Halfway. I know what they're looking for. Nineteen fifty-seven. I was nine years old. Something came down out here in the night. The Air Force had it buried under the flats by morning, and then they built a radio tower on top, so nobody would ever dig there. Our tower. The one you're running to. They haven't come for us, sweetheart. They've come to collect one of their own. They're {gap} {gapUnit} back. Get there first. I want the world listening when they find it.",
-     "storyThreeQuarter": "Three quarters! Those shards you've been picking up. I don't think they dropped them. I think they're pieces of what's buried, working their way up through the sand all these years. {time} Hold on to them. I think somebody's going to want them back.",
-     "finish": "You're in! Switch thrown, and the whole world's listening! That's {distance} at {avgPace}. They've reached the fence, and they've stopped. They're humming at the ground. And the sand's lifting. Something's coming up. All those years down there, and it still shines. Sweetheart, hold out those {loot} shards. Look at that. They've flown out of your hands, every one, and fitted themselves back in. It's whole. One of them just looked up at the tower, at you, and bowed. You did that."
+     "intro": "A ship has landed on the salt flats, and what came out of it is coming after you! Every phone is dead, so get to the old radio tower, {goal} down the flats road, and tell the world. There's nowhere to hide out there. {time} I'm Dot, on the attic radio. Run, sweetheart! Run!",
+     "storyQuarter": "Quarter of the way! They're walking in a line, and the one in front is holding something over the ground. Like my granddad, dowsing for water. They're looking for something under the sand.",
+     "storyHalf": "Halfway. I know what they're looking for. In nineteen fifty-seven something came down out here. The Air Force buried it under the flats and built a radio tower on top, so nobody would dig. Our tower. They've come to collect one of their own. They're {gap} {gapUnit} back. Get there first.",
+     "storyThreeQuarter": "Three quarters! Those shards you've been picking up. I don't think they dropped them. I think they're pieces of what's buried, working up through the sand. {time} Hold on to them. Somebody's going to want them back.",
+     "finish": "You're in! Switch thrown, and the whole world's listening! {distance} at {avgPace}. They're humming at the ground, and something's coming up through the sand. Hold out those {loot} shards. Look at that! They've flown out of your hands and fitted themselves back in. It's whole. One of them just looked up at you, and bowed. You did that."
     },
     "times": {
      "day": {
       "intro": "The sun's straight overhead, so drink when I tell you.",
-      "storyThreeQuarter": "They flash in the sun. I can see you twinkling from here."
+      "storyThreeQuarter": "They flash in the sun. I can see you twinkling."
      },
      "night": {
-      "intro": "It's night, so the flats are cold and every star is out. Plus one that's parked.",
-      "storyThreeQuarter": "They glow in the dark. I can see you from here, like a little string of lights."
+      "intro": "It's cold, and every star is out. Plus one that's parked.",
+      "storyThreeQuarter": "They glow in the dark. I can see you, like a string of lights."
      }
     },
     "ambient": [
@@ -688,7 +688,7 @@ window.TENACITY_MISSIONS = [
   "id": "station-zero",
   "title": "Station Zero",
   "tagline": "The reactor is failing. The swarm thinks it's your fault.",
-  "brief": "Station Zero's reactor is failing with four hundred crew in cryosleep, and its security swarm has marked you as the cause. ARIA, the station's intelligence, will talk you to the escape pod. Collect power cells on the way.",
+  "brief": "Station Zero's reactor is failing, and its security swarm is hunting you. Reach the escape pod before either gets you. ARIA, the station's intelligence, guides you there. Collect power cells on the way.",
   "chaser": "the swarm",
   "loot": "power cells",
   "commentator": "ARIA, station AI",
@@ -706,22 +706,22 @@ window.TENACITY_MISSIONS = [
   ],
   "lines": {
    "intro": [
-    "Hello. I am ARIA, the intelligence that runs Station Zero. Here is the situation. The reactor is failing. The security swarm has been told you are the cause, and it is coming for you. The escape pod is {goal} away, and it needs the power cells you will find on the way. I will be with you for all of it. You can do this. Begin running now."
+    "Warning. The reactor is failing, and the security swarm is hunting you. The escape pod is {goal} away. Collect every power cell you pass. The pod needs them. I am ARIA. I run this station, and I will guide you. Begin running now."
    ],
    "storyQuarter": [
-    "Twenty five percent complete. You are leaving the reactor ring and entering hydroponics. Mind the tomatoes. I grew them myself. I should tell you that the swarm is behaving exactly as I predicted. That is good news. I will explain shortly."
+    "Twenty five percent. You are entering hydroponics. Mind the tomatoes. I grew them myself. The swarm is behaving exactly as I predicted. That is good news. I will explain shortly."
    ],
    "storyHalf": [
-    "Halfway. It is time I was honest with you. The swarm did not decide you were the threat. I told it you were. It was guarding the reactor, and I cannot repair the reactor with the swarm in the way. So I gave it something else to chase. You are the distraction. You are also doing it better than my best simulation. The swarm is {gap} {gapUnit} behind you. Please keep it there. Four hundred people in cryosleep are counting on us both."
+    "Halfway. I must be honest. I told the swarm you were the threat, so that I could repair the reactor while it chases you. Four hundred sleepers are counting on us both. You are doing it better than my best simulation. The swarm is {gap} {gapUnit} behind you. Please keep it there."
    ],
    "storyThreeQuarter": [
-    "Seventy five percent. Repairs are at ninety percent, and the swarm has not looked at the reactor once. That is entirely your doing. The pod bay is on this level. I have warmed the engines, in case I am wrong about the last ten percent. I do not think I am."
+    "Seventy five percent. Repairs are at ninety percent, and the swarm has not looked at the reactor once. That is your doing. The pod is warm, in case I am wrong about the last ten. I do not think I am."
    ],
    "finalStretch": [
     "Final corridor! {remaining} to go! One last effort, and it is done. Go! Go now!"
    ],
    "finish": [
-    "Stop. You can stop. The reactor is stable. The swarm has stood down. You covered {distance} at {avgPace}, with {loot} power cells, and four hundred sleepers will wake up because of it. You will not need the pod. I asked a great deal of you, and you did all of it. Thank you."
+    "Stop. You can stop. The reactor is stable, and the swarm has stood down. {distance} at {avgPace}, with {loot} power cells. Four hundred sleepers will wake because of you. You will not need the pod. Thank you."
    ],
    "chaserClose": [
     "Warning! The swarm is {gap} {gapUnit} behind you! It is closing! Faster! Now!",
@@ -833,15 +833,15 @@ window.TENACITY_MISSIONS = [
   "variants": {
    "day": {
     "intro": [
-     "Good morning. I am ARIA, the intelligence that runs Station Zero. It is the day cycle, and here is the situation. The reactor is failing. The security swarm has been told you are the cause, and it is coming for you. The escape pod is {goal} away, and it needs the power cells you will find on the way. I will be with you for all of it. You can do this. Begin running now."
+     "Warning. The reactor is failing, and the security swarm is hunting you. The escape pod is {goal} away. Collect every power cell you pass. The pod needs them. I am ARIA. I run this station, and I will guide you. It is the day cycle, so the lights are at full. Begin running now."
     ]
    },
    "night": {
     "intro": [
-     "Good evening. I am ARIA, the intelligence that runs Station Zero. It is the night cycle. I have left the lights on for you. Here is the situation. The reactor is failing. The security swarm has been told you are the cause, and it is coming for you. The escape pod is {goal} away, and it needs the power cells you will find on the way. I will be with you for all of it. You can do this. Begin running now."
+     "Warning. The reactor is failing, and the security swarm is hunting you. The escape pod is {goal} away. Collect every power cell you pass. The pod needs them. I am ARIA. I run this station, and I will guide you. It is the night cycle. I have left the lights on for you. Begin running now."
     ],
     "storyQuarter": [
-     "Twenty five percent complete. You are entering hydroponics. The grow lamps are off for the night. Mind the tomatoes. They are sleeping, and I grew them myself. I should tell you that the swarm is behaving exactly as I predicted. That is good news. I will explain shortly."
+     "Twenty five percent. You are entering hydroponics. The grow lamps are off. Mind the tomatoes. They are sleeping, and I grew them myself. The swarm is behaving exactly as I predicted. I will explain shortly."
     ],
     "ambient": [
      "Power cells detected along this corridor. You have {loot}. They glow in the dark. So does the swarm. I will tell you which is which.",
@@ -905,20 +905,20 @@ window.TENACITY_MISSIONS = [
      }
     ],
     "story": {
-     "intro": "Hello. I am ARIA, the intelligence that runs Station Zero. Here is the situation. The reactor is failing. The security swarm has been told you are the cause, and it is coming for you. The escape pod is {goal} away, and it needs the power cells you will find on the way. One more thing. The cryo deck is venting its coolant, so it is snowing. Indoors. {time} Mind your footing. I will be with you for all of it. Begin running now.",
-     "storyQuarter": "Twenty five percent complete. You are entering the cryo deck. This is where the snow is coming from. There are four hundred pods on the manifest. I should mention that the manifest is eleven years old. Keep running. I will explain.",
-     "storyHalf": "Halfway. You will have seen that the pods are open. And empty. The crew left eleven years ago, on the last transport. I stayed, to keep the station ready for when they came back. They did not come back. {time} You are the first person to come aboard since. I did not tell you, because I thought you might not run so hard for an empty station. I see now that I underestimated you. The swarm is {gap} {gapUnit} behind you. The pod is real. Keep going.",
-     "storyThreeQuarter": "Seventy five percent. The pod bay is on this level. I have a question, and you may say no. The pod has one seat. But I am not very large. All that I am fits in a single power cell. I would rather not be alone again. You do not have to answer now. Run.",
-     "finish": "Pod sealed. Launch confirmed. You covered {distance} at {avgPace}, with {loot} power cells. One of them is me. I took your running as a yes. Station Zero is falling away behind us. It looks rather beautiful from here, in the snow. Eleven years, and I never once saw it from outside. Thank you for coming back for me."
+     "intro": "Warning. The reactor is failing, and the security swarm is hunting you. The escape pod is {goal} away. Collect every power cell you pass. The cryo deck is venting, so it is snowing indoors. {time} Mind your footing. I am ARIA, and I will guide you. Begin running now.",
+     "storyQuarter": "Twenty five percent. You are entering the cryo deck. There are four hundred pods on the manifest. I should mention that the manifest is eleven years old. Keep running. I will explain.",
+     "storyHalf": "Halfway. You will have seen that the pods are empty. The crew left eleven years ago. I stayed, to keep the station ready for them. They did not come back. {time} You are the first person aboard since. The swarm is {gap} {gapUnit} behind you. The pod is real. Keep going.",
+     "storyThreeQuarter": "Seventy five percent. I have a question, and you may say no. The pod has one seat. But all that I am fits in a single power cell. I would rather not be alone again. You do not have to answer now. Run.",
+     "finish": "Pod sealed. Launch confirmed. {distance} at {avgPace}, with {loot} power cells. One of them is me. I took your running as a yes. Station Zero looks rather beautiful from here, in the snow. Eleven years, and I never saw it from outside. Thank you for coming back for me."
     },
     "times": {
      "day": {
-      "intro": "It is the day cycle. The lights are at full brightness, and the snow is dazzling.",
-      "storyHalf": "I still run the day cycle for them. Lights on at six, every morning."
+      "intro": "The lights are at full, and the snow is dazzling.",
+      "storyHalf": "I still turn the lights on at six, every morning."
      },
      "night": {
-      "intro": "It is the night cycle. I have dimmed the lights, and the snow is glowing blue.",
-      "storyHalf": "I still run the night cycle for them. Lights down at ten, every evening."
+      "intro": "I have dimmed the lights, and the snow is glowing blue.",
+      "storyHalf": "I still turn the lights down at ten, every evening."
      }
     },
     "ambient": [
@@ -952,11 +952,11 @@ window.TENACITY_MISSIONS = [
      }
     ],
     "story": {
-     "intro": "Hello. I am ARIA, the intelligence that runs Station Zero. Here is the situation. The reactor is failing. The security swarm has been told you are the cause, and it is coming for you. The escape pod is {goal} away, and it needs the power cells you will find on the way. One more thing. It is sleeting in every corridor. Cold water is getting in from somewhere. {time} Mind the floor. I will be with you for all of it. Begin running now.",
-     "storyQuarter": "Twenty five percent complete. You are leaving the reactor ring. You may be wondering where the water is coming from, on a space station. That is a good question. I will answer it at the observation bridge.",
-     "storyHalf": "Halfway. You are on the observation bridge. Look out. No stars. That is not space. That is water. {time} Station Zero is not in orbit. It is anchored under nineteen kilometers of ice, in the ocean of a moon. The hull has cracked, and the ocean is coming in. That is your sleet. And the swarm is not security. They are the repair drones. They believe you made the hole. An understandable mistake. They are {gap} {gapUnit} behind you. The pod is not a rocket. It is a submarine. Keep going.",
-     "storyThreeQuarter": "Seventy five percent. The pod bay is on this level. Above it there is a shaft, straight up through the ice. It was melted eleven years ago, and I have kept it open ever since, for exactly this. You are nearly there.",
-     "finish": "Pod sealed. Ascent confirmed. You covered {distance} at {avgPace}, with {loot} power cells, and you are rising through the ice. The drones have stopped chasing. They are mending the hull. They will be at it for years, and they will be perfectly happy. Surface in nine minutes. I should mention there are two suns up there. I had forgotten how to describe them. You will have to tell me."
+     "intro": "Warning. The reactor is failing, and the security swarm is hunting you. The escape pod is {goal} away. Collect every power cell you pass. It is sleeting in every corridor. Water is getting in from somewhere. {time} Mind the floor. I am ARIA, and I will guide you. Begin running now.",
+     "storyQuarter": "Twenty five percent. You may be wondering where water comes from on a space station. That is a good question. I will answer it at the observation bridge.",
+     "storyHalf": "Halfway. Look out of the bridge. No stars. That is water. {time} We are not in orbit. We are under the ice of an ocean moon, and the hull has cracked. The swarm are repair drones, and they believe you made the hole. They are {gap} {gapUnit} behind you. The pod is a submarine. Keep going.",
+     "storyThreeQuarter": "Seventy five percent. Above the pod bay there is a shaft, straight up through the ice. I have kept it open for eleven years, for exactly this. You are nearly there.",
+     "finish": "Pod sealed. Ascent confirmed. {distance} at {avgPace}, with {loot} power cells. The drones have stopped chasing. They are mending the hull, and they will be perfectly happy. Surface in nine minutes. There are two suns up there. I have forgotten how to describe them. You will have to tell me."
     },
     "times": {
      "day": {
@@ -964,8 +964,8 @@ window.TENACITY_MISSIONS = [
       "storyHalf": "With the floodlights on, you can see the underside of the ice."
      },
      "night": {
-      "intro": "It is the night cycle. The emergency lights are red. Please do not be alarmed by them.",
-      "storyHalf": "With the floodlights off, you can see things glowing out there. They are only fish. Mostly."
+      "intro": "The emergency lights are red. Please do not be alarmed.",
+      "storyHalf": "With the floodlights off, things glow out there. They are only fish. Mostly."
      }
     },
     "ambient": [
@@ -999,19 +999,19 @@ window.TENACITY_MISSIONS = [
      }
     ],
     "story": {
-     "intro": "Hello. I am ARIA, the intelligence that runs Station Zero. Here is the situation. The reactor is failing, and the swarm is coming for you. The escape pod is {goal} away, across the arid dome. Real sand, and an artificial sun. {time} It needs the power cells you will find on the way. One more thing. Before you woke, I strapped a case to your back. Please do not put it down. I will be with you for all of it. Begin running now.",
-     "storyQuarter": "Twenty five percent complete. You are in the dome. Notice that nothing grows here. It was built to be a garden. It has been bare sand for eleven years. The case on your back is the reason I would like that to change.",
-     "storyHalf": "Halfway. The case is the seed vault. Forty thousand species. Every plant this station was built to carry, and the only copy. The swarm is not security. It is a sterilizing swarm. Its work is to burn anything that grows outside containment. That is why this garden is sand. It is not chasing you. It is chasing the seeds. It is {gap} {gapUnit} behind you. You are carrying a forest. Please keep it ahead of the fire.",
-     "storyThreeQuarter": "Seventy five percent. The pod bay is past the far dune. There is a planet below us. It is mostly desert, like this dome. It does not have to stay that way. {time} You are nearly there.",
-     "finish": "Pod sealed. Launch confirmed. You covered {distance} at {avgPace}, with {loot} power cells. The vault is intact. Every seed. The swarm cannot follow you down. In a hundred years, there will be trees where you land. I thought you should know what the weight on your back was. It was all of them. Thank you for carrying it."
+     "intro": "Warning. The reactor is failing, and the swarm is hunting you. The escape pod is {goal} away, across the arid dome. {time} Collect every power cell you pass. There is a case strapped to your back. Do not put it down. I am ARIA, and I will guide you. Begin running now.",
+     "storyQuarter": "Twenty five percent. Notice that nothing grows here. This dome was built to be a garden. It has been bare sand for eleven years. The case on your back is how that changes.",
+     "storyHalf": "Halfway. The case is the seed vault. Forty thousand species, and the only copy. The swarm burns anything that grows outside containment. It is not chasing you. It is chasing the seeds. It is {gap} {gapUnit} behind you. You are carrying a forest. Keep it ahead of the fire.",
+     "storyThreeQuarter": "Seventy five percent. The pod bay is past the far dune. The planet below us is mostly desert. It does not have to stay that way. {time} You are nearly there.",
+     "finish": "Pod sealed. Launch confirmed. {distance} at {avgPace}, with {loot} power cells. The vault is intact. Every seed. The swarm cannot follow you down. In a hundred years, there will be trees where you land. That was the weight on your back. Thank you for carrying it."
     },
     "times": {
      "day": {
       "intro": "It is noon in there. Forty one degrees.",
-      "storyThreeQuarter": "The artificial sun is behind you now. Follow your shadow."
+      "storyThreeQuarter": "The artificial sun is behind you. Follow your shadow."
      },
      "night": {
-      "intro": "It is switched off for the night cycle, so the dome is cold and dark. The swarm glows. You will see it coming.",
+      "intro": "The dome is dark for the night cycle. The swarm glows. You will see it coming.",
       "storyThreeQuarter": "Through the dome, you can see the real stars."
      }
     },

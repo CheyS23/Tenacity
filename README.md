@@ -20,7 +20,8 @@ pace and your loot multiplies, and every few minutes you have to sprint.
 - **[Demo video](https://cheys23.github.io/Tenacity/demo/tenacity-demo.mp4)** (2 minutes,
   with sound): the iPhone app in the iOS Simulator. It plays the terrain sounds, then
   a run of The Landing in the snow: the opening of the story, a sprint, the twist at
-  the halfway mark and the ending. It is cut down from a longer run.
+  the halfway mark and the ending. It is cut down from a longer run, and was recorded
+  before the stories were shortened, so the wording in it is the older, longer one.
 - **[The plots](plots/README.md)**: every story the app tells, sorted by mission,
   terrain and time of day.
 
@@ -28,9 +29,9 @@ pace and your loot multiplies, and every few minutes you have to sprint.
 
 <p>
   <img src="docs/screenshots/home-five-and-two.png" width="140" alt="Home screen with a 1-day streak, today's free power-ups (Slow times 5, Stop times 2), and the Dead City and The Landing missions">
-  <img src="docs/screenshots/dead-city-plot-briefing.png" width="140" alt="Briefing for Dead City: Doctor Okafor's cure, six vials in your backpack, three hundred survivors waiting, with a Female or Male commentator voice choice">
+  <img src="docs/screenshots/dead-city-short-briefing.png" width="140" alt="Briefing for Dead City: the horde is on your heels and the only cure is in your backpack, with a Female or Male commentator voice choice">
   <img src="docs/screenshots/terrain-sounds.png" width="140" alt="Settings for terrain sounds with a Hear this terrain button, mission music and alert sounds">
-  <img src="docs/screenshots/snow-story-run.png" width="140" alt="A Dead City run in the snow as Sergeant Finch opens the story, with free Slow and Stop buttons showing how many are left">
+  <img src="docs/screenshots/dead-city-opening-run.png" width="140" alt="The first seconds of a Dead City run: Sergeant Finch opens with The horde is right behind you, and free Slow and Stop buttons show how many are left">
   <img src="docs/screenshots/snow-sprint-obstacle.png" width="140" alt="A sprint from a roof avalanche in the snow, with 6 seconds left">
   <img src="docs/screenshots/voice-choices.png" width="140" alt="The commentator voice choices: Female or Male, a tone, Add AI voices, and Record your own voice">
   <img src="docs/screenshots/record-your-voice.png" width="140" alt="The Record your voice screen for Dead City: read each of Sarge's lines into the microphone, with a note on how to say it and a Record button under every line">
@@ -45,9 +46,10 @@ then run: sprint when an obstacle appears, and the commentator reacts to how it 
 - **Three missions**, each with its own commentator, chaser and loot:
   Dead City (zombies; Sarge on the watchtower), The Landing (aliens; Dot on her
   attic radio) and Station Zero (a failing space station; ARIA, the station AI).
-- **Stories with a plot**: each run tells a story with stakes at the start, a twist
-  at the halfway mark that changes what the chase means, and an ending the runner
-  causes. Each terrain tells a different story, and each changes again by day and by
+- **Stories with a plot**: each run opens with the danger and the job in two
+  sentences ("The horde is right behind you, and you're carrying the only cure there
+  is!"), said as a warning. Then comes a twist at the halfway mark that changes what
+  the chase means, and an ending the runner causes. Every beat is short: under 60 words. Each terrain tells a different story, and each changes again by day and by
   night: twelve stories in all, outlined in the [plots folder](plots/README.md).
 - **A commentator on your side**: urgent when it matters, never belittling. A missed
   sprint gets "we'll get the next one". Lines wait for the one before to finish, with

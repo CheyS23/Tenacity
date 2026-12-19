@@ -1,139 +1,77 @@
 # Dead City
 
-**Narrator:** Sergeant Finch, on the stadium watchtower. Gruff, dry, and openly proud of whoever is carrying the cure.
+**Narrator:** Sergeant Finch, on the stadium watchtower. Gruff, dry, proud of whoever is carrying the cure.
 **Chased by:** the horde. **Loot:** rations.
-**The premise in every version:** Doctor Okafor finished the cure an hour ago and held the lab door so the runner could get out. Six vials are in the runner's backpack. Three hundred survivors are waiting for them behind the stadium wall.
+**Premise:** The runner is carrying the only cure there is, six vials, to three hundred survivors behind the stadium wall.
 
 ---
 
-## Classic (city streets)
+## Classic (city streets): "They want it too"
 
-### Main plot: "They want it too"
+**Opening line:** "The horde is right behind you, and you're carrying the only cure there is! Six vials, 3 km to my gate, three hundred people waiting. I'm Sergeant Finch, on the watchtower. I'll talk you in. Move!"
 
 | Moment | What happens |
 | --- | --- |
-| Start | Finch lays out the job: six vials, three hundred people, and every infected for ten blocks heard the hospital door. |
-| Quarter | Onto the high street. Finch notices the horde isn't spreading out. Every one of them is on the runner's road. |
-| Halfway | **The turn.** Okafor's last notes say the infected can smell the cure. They aren't hunting the runner. They are following the vials, because some part of them wants it. There is someone left in there to save. |
-| Three quarters | The whole stadium is up on the wall, watching the runner come in. |
-| Finish | Gate shut, vials intact. The horde stops at the fence and waits. Finch: "Then we'd better make enough for all of them." |
+| Quarter | The horde isn't spreading out. Every one of them is on the runner's road. |
+| Halfway (the turn) | Doctor Okafor's notes say the infected can smell the cure. They are following the vials because part of them wants it, so there is someone left to save. |
+| Three quarters | Three hundred people are on the wall, watching the runner come in. |
+| Finish | The horde stops at the fence and waits. "Then we'd better make enough for all of them." |
 
-### Subplots
-
-- **Okafor's sacrifice.** She held the door. Her notes are what crack the mystery at halfway.
-- **The cars.** Stay off them; they have alarms. Pays off when a car alarm sets off a sprint.
-- **Finch's pride.** He has talked many runners across the city, and tells this one they are one of the good ones.
-- **The pigeon** that keeps pace with the runner.
-
-### By day
-
-Empty streets and clear skies. Finch can see the runner from the tower at three quarters.
-
-### By night
-
-- **The searchlight.** Torch off, because the infected can't see in the dark. Finch has one searchlight and keeps it on the runner.
-- **Run at the light.** At three quarters the stadium floodlights come into view.
-- **Finch hums when he's nervous**, and a fox replaces the pigeon.
-- The horde waits at the fence "in the dark".
-
-### Obstacles
-
-Car alarm · Fast one · Subway swarm · Roadblock
+- **Subplots:** The cars have alarms (pays off as a sprint) · Finch's pride in the runner · The pigeon keeping pace
+- **By day:** Finch can see the runner from the tower.
+- **By night:** Torch off, because the infected can't see in the dark. Finch's searchlight, then the stadium floodlights to run at. A fox replaces the pigeon.
+- **Obstacles:** Car alarm · Fast one · Subway swarm · Roadblock
 
 ---
 
-## Snow
+## Snow: "The river does the rest"
 
-### Main plot: "The river does the rest"
+**Opening line:** "The horde is right behind you, and you're carrying the only cure there is! Six vials, 3 km to my gate. The bridges are gone, but the river froze last night, so you're going straight across the ice. I'm Sergeant Finch, on the watchtower. Move!"
 
 | Moment | What happens |
 | --- | --- |
-| Start | The bridges were blown in the first week. Last night the river froze, bank to bank. For the first time there is a way across. |
-| Quarter | The horde walks in the runner's footprints, single file. Finch: "Good. Let them." |
-| Halfway | **The turn.** The engineers measured the ice at first light. It will carry one runner. It will not carry four hundred of them. That isn't luck, it's the plan. |
-| Three quarters | The whole horde has followed onto the ice, and Finch can hear it groaning. |
-| Finish | The ice goes behind the runner. The horde is stuck in the shallows until the thaw, and by then there will be cure for every one of them. |
+| Quarter | The horde walks in the runner's footprints, single file. "Good. Let them." |
+| Halfway (the turn) | The ice will carry one runner. It will not carry four hundred of them. That is the plan. |
+| Three quarters | The whole horde is on the ice, and Finch can hear it groaning. |
+| Finish | The ice goes behind the runner. The horde is stuck in the shallows until the thaw, when there will be cure for all of them. |
 
-### Subplots
-
-- **The trail.** Leaving clear footprints is usually a mistake. Here it is the bait.
-- **The snowman on the corner.** Somebody had a good last Tuesday.
-- **A fire and a brew** waiting at the stadium end.
-
-### By day
-
-- **The thaw clock.** The sun is already on the ice and it won't hold past noon. By halfway it is softening by the minute.
-
-### By night
-
-- **The fires.** Finch has lit oil drums along the far bank to run at. At three quarters: "Three fires left."
-- **Hearing, not seeing.** The runner can't see the horde on the ice, only hear them step onto it.
-
-### Obstacles
-
-Roof avalanche · Thin ice · Whiteout · Buried horde
+- **Subplots:** Footprints as bait · The snowman on the corner · A fire and a brew at the stadium
+- **By day:** The sun is on the ice, and it won't hold past noon.
+- **By night:** Oil-drum fires on the far bank to run at ("Three fires left"). The horde is heard on the ice, not seen.
+- **Obstacles:** Roof avalanche · Thin ice · Whiteout · Buried horde
 
 ---
 
-## Sleet
+## Sleet: "The reason the wall is holding"
 
-### Main plot: "The reason the wall is holding"
+**Opening line:** "The horde is right behind you, and you're carrying the only cure there is! Six vials, 3 km to my gate. It's sleeting, the roads are glass, and the power's out, so the stadium's dark. Come in on my voice. I'm Sergeant Finch. Move!"
 
 | Moment | What happens |
 | --- | --- |
-| Start | Ice has brought the power lines down. The stadium is dark and the runner must come in on Finch's voice. |
-| Quarter | Finch admits it isn't only the lights. The electric fence is dead, and a crowd of infected is leaning on the east wall. |
-| Halfway | **The turn.** When the runner came over the hill, every one of them turned away from the wall and walked towards the vials. The runner is pulling them off the stadium. New plan: lead them the long way round while the engineers fix the generator. |
+| Quarter | The fence is dead too, and a crowd of infected is leaning on the east wall. |
+| Halfway (the turn) | They all turn from the wall and walk towards the vials. New job: lead them the long way round while the engineers fix the generator. |
 | Three quarters | The generator starts. The fence is live and the stadium lights up. |
-| Finish | The wall held and three hundred people are warm and dry. The horde stands in the sleet looking at the lights, waiting. |
+| Finish | The wall held. The horde stands in the sleet looking at the lights, waiting. |
 
-### Subplots
-
-- **Courier becomes lure.** The runner's job changes halfway, and Finch says so out loud.
-- **The engineers**, never heard, racing the same clock.
-- **Finch's flask of tea** with the runner's name on it.
-
-### By day
-
-Grey as dishwater. When the lights come on: "Even in this murk, you can't miss it."
-
-### By night
-
-Not a light on in the whole city, so the stadium lighting up at three quarters can be seen from the other side of it.
-
-### Obstacles
-
-Black ice · Falling power line · Flooded underpass · Sliding bus
+- **Subplots:** Courier becomes lure · The unseen engineers · Finch's flask of tea with the runner's name on it
+- **By day:** "Daylight, for what that's worth."
+- **By night:** Not a light on in the city, so the stadium lighting up shows right across it.
+- **Obstacles:** Black ice · Falling power line · Flooded underpass · Sliding bus
 
 ---
 
-## Desert
+## Desert: "They're frightened"
 
-### Main plot: "They're frightened"
+**Opening line:** "The horde is right behind you, and you're carrying the only cure there is! Six vials, 3 km to my gate. And there's a sandstorm coming up from the south. Be through my gate before it gets here. I'm Sergeant Finch, on the watchtower. Move!"
 
 | Moment | What happens |
 | --- | --- |
-| Start | The desert has been moving in since the sprinklers stopped. A big storm is building in the south, and the runner has to reach the gate before it does. |
-| Quarter | The storm swallows the hospital. The horde is moving faster than Finch has ever seen. |
-| Halfway | **The turn.** Through the field glasses: the horde walks ahead of the storm, and the ones at the back keep turning to look at it. They aren't chasing. They are running from it, the same as the runner. If they can be frightened, somebody is still in there. |
-| Three quarters | The runner races a wall of sand to the gate with the whole stadium watching. |
-| Finish | The storm hits the wall. The horde has lain down along the foot of it, sheltering "like people". When it blows over, the cure starts with them. |
+| Quarter | The storm swallows the south side, and the horde is moving faster than Finch has ever seen. |
+| Halfway (the turn) | The ones at the back keep turning to look at the storm. They are running from it too. If they can be frightened, somebody is still in there. |
+| Three quarters | The runner races a wall of sand to the gate. |
+| Finish | The horde lies down along the foot of the wall, sheltering "like people". When it blows over, the cure starts with them. |
 
-### Subplots
-
-- **Water discipline.** Small sips. That's an order.
-- **The hawk** riding the wind above the runner, showing the way in.
-- **Mirages.** The swimming pool isn't real. Finch waving is.
-
-### By day
-
-Forty degrees and no shade. At three quarters the storm has turned the sun brown.
-
-### By night
-
-- **Finch calls the storm.** The heat is off, but the runner can't see it coming, so Finch calls it.
-- At three quarters the storm is putting the stars out, one by one.
-
-### Obstacles
-
-Sandstorm · Sliding dune · Hands in the sand · Dust devil
+- **Subplots:** Water discipline (small sips, that's an order) · The hawk showing the way in · Mirages: the pool isn't real, Finch waving is
+- **By day:** Forty degrees and no shade. The storm turns the sun brown.
+- **By night:** The runner can't see the storm, so Finch calls it. It puts the stars out one by one.
+- **Obstacles:** Sandstorm · Sliding dune · Hands in the sand · Dust devil

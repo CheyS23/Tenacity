@@ -422,6 +422,30 @@ final class RunSession: ObservableObject, Identifiable {
             return
         }
         if let sound = alertSound(for: kind) { raiseAlert(sound) }
-        commentator.speak(commentator.line(kind, mission: mission, values: values), priority: priority, delivery: kind.delivery)
+        let text = commentator.line(kind, mission: mission, values: values)
+        if kind == .intro {
+            // The opening is two things: the danger, said as a warning, and
+            // then the job, told as the start of the story.
+            let (danger, job) = Self.opening(of: text)
+            commentator.speak(danger, priority: priority, delivery: job.isEmpty ? kind.delivery : .urgent)
+            if !job.isEmpty { commentator.speak(job, priority: priority, delivery: kind.delivery) }
+            return
+        }
+        commentator.speak(text, priority: priority, delivery: kind.delivery)
+    }
+
+    /// Splits an opening line after the sentence that names the danger: the
+    /// first sentence of five words or more ("Warning." alone doesn't count).
+    static func opening(of text: String) -> (danger: String, job: String) {
+        var start = text.startIndex
+        while let stop = text[start...].firstIndex(where: { ".!?".contains($0) }) {
+            let next = text.index(after: stop)
+            if text[start...stop].split(separator: " ").count >= 5 {
+                let job = text[next...].trimmingCharacters(in: .whitespaces)
+                return (String(text[..<next]), job)
+            }
+            start = next
+        }
+        return (text, "")
     }
 }

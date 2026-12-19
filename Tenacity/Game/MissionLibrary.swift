@@ -28,7 +28,7 @@ extension Mission {
         id: "dead-city",
         title: "Dead City",
         tagline: "The cure is in your backpack. The horde is right behind it.",
-        brief: "Doctor Okafor finished the cure an hour ago: six vials, in your backpack. Three hundred survivors are waiting for them behind the stadium wall, and every infected for ten blocks just heard you leave the hospital. Sergeant Finch will talk you in from the watchtower. Scavenge rations on the way.",
+        brief: "The horde is on your heels, and the only cure there is sits in your backpack. Get its six vials to the three hundred survivors behind the stadium wall. Sergeant Finch talks you in from the watchtower. Grab rations on the way.",
         symbol: "cross.vial.fill",
         colors: [Color(red: 0.42, green: 0.66, blue: 0.16), Color(red: 0.08, green: 0.24, blue: 0.16)],
         chaser: "the horde",
@@ -48,22 +48,22 @@ extension Mission {
         ],
         lines: [
             .intro: [
-                "This is Sergeant Finch, on the stadium watchtower. Here's where we stand. Doctor Okafor finished the cure at Saint Jude's an hour ago. Six vials. They're in your backpack. She held the lab door so you could get out. There are three hundred people behind my wall waiting on those vials, and it's {goal} from you to my gate. Every infected for ten blocks heard that door. I'll be with you every step. Move!"
+                "The horde is right behind you, and you're carrying the only cure there is! Six vials, {goal} to my gate, three hundred people waiting. I'm Sergeant Finch, on the watchtower. I'll talk you in. Move!"
             ],
             .storyQuarter: [
-                "Quarter distance. You're out of the hospital district and onto the high street. Cars both sides. Stay off them, they've got alarms. Something odd, though. The horde isn't spreading out. Every one of them is on your road. Keep going. I'm working on it."
+                "Quarter distance. You're on the high street. Stay off the cars, they've got alarms. Something's odd. The horde isn't spreading out. Every one of them is on your road."
             ],
             .storyHalf: [
-                "Halfway, and I've worked it out. I've got Okafor's last notes in front of me. She says the infected can smell the cure. They're not hunting you. They're following the vials. Some part of them knows what's in that bag, and wants it. Which means there's someone left in there to save. They're {gap} {gapUnit} back. Don't let them have it yet."
+                "Halfway, and I've worked it out. Doctor Okafor made that cure, and her notes say the infected can smell it. They're not hunting you. They're following the vials. Part of them wants it. So there's someone in there to save. They're {gap} {gapUnit} back. Stay ahead."
             ],
             .storyThreeQuarter: [
-                "Three quarters! I can see you from the tower. The whole stadium's up on the wall, watching you come in. Three hundred people, and not one of them is sitting down. You've carried it this far. Bring it home."
+                "Three quarters! I can see you from the tower. Three hundred people are up on the wall watching you come in, and not one is sitting down. Bring it home."
             ],
             .finalStretch: [
                 "{remaining} to the gate! It's open, and it stays open until you're through it! Everything you have left! Go! Go! Go!"
             ],
             .finish: [
-                "Gate shut! Six vials, not a crack in them, and {loot} rations on top. That's {distance} at {avgPace}. And the horde. They've stopped at the fence. They're just standing there. Waiting. Right. Then we'd better make enough for all of them. You did that. Well run."
+                "Gate shut! Six vials, not a crack in them, and {loot} rations on top. {distance} at {avgPace}. And the horde's stopped at the fence. Just standing there, waiting. Then we'd better make enough for all of them. You did that. Well run."
             ],
             .chaserClose: [
                 "Emergency! {gap} {gapUnit}! They're gaining on you! Pick it up! Pick it up now!",
@@ -176,16 +176,16 @@ extension Mission {
         variants: [
             .night: [
                 .intro: [
-                    "This is Sergeant Finch, on the stadium watchtower. Here's where we stand. Doctor Okafor finished the cure at Saint Jude's an hour ago. Six vials. They're in your backpack. She held the lab door so you could get out. There are three hundred people behind my wall waiting on those vials, and it's {goal} from you to my gate, in the dark. Keep your torch off. They can't see at night. I've got one searchlight, and it's yours. Move!"
+                    "The horde is right behind you, and you're carrying the only cure there is! Six vials, {goal} to my gate, three hundred people waiting. Keep your torch off. They can't see in the dark. I'm Sergeant Finch, and my searchlight's on you. Move!"
                 ],
                 .storyQuarter: [
-                    "Quarter distance. You're out of the hospital district and onto the high street. No street lights, cars both sides. Stay off them, they've got alarms. Something odd, though. The horde isn't spreading out. Every one of them is on your road. Keep going. I'm working on it."
+                    "Quarter distance. You're on the high street, no lights. Stay off the cars, they've got alarms. Something's odd. The horde isn't spreading out. Every one of them is on your road."
                 ],
                 .storyThreeQuarter: [
-                    "Three quarters! See the floodlights? That's the stadium. That's me. The whole place is up on the wall, watching you come in. Three hundred people, and not one of them is sitting down. Run at the light. Bring it home."
+                    "Three quarters! See the floodlights? That's the stadium. Three hundred people are up on the wall watching you come in. Run at the light. Bring it home."
                 ],
                 .finish: [
-                    "Gate shut! Six vials, not a crack in them, and {loot} rations on top. That's {distance} at {avgPace}, at night. And the horde. They've stopped at the fence. They're just standing there in the dark. Waiting. Right. Then we'd better make enough for all of them. You did that. Well run."
+                    "Gate shut! Six vials, not a crack in them, and {loot} rations on top. {distance} at {avgPace}, at night. And the horde's stopped at the fence. Standing there in the dark, waiting. Then we'd better make enough for all of them. You did that. Well run."
                 ],
                 .chaserClose: [
                     "Emergency! {gap} {gapUnit}! They're gaining on you in the dark! Pick it up! Pick it up now!",
@@ -228,7 +228,7 @@ extension Mission {
         id: "the-landing",
         title: "The Landing",
         tagline: "They came down in the cornfield. You saw them. They saw you.",
-        brief: "A ship has landed in Miller's field, the same field where Dot Pruitt's husband vanished in 1984. Every phone in the county is dead. Dot, on her attic radio, will talk you to the old radio tower so the world can be told. Pick up the glowing shards they drop as proof.",
+        brief: "A ship has landed, and its crew is coming after you. Every phone is dead, so run to the old radio tower and tell the world. Dot Pruitt guides you on her attic radio. Grab the glowing shards they drop as proof.",
         symbol: "antenna.radiowaves.left.and.right",
         colors: [Color(red: 0.42, green: 0.24, blue: 0.80), Color(red: 0.05, green: 0.42, blue: 0.48)],
         chaser: "the visitors",
@@ -248,22 +248,22 @@ extension Mission {
         ],
         lines: [
             .intro: [
-                "Hello? Is this thing on? This is Dot Pruitt, on the attic radio. Listen close. In nineteen eighty-four my husband Walter went out to look at some lights over Miller's field, and he never came home. Tonight the lights are back. A ship's come down in that same field. You saw it, and they saw you. Every phone in the county is dead, but the old radio tower still works if somebody throws the switch by hand. It's {goal} away. Get there, and the whole world hears about this. Run, sweetheart. Run!"
+                "A ship has landed, and what came out of it is coming after you! Every phone is dead. The only way to tell the world is the old radio tower, {goal} away. I'm Dot, on the attic radio. I'll get you there. Run, sweetheart! Run!"
             ],
             .storyQuarter: [
-                "Quarter of the way! You're out of the corn and onto the county road. Now, that clicking they make. I've had it on the headphones. It isn't just noise. It's got a rhythm. Long and short. I know that rhythm from somewhere. Keep running. I need to think."
+                "Quarter of the way! Now, that clicking they make. It isn't just noise. It's got a rhythm. Long and short. I know that rhythm from somewhere. Keep running. I need to think."
             ],
             .storyHalf: [
-                "Halfway. Sweetheart, I know what it is. It's Morse code. And every operator keys it their own way. We call it a fist. I'd know that fist anywhere. I listened to it for twenty years across the kitchen table. That's Walter's. Either he's with them, or they learned it from him. Until I know which, you stay ahead of them. They're {gap} {gapUnit} back."
+                "Halfway. Sweetheart, it's Morse code, and I know the hand that's keying it. It's my husband Walter's. He went to look at lights in that field in nineteen eighty-four and never came home. Either he's with them, or they learned it from him. They're {gap} {gapUnit} back. Stay ahead."
             ],
             .storyThreeQuarter: [
-                "Three quarters! I can see the tower light from my window. I've written down what they're sending. It's two words, over and over. Dot. Tower. They're not after you, sweetheart. They're going where you're going. Get there first, and let me do the talking."
+                "Three quarters! I've written down what they're sending. Two words, over and over. Dot. Tower. They're not after you, sweetheart. They're going where you're going. Get there first, and let me do the talking."
             ],
             .finalStretch: [
                 "{remaining} to the tower! The door's open! Everything you've got! Go! Go! Go!"
             ],
             .finish: [
-                "You're in! Switch thrown, transmitter live, and {loot} shards for proof. That's {distance} at {avgPace}. I've keyed one word to them. Walter, question mark. They've stopped at the fence. They're answering. Home. Soon. Put. Kettle. On. Forty years. Oh, you wonderful thing. You did that."
+                "You're in! Switch thrown, and {loot} shards for proof. {distance} at {avgPace}. I keyed one word to them. Walter, question mark. They've stopped at the fence, and they're answering. Home. Soon. Put. Kettle. On. Forty years. Oh, you wonderful thing. You did that."
             ],
             .chaserClose: [
                 "Oh no! Oh no! {gap} {gapUnit}! They're gaining on you! Pick it up! Pick it up now!",
@@ -376,7 +376,7 @@ extension Mission {
         variants: [
             .day: [
                 .intro: [
-                    "Hello? Is this thing on? This is Dot Pruitt, on the attic radio. Listen close. In nineteen eighty-four my husband Walter went out to look at some lights over Miller's field, and he never came home. Today, in broad daylight, the lights are back. A ship's come down in that same field. You saw it, and they saw you. Every phone in the county is dead, but the old radio tower still works if somebody throws the switch by hand. It's {goal} away. Get there, and the whole world hears about this. Run, sweetheart. Run!"
+                    "A ship has landed in broad daylight, and what came out of it is coming after you! Every phone is dead. The only way to tell the world is the old radio tower, {goal} away. I'm Dot, on the attic radio. I'll get you there. Run, sweetheart! Run!"
                 ],
                 .ambient: [
                     "Shards on the road ahead, glittering in the sun. Grab what you can. You've got {loot} so far.",
@@ -409,7 +409,7 @@ extension Mission {
         id: "station-zero",
         title: "Station Zero",
         tagline: "The reactor is failing. The swarm thinks it's your fault.",
-        brief: "Station Zero's reactor is failing with four hundred crew in cryosleep, and its security swarm has marked you as the cause. ARIA, the station's intelligence, will talk you to the escape pod. Collect power cells on the way.",
+        brief: "Station Zero's reactor is failing, and its security swarm is hunting you. Reach the escape pod before either gets you. ARIA, the station's intelligence, guides you there. Collect power cells on the way.",
         symbol: "moon.stars.fill",
         colors: [Color(red: 0.10, green: 0.62, blue: 0.78), Color(red: 0.10, green: 0.22, blue: 0.62)],
         chaser: "the swarm",
@@ -429,22 +429,22 @@ extension Mission {
         ],
         lines: [
             .intro: [
-                "Hello. I am ARIA, the intelligence that runs Station Zero. Here is the situation. The reactor is failing. The security swarm has been told you are the cause, and it is coming for you. The escape pod is {goal} away, and it needs the power cells you will find on the way. I will be with you for all of it. You can do this. Begin running now."
+                "Warning. The reactor is failing, and the security swarm is hunting you. The escape pod is {goal} away. Collect every power cell you pass. The pod needs them. I am ARIA. I run this station, and I will guide you. Begin running now."
             ],
             .storyQuarter: [
-                "Twenty five percent complete. You are leaving the reactor ring and entering hydroponics. Mind the tomatoes. I grew them myself. I should tell you that the swarm is behaving exactly as I predicted. That is good news. I will explain shortly."
+                "Twenty five percent. You are entering hydroponics. Mind the tomatoes. I grew them myself. The swarm is behaving exactly as I predicted. That is good news. I will explain shortly."
             ],
             .storyHalf: [
-                "Halfway. It is time I was honest with you. The swarm did not decide you were the threat. I told it you were. It was guarding the reactor, and I cannot repair the reactor with the swarm in the way. So I gave it something else to chase. You are the distraction. You are also doing it better than my best simulation. The swarm is {gap} {gapUnit} behind you. Please keep it there. Four hundred people in cryosleep are counting on us both."
+                "Halfway. I must be honest. I told the swarm you were the threat, so that I could repair the reactor while it chases you. Four hundred sleepers are counting on us both. You are doing it better than my best simulation. The swarm is {gap} {gapUnit} behind you. Please keep it there."
             ],
             .storyThreeQuarter: [
-                "Seventy five percent. Repairs are at ninety percent, and the swarm has not looked at the reactor once. That is entirely your doing. The pod bay is on this level. I have warmed the engines, in case I am wrong about the last ten percent. I do not think I am."
+                "Seventy five percent. Repairs are at ninety percent, and the swarm has not looked at the reactor once. That is your doing. The pod is warm, in case I am wrong about the last ten. I do not think I am."
             ],
             .finalStretch: [
                 "Final corridor! {remaining} to go! One last effort, and it is done. Go! Go now!"
             ],
             .finish: [
-                "Stop. You can stop. The reactor is stable. The swarm has stood down. You covered {distance} at {avgPace}, with {loot} power cells, and four hundred sleepers will wake up because of it. You will not need the pod. I asked a great deal of you, and you did all of it. Thank you."
+                "Stop. You can stop. The reactor is stable, and the swarm has stood down. {distance} at {avgPace}, with {loot} power cells. Four hundred sleepers will wake because of you. You will not need the pod. Thank you."
             ],
             .chaserClose: [
                 "Warning! The swarm is {gap} {gapUnit} behind you! It is closing! Faster! Now!",
@@ -556,15 +556,15 @@ extension Mission {
         variants: [
             .day: [
                 .intro: [
-                    "Good morning. I am ARIA, the intelligence that runs Station Zero. It is the day cycle, and here is the situation. The reactor is failing. The security swarm has been told you are the cause, and it is coming for you. The escape pod is {goal} away, and it needs the power cells you will find on the way. I will be with you for all of it. You can do this. Begin running now."
+                    "Warning. The reactor is failing, and the security swarm is hunting you. The escape pod is {goal} away. Collect every power cell you pass. The pod needs them. I am ARIA. I run this station, and I will guide you. It is the day cycle, so the lights are at full. Begin running now."
                 ]
             ],
             .night: [
                 .intro: [
-                    "Good evening. I am ARIA, the intelligence that runs Station Zero. It is the night cycle. I have left the lights on for you. Here is the situation. The reactor is failing. The security swarm has been told you are the cause, and it is coming for you. The escape pod is {goal} away, and it needs the power cells you will find on the way. I will be with you for all of it. You can do this. Begin running now."
+                    "Warning. The reactor is failing, and the security swarm is hunting you. The escape pod is {goal} away. Collect every power cell you pass. The pod needs them. I am ARIA. I run this station, and I will guide you. It is the night cycle. I have left the lights on for you. Begin running now."
                 ],
                 .storyQuarter: [
-                    "Twenty five percent complete. You are entering hydroponics. The grow lamps are off for the night. Mind the tomatoes. They are sleeping, and I grew them myself. I should tell you that the swarm is behaving exactly as I predicted. That is good news. I will explain shortly."
+                    "Twenty five percent. You are entering hydroponics. The grow lamps are off. Mind the tomatoes. They are sleeping, and I grew them myself. The swarm is behaving exactly as I predicted. I will explain shortly."
                 ],
                 .ambient: [
                     "Power cells detected along this corridor. You have {loot}. They glow in the dark. So does the swarm. I will tell you which is which.",
