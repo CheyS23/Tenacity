@@ -135,15 +135,16 @@ struct GameEngine {
 
     // MARK: Power-ups
 
-    func canBuy(_ power: PowerUp) -> Bool {
-        !finished && isWarmedUp && activePower == nil && powerCooldown <= 0 && loot >= power.cost
+    func canBuy(_ power: PowerUp, free: Bool = false) -> Bool {
+        !finished && isWarmedUp && activePower == nil && powerCooldown <= 0 && (free || loot >= power.cost)
     }
 
     /// Spends loot to slow or stop the chaser. Returns false if it can't be bought
     /// right now (not enough loot, one is already running, or they are recharging).
-    mutating func buy(_ power: PowerUp) -> Bool {
-        guard canBuy(power) else { return false }
-        loot -= power.cost
+    /// A free use (the day's supply) costs no loot but still starts the recharge.
+    mutating func buy(_ power: PowerUp, free: Bool = false) -> Bool {
+        guard canBuy(power, free: free) else { return false }
+        if !free { loot -= power.cost }
         activePower = power
         powerRemaining = powerDuration
         return true

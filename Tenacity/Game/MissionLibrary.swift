@@ -7,7 +7,7 @@ import SwiftUI
 // change how a line is performed (see Commentator), so punctuation is direction.
 
 extension Mission {
-    static let all: [Mission] = [deadCity, midnightLine, stationZero]
+    static let all: [Mission] = [deadCity, theLanding, stationZero]
 
     // MARK: Dead City
     // Sergeant Finch: a gruff watchtower sergeant talking a runner across a fallen
@@ -117,6 +117,12 @@ extension Mission {
                 "{freezeCost} rations to the lads on the overpass, and they've dropped the barricade! The horde is stuck behind it. You've got {powerTime}. Go!",
                 "I've spent {freezeCost} of your rations on a favor. Church bells, the far side of town! Every one of them has stopped to listen. You've got {powerTime}!"
             ],
+            .powerSlowFree: [
+                "Today's supply drop, coming in! Flares down the side street! They're turning to look. That's slowed them. You've got {powerTime}!"
+            ],
+            .powerFreezeFree: [
+                "This one's on the house, and it's the only one today. The lads on the overpass have dropped the barricade! The horde is stuck. You've got {powerTime}. Go!"
+            ],
             .powerEnd: [
                 "And they're moving again. Full speed. Break's over.",
                 "That's your time. The horde is back on your scent."
@@ -166,167 +172,169 @@ extension Mission {
                 ]
             ]
         ],
-        terrains: deadCityTerrains
+        terrains: deadCityTerrains,
+        alerts: [
+            .sprintStart: [.siren, .ambulance],
+            .chaserCritical: [.hordeAlarm],
+            .caught: [.hordeAlarm]
+        ],
+        closeSounds: [.growl, .shuffle, .groan]
     )
 
-    // MARK: Midnight Line
-    // Volt: a late-night pirate radio DJ. Smooth, cheeky, everything is a music
-    // metaphor, and the chase is tonight's top story.
+    // MARK: The Landing
+    // Dot Pruitt: has run a late-night radio set from her farmhouse attic for forty
+    // years, telling anyone who'd listen that they were coming. Warm, giddy,
+    // vindicated, and a little frightened.
 
-    static let midnightLine = Mission(
-        id: "midnight-line",
-        title: "Midnight Line",
-        tagline: "One last tag. One very angry Inspector.",
-        brief: "You've just painted the last train on the Midnight Line and the Inspector saw everything. Cut across the city to the safe house, scoop up tokens, and keep his flashlight off your back.",
-        symbol: "tram.fill",
-        colors: [Color(red: 0.93, green: 0.20, blue: 0.50), Color(red: 0.36, green: 0.16, blue: 0.80)],
-        chaser: "the Inspector",
-        chaserSymbol: "flashlight.on.fill",
-        loot: "tokens",
-        lootSymbol: "star.circle.fill",
-        commentator: "Volt, pirate radio",
-        voiceNames: ["Karen", "Matilda", "Lee"],
-        voiceLanguage: "en-AU",
+    static let theLanding = Mission(
+        id: "the-landing",
+        title: "The Landing",
+        tagline: "They came down in the cornfield. You saw them. They saw you.",
+        brief: "A ship has landed in Miller's field and its crew is hunting the only witness: you. Dot, on her attic radio, will talk you to the radio tower so the world can be warned. Pick up the glowing shards they drop as proof.",
+        symbol: "antenna.radiowaves.left.and.right",
+        colors: [Color(red: 0.42, green: 0.24, blue: 0.80), Color(red: 0.05, green: 0.42, blue: 0.48)],
+        chaser: "the visitors",
+        chaserSymbol: "eye.fill",
+        loot: "shards",
+        lootSymbol: "diamond.fill",
+        commentator: "Dot, attic radio",
+        voiceNames: ["Samantha", "Ava", "Allison"],
+        voiceLanguage: "en-US",
         voiceRate: 0.49,
-        voicePitch: 0.96,
-        voiceEnergy: 0.85,
-        voicePause: 0.9,
+        voicePitch: 1.08,
+        voiceEnergy: 1.0,
+        voicePause: 1.0,
         aiDirection: [
-            .story: "[mischievously]", .easy: "[mischievously]", .hype: "[excited]",
-            .urgent: "[shouting]", .tense: "[sarcastic]", .countdown: "[shouting]"
+            .story: "[excited]", .easy: "[warmly]", .hype: "[delighted]",
+            .urgent: "[shouting]", .tense: "[worried]", .countdown: "[shouting]"
         ],
         lines: [
             .intro: [
-                "Good evening, night owls. You're locked in to Volt, broadcasting from a location I will not be disclosing. Tonight's top story: somebody just painted the last train on the Midnight Line. And that somebody is you. The Inspector saw the whole thing. It's {goal} to the safe house. Drop the beat, and run!"
+                "Hello? Hello, is this thing on? This is Dot Pruitt, on the attic radio, and I have waited forty years to say this. They're here. A ship came down in Miller's field. You saw it, and they saw you. I can hear them clicking from my window. The radio tower is {goal} away. Get there, and the whole world hears about it. Run, sweetheart. Run!"
             ],
             .storyQuarter: [
-                "Quarter of the way, and you're up on the rooftops! Skyline's glowing, the pigeons are furious, and you look fantastic."
+                "Quarter of the way! You're out of the cornfield and onto the county road. Stay off the verge. Those crop circles are fresh, and I don't think they're decorative."
             ],
             .storyHalf: [
-                "Halfway home! You're cutting through the night market. Smells like noodles. The Inspector's {gap} {gapUnit} back, and he has just knocked over a fruit stall."
+                "Halfway, and that's the old drive-in on your left. The screen's lit up. Nobody's run that projector since nineteen ninety-four. Don't look at it. The visitors are {gap} {gapUnit} back."
             ],
             .storyThreeQuarter: [
-                "Three quarters! The safe house is just over the canal. I've put the kettle on. Don't make me drink it alone."
+                "Three quarters! I can see the tower light from my attic. Red, blinking, beautiful. I've got the kettle on and the transmitter warm. Keep those legs going!"
             ],
             .finalStretch: [
-                "{remaining} left! Last track of the night, superstar! Turn it all the way up! Go! Go! Go!"
+                "{remaining} to the tower! This is it! Everything you've got! The door's open! Go! Go! Go!"
             ],
             .finish: [
-                "Door's shut, lights are off, and the Inspector is outside arguing with a bin. Safe house reached with {loot} tokens. That's {distance} at {avgPace}. Goodnight, legend."
+                "You're in! Door bolted, transmitter live, and the whole world is listening. {loot} shards for proof, and {distance} at {avgPace}. Forty years they laughed at me. Nobody's laughing now. You did that."
             ],
             .chaserClose: [
-                "Flashlight on your back! {gap} {gapUnit}! Tempo! Tempo! Tempo!",
-                "Boots behind you! {gap} {gapUnit} and closing! Speed it up! Come on!",
-                "He's {gap} {gapUnit} back, and he's stopped shouting! That means he's serious! Go! Go!"
+                "They're gaining! {gap} {gapUnit}! I can hear the clicking! Pick it up! Pick it up!",
+                "Move! The visitors are {gap} {gapUnit} back and closing! Faster! Come on, faster!",
+                "Don't look back! {gap} {gapUnit}! That light on the road is not a car! Go! Go!"
             ],
             .chaserCritical: [
-                "Move! Move! Move! He's got a hand on your hood! Move!",
-                "Run! He is right there! I can hear him breathing on my broadcast! Run!",
-                "Go! Go! He's on your heels! Don't let that man win! Go!",
-                "Legs! Now! He's reaching for you! Faster! Faster!"
+                "Run! Run! They're right behind you! Don't let it touch you! Run!",
+                "Go! Go! Go! It's reaching for you! It has too many fingers! Go!",
+                "Faster! The clicking's right on top of you! Faster! Faster than that! Now!",
+                "They're on you! Move! Move! Everything you've got! Move!"
             ],
             .chaserLost: [
-                "And he's gone! {gap} {gapUnit} clear. Somebody play that man a sad song.",
-                "Lost him. He's leaning on a lamppost, rethinking his cardio. Smooth work."
+                "And they've lost you! {gap} {gapUnit} clear. They've stopped to examine a mailbox. Bless them.",
+                "Lovely running. {gap} {gapUnit} of empty road behind you. I knew you had it in you."
             ],
             .caught: [
-                "Ooh! He's got your backpack! Spin, twist, and you're out of the straps! A quarter of your tokens are rolling down the street, and so is his hat. Go, go!",
-                "Caught! Collar grabbed! But you duck, he slips, and you're loose. A quarter of the tokens are gone. Rude. Move!"
+                "It's got you! The beam's on you! Kick! Kick! You're loose! It took a quarter of your shards, and it seems thrilled with them. Run, while it's busy!",
+                "Grabbed! Oh, I can't look! Wriggle! Wriggle! That's it, you're free! A quarter of the shards are gone, but you've still got your legs. Use them!"
             ],
             .sprintMid: [
-                "Halfway! Don't drop the beat! That train does not brake! Push!",
-                "Half done! Legs up! Volume up! Keep it loud! Push!"
+                "Halfway! Don't slow down! It's still coming! Push!",
+                "Halfway! Keep going! You can ache tomorrow! Push!"
             ],
             .sprintBehind: [
-                "Faster! You're off the beat! Faster! Come on!",
-                "More! That is not a sprint! Give me more! Now!",
-                "You're losing it! Pick it up! Up! Up! Up!"
+                "Faster! That's a jog! Faster! Come on!",
+                "Not enough! More! Give me more! Now!",
+                "They're catching you! Dig in! Faster! Faster!"
             ],
             .sprintCountdown: [
                 "Five! Four! Three! Two! One!"
             ],
             .sprintWin: [
-                "Oh, clean! Absolutely clean! {bonus} bonus tokens, and room to breathe.",
-                "That's how it's done! Plus {bonus} tokens. Somebody clip that for the highlights.",
-                "Smooth! Like, radio smooth. {bonus} tokens to you."
+                "Clear! Oh, well done! {bonus} bonus shards, and they're left standing.",
+                "Yes! Right through it! {bonus} shards. I'm writing this down.",
+                "Ha! Did you see that? I saw that! {bonus} shards!"
             ],
             .sprintFail: [
-                "Ooh, clipped it. That's a bruise tomorrow, and the Inspector just closed right in.",
-                "Not quite quick enough. He's {gap} {gapUnit} back now. New track, fresh start."
+                "Oh. Not quick enough. You made it, just, and they're a lot closer now.",
+                "That one hurt. They're {gap} {gapUnit} back now. Shake it off, sweetheart."
             ],
             .paceUp: [
-                "Hold on, hold on. Is that a tempo change? You're moving at {pace}! I felt that from here.",
-                "Somebody found the fast forward button. Rolling at {pace}."
+                "Well now! Where did that come from? You're moving at {pace}, and they can't keep up.",
+                "That's the stuff! Holding {pace}. Keep it right there."
             ],
             .paceDown: [
-                "Tempo's dropping. Down to {pace}. This is not the slow jam hour. Pick it up.",
-                "You're fading on me. The night is young, and so, allegedly, are you. Faster."
+                "You're easing off. Down to {pace}. I don't think they get tired. I don't think they have lungs.",
+                "Pace is slipping. I'm not nagging. I'm just an old woman with binoculars. Pick those feet up."
             ],
             .multiplierUp: [
-                "Combo! Token multiplier's at times {multiplier}. That's rhythm, that is.",
-                "Times {multiplier}! Hold that groove steady and the tokens stack themselves."
+                "Multiplier's up to times {multiplier}! Steady feet, full pockets.",
+                "Times {multiplier}! Every shard counts for more now. Hold that pace."
             ],
             .multiplierLost: [
-                "Aw, combo's broken. Back to times one. Let's build it again from the intro."
+                "And the multiplier's gone. Back to times one. Find your rhythm again."
             ],
             .powerSlow: [
-                "You've scattered {slowCost} tokens across the pavement! He's slowing down to grab them. You've got {powerTime}, make it count!",
-                "{slowCost} tokens to a busker, who steps right into his path! He's slowed up for {powerTime}!"
+                "You've thrown {slowCost} shards into the ditch! Look at them go. They can't resist anything shiny. That's slowed them. You've got {powerTime}!",
+                "{slowCost} shards on the road behind you! They've stopped to collect them. That buys you {powerTime} of breathing room!"
             ],
             .powerFreeze: [
-                "{freezeCost} tokens into the ticket machine, and the barriers slam shut in his face! He's stuck for {powerTime}. Go!",
-                "You've paid {freezeCost} tokens for the world's slowest tram to park right in front of him! That's {powerTime} of freedom!"
+                "I've used {freezeCost} of your shards to power the old air-raid horn. It works! They've frozen stiff. You've got {powerTime}. Go!",
+                "{freezeCost} shards into my transmitter, and I'm playing them polka at full volume. They've stopped dead. They hate polka. You've got {powerTime}!"
+            ],
+            .powerSlowFree: [
+                "Today's free one! I've switched on every porch light in the county. They're dazzled. That's slowed them. You've got {powerTime}!"
+            ],
+            .powerFreezeFree: [
+                "This one's on me, and it's the only one today. Polka! Full volume! They've stopped dead. You've got {powerTime}. Go!"
             ],
             .powerEnd: [
-                "He's through. Back on your tail at full tempo.",
-                "Interval's over. The Inspector is moving again."
+                "And they're moving again. Full speed. Break's over.",
+                "That's your time. They're back on your trail."
             ],
             .milestone: [
-                "{distance} on the board! You're holding {pace} with {loot} tokens, and the Inspector's {gap} {gapUnit} back. Good numbers. I'd dance to those.",
-                "That's {distance} down. {loot} tokens in the bag, moving at {pace}. The city approves."
+                "{distance} done. You're holding {pace}, you've picked up {loot} shards, and they're {gap} {gapUnit} back. I like those numbers.",
+                "That's {distance} behind you. {loot} shards, moving at {pace}. Keep it coming."
             ],
             .ambient: [
-                "Tokens all along the rail up ahead. Help yourself. That's {loot} so far.",
-                "Shout out to the Inspector, {gap} {gapUnit} back and still wearing dress shoes. Bold choice.",
-                "This one goes out to everybody running from something tonight. Mostly you.",
-                "Caller on line one says you run like a getaway driver. I think that's a compliment.",
-                "Neon on the puddles, wind in the wires, and you, rolling at {pace}. That's a vibe.",
-                "Weather update. Clear skies, light breeze, one angry man in a high-vis jacket."
+                "Shards on the road ahead, glowing like fireflies. Grab what you can. You've got {loot} so far.",
+                "For the record, they're {gap} {gapUnit} back. They don't run, exactly. They sort of glide. I don't care for it.",
+                "The cows are all facing the same way. That's never a good sign.",
+                "Forty years I've been on this radio. The best I ever got was a trucker called Earl. Now this. What a night.",
+                "Quiet road, big sky, and you're holding {pace}. If it weren't for the visitors, it'd be a lovely evening.",
+                "I've made sandwiches. They're here when you arrive. That's not a bribe. It is a little bit a bribe."
             ]
         ],
         variants: [
             .day: [
                 .intro: [
-                    "Good morning, early birds. You're locked in to Volt, broadcasting from a location I will not be disclosing. This morning's top story: somebody just painted the first train of the day on the Midnight Line. In broad daylight. And that somebody is you. The Inspector saw the whole thing. It's {goal} to the safe house. Drop the beat, and run!"
-                ],
-                .storyQuarter: [
-                    "Quarter of the way, and you're up on the rooftops! Sun's on the skyline, the pigeons are furious, and you look fantastic."
-                ],
-                .storyHalf: [
-                    "Halfway home! You're cutting through the morning market. Smells like fresh bread. The Inspector's {gap} {gapUnit} back, and he has just knocked over a fruit stall."
-                ],
-                .finalStretch: [
-                    "{remaining} left! Last track of the set, superstar! Turn it all the way up! Go! Go! Go!"
-                ],
-                .finish: [
-                    "Door's shut, curtains are drawn, and the Inspector is outside arguing with a bin. Safe house reached with {loot} tokens. That's {distance} at {avgPace}. Take the rest of the day off, legend."
-                ],
-                .chaserClose: [
-                    "He's spotted you! {gap} {gapUnit}! Tempo! Tempo! Tempo!",
-                    "Boots behind you! {gap} {gapUnit} and closing! Speed it up! Come on!",
-                    "He's {gap} {gapUnit} back, and he's stopped shouting! That means he's serious! Go! Go!"
+                    "Hello? Hello, is this thing on? This is Dot Pruitt, on the attic radio, and I have waited forty years to say this. They're here. A ship came down in Miller's field in broad daylight, bold as brass. You saw it, and they saw you. I can hear them clicking from my window. The radio tower is {goal} away. Get there, and the whole world hears about it. Run, sweetheart. Run!"
                 ],
                 .ambient: [
-                    "Tokens all along the rail up ahead. Help yourself. That's {loot} so far.",
-                    "Shout out to the Inspector, {gap} {gapUnit} back and still wearing dress shoes. Bold choice.",
-                    "This one goes out to everybody running from something today. Mostly you.",
-                    "Caller on line one says you run like a getaway driver. I think that's a compliment.",
-                    "Sun on the glass, commuters staring, and you, rolling at {pace}. That's a vibe.",
-                    "Weather update. Blue skies, light breeze, one angry man in a high-vis jacket."
+                    "Shards on the road ahead, glittering in the sun. Grab what you can. You've got {loot} so far.",
+                    "For the record, they're {gap} {gapUnit} back. They don't run, exactly. They sort of glide. I don't care for it.",
+                    "The cows are all facing the same way. That's never a good sign.",
+                    "Forty years I've been on this radio. The best I ever got was a trucker called Earl. Now this. What a day.",
+                    "Quiet road, big sky, and you're holding {pace}. If it weren't for the visitors, it'd be a lovely afternoon.",
+                    "I've made sandwiches. They're here when you arrive. That's not a bribe. It is a little bit a bribe."
                 ]
             ]
         ],
-        terrains: midnightLineTerrains
+        terrains: theLandingTerrains,
+        alerts: [
+            .sprintStart: [.squawk],
+            .chaserCritical: [.squawk],
+            .caught: [.squawk]
+        ],
+        closeSounds: [.clicks, .clicks, .squawk]
     )
 
     // MARK: Station Zero
@@ -435,6 +443,12 @@ extension Mission {
             .powerFreeze: [
                 "Spending {freezeCost} power cells. Electromagnetic pulse deployed. The swarm is frozen for {powerTime}. I suggest you use it.",
                 "{freezeCost} power cells spent. I have switched the swarm off and on again. It will take {powerTime}."
+            ],
+            .powerSlowFree: [
+                "Using today's complimentary shield charge. No power cells required. The swarm is slowed for {powerTime}. You are welcome."
+            ],
+            .powerFreezeFree: [
+                "Using today's complimentary pulse. It is the only one until tomorrow. The swarm is frozen for {powerTime}. I suggest you use it."
             ],
             .powerEnd: [
                 "The swarm is back to full speed. That was expensive. I hope it was worth it.",

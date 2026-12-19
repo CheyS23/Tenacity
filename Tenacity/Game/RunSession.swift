@@ -28,7 +28,20 @@ final class RunSession: ObservableObject, Identifiable {
     /// Simulated speed for demo runs, in m/s.
     @Published var demoSpeed: Double = 2.8
     /// Whether the mission's music is playing under this run.
-    @Published private(set) var musicOn = MusicBed.isEnabled
+    @Published private(set) var musicOn = MusicBed.shouldPlay
+
+    /// Today's free uses of each power-up that are still unspent.
+    @Published private(set) var freeCharges: [PowerUp: Int] = [
+        .slow: DailySupply.charges(.slow),
+        .freeze: DailySupply.charges(.freeze)
+    ]
+
+    private let alertPlayer = AlertPlayer()
+    /// True while an alert has paused the runner's own music.
+    private var alertHolding = false
+    private var alertHoldUntil = Date.distantPast
+    private var lastAlert = Date.distantPast
+    private var nextCloseSound = Date.distantPast
 
     private lazy var music = MusicBed(missionID: mission.id)
     private var speaking: AnyCancellable?
@@ -86,6 +99,7 @@ final class RunSession: ObservableObject, Identifiable {
         tracker.pause()
         speed = 0
         if musicOn { music.pause() }
+        releaseAlertHold()
         commentator.speak("Run paused.", priority: .high)
     }
 
@@ -115,8 +129,64 @@ final class RunSession: ObservableObject, Identifiable {
             if phase != .paused { music.start() }
         } else {
             music.stop()
+            alertHolding = false
             commentator.sharesAudioWithMusic = false
         }
+    }
+
+    // MARK: Alerts
+
+    /// The warning sound for this moment, if the mission has one and it's due.
+    /// Sprints always get theirs; the others (the horde alarm) at most once every 45 seconds, so a
+    /// chaser that stays close doesn't keep cutting into the runner's music.
+    private func alertSound(for kind: LineKind) -> AlertSound? {
+        guard AlertSound.isEnabled, let sounds = mission.alerts[kind], !sounds.isEmpty else { return nil }
+        if kind != .sprintStart {
+            guard Date().timeIntervalSince(lastAlert) >= 45 else { return nil }
+            lastAlert = Date()
+        }
+        return sounds.randomElement()
+    }
+
+    /// Plays an alert. If the runner is listening to their own music, it is paused
+    /// first and stays paused until the danger (and the talking) is over.
+    private func raiseAlert(_ sound: AlertSound) {
+        if !musicOn {
+            alertHolding = true
+            alertHoldUntil = Date().addingTimeInterval(6)
+            commentator.claimAudio()
+        }
+        alertPlayer.play(sound)
+    }
+
+    /// Hands the audio back once the sprint is over and the commentator is quiet.
+    private func updateAlertHold() {
+        guard alertHolding else { return }
+        if engine.sprint != nil {
+            alertHoldUntil = max(alertHoldUntil, Date().addingTimeInterval(2))
+        }
+        if Date() >= alertHoldUntil && !commentator.isSpeaking { releaseAlertHold() }
+    }
+
+    /// Now and then, with the chaser close behind and nobody talking, lets the
+    /// runner hear it: louder the nearer it is, and off to one side.
+    private func playCloseSoundIfDue() {
+        guard AlertSound.isEnabled, engine.isWarmedUp, engine.sprint == nil, engine.gap < 45,
+              engine.activePower != .freeze, !commentator.isSpeaking, Date() >= nextCloseSound,
+              let sound = mission.closeSounds.randomElement() else { return }
+        nextCloseSound = Date().addingTimeInterval(Double.random(in: 8...16))
+        let closeness = Float(1 - max(0, engine.gap) / 45)
+        alertPlayer.play(sound, volume: 0.4 + 0.45 * closeness, pan: Bool.random() ? -0.55 : 0.55, dropsBack: false)
+        // With the runner's own music playing, let it come back up afterwards.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) { [weak self] in
+            self?.commentator.releaseAudioIfIdle()
+        }
+    }
+
+    private func releaseAlertHold() {
+        guard alertHolding else { return }
+        alertHolding = false
+        commentator.sharesAudioWithMusic = musicOn
     }
 
     /// How tense the music should be: calm with the chaser far back, flat out
@@ -129,8 +199,17 @@ final class RunSession: ObservableObject, Identifiable {
 
     /// Spends loot to slow or stop the chaser for a while.
     func use(_ power: PowerUp) {
-        guard phase == .running, engine.buy(power) else { return }
-        say(power == .slow ? .powerSlow : .powerFreeze, priority: .high)
+        guard phase == .running else { return }
+        // The day's free one goes first; after that it costs loot.
+        let free = (freeCharges[power] ?? 0) > 0
+        guard engine.buy(power, free: free) else { return }
+        if free {
+            _ = DailySupply.spend(power)
+            freeCharges[power] = DailySupply.charges(power)
+        }
+        let paid: LineKind = power == .slow ? .powerSlow : .powerFreeze
+        let gift: LineKind = power == .slow ? .powerSlowFree : .powerFreezeFree
+        say(free && mission.lines[gift] != nil ? gift : paid, priority: .high)
     }
 
     /// Ends the run early. Very short runs aren't saved.
@@ -167,6 +246,8 @@ final class RunSession: ObservableObject, Identifiable {
         }
 
         if engine.sprint == nil, obstacle != nil { obstacle = nil }
+        updateAlertHold()
+        playCloseSoundIfDue()
         if musicOn { music.intensity = musicIntensity }
 
         if engine.finished {
@@ -200,6 +281,8 @@ final class RunSession: ObservableObject, Identifiable {
         timer = nil
         tracker.stop()
         music.stop()
+        alertPlayer.stop()
+        alertHolding = false
         commentator.sharesAudioWithMusic = false
         phase = .finished
         guard save else { return }
@@ -212,7 +295,8 @@ final class RunSession: ObservableObject, Identifiable {
             caught: engine.caughtCount,
             sprintsWon: engine.sprintsWon,
             sprintsTotal: engine.sprintsTotal,
-            completed: completed
+            completed: completed,
+            isDemo: isDemo
         )
         record = result
         onFinish?(result)
@@ -237,6 +321,7 @@ final class RunSession: ObservableObject, Identifiable {
             "powerTime": powerTime
         ]
         values.merge(extra) { _, new in new }
+        if let sound = alertSound(for: kind) { raiseAlert(sound) }
         if kind == .sprintStart, let next = commentator.nextObstacle(for: mission) {
             obstacle = next
             commentator.speak(Commentator.fill(next.line, with: values), priority: priority, delivery: kind.delivery)

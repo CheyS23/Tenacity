@@ -67,12 +67,39 @@ enum VoiceCatalog {
     /// and it is still installed, otherwise the commentator's signature voice. Also
     /// the stand-in when an AI voice is picked but can't be reached.
     static func voice(for mission: Mission) -> AVSpeechSynthesisVoice? {
-        if let id = UserDefaults.standard.string(forKey: voiceKey(mission)),
-           !id.hasPrefix(aiPrefix),
-           let chosen = AVSpeechSynthesisVoice(identifier: id) {
-            return chosen
+        voice(for: group(for: mission)) ?? signatureVoice(for: mission)
+    }
+
+    /// The one built-in voice offered for Female and for Male: the clearest
+    /// English voice of that kind on this phone, in its best installed quality.
+    static func voice(for group: VoiceOption.Group) -> AVSpeechSynthesisVoice? {
+        let wanted: AVSpeechSynthesisVoiceGender = group == .male ? .male : .female
+        let preferred = group == .male
+            ? ["Daniel", "Alex", "Evan", "Nathan", "Tom", "Aaron", "Rishi"]
+            : ["Samantha", "Ava", "Allison", "Susan", "Karen", "Moira", "Tessa"]
+        let pool = usableVoices().filter { $0.gender == wanted }
+        func best(_ voices: [AVSpeechSynthesisVoice]) -> AVSpeechSynthesisVoice? {
+            voices.max { $0.quality.rawValue < $1.quality.rawValue }
         }
-        return signatureVoice(for: mission)
+        for name in preferred {
+            if let match = best(pool.filter { baseName($0) == name }) { return match }
+        }
+        return best(pool)
+    }
+
+    /// Whether a mission is read by the female or the male voice: the runner's
+    /// pick, or else whichever suits the commentator as written.
+    static func group(for mission: Mission) -> VoiceOption.Group {
+        let saved = UserDefaults.standard.string(forKey: voiceKey(mission)) ?? ""
+        if let group = VoiceOption.Group(rawValue: saved), group != .other { return group }
+        // A choice saved before there were only two: keep its gender.
+        let earlier = saved.hasPrefix(aiPrefix) ? nil : AVSpeechSynthesisVoice(identifier: saved)
+        let gender = (earlier ?? signatureVoice(for: mission))?.gender
+        return gender == .male ? .male : .female
+    }
+
+    static func setGroup(_ group: VoiceOption.Group, for mission: Mission) {
+        UserDefaults.standard.set(group.rawValue, forKey: voiceKey(mission))
     }
 
     static func setVoice(_ id: String, for mission: Mission) {

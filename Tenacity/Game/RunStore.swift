@@ -12,6 +12,8 @@ struct RunRecord: Codable, Identifiable {
     let sprintsWon: Int
     let sprintsTotal: Int
     let completed: Bool
+    /// True for a desk demo. Missing on runs saved before this was recorded.
+    var isDemo: Bool? = nil
 
     var mission: Mission? { Mission.all.first { $0.id == missionID } }
     var averageSpeed: Double { duration > 0 ? distance / duration : 0 }
@@ -41,6 +43,20 @@ final class RunStore: ObservableObject {
             runs = saved
         }
     }
+
+    /// The days that count toward the streak: real runs of a reasonable length.
+    /// In the simulator every saved run counts, demos included, so it can be tried.
+    private var streakDates: [Date] {
+        #if targetEnvironment(simulator)
+        return runs.map(\.date)
+        #else
+        return runs.filter { $0.isDemo != true && $0.distance >= Streak.minimumDistance }.map(\.date)
+        #endif
+    }
+
+    /// Days in a row with a run, counting today or, if today's is still to come, yesterday.
+    var streak: Int { Streak.days(on: streakDates) }
+    var ranToday: Bool { Streak.ranToday(on: streakDates) }
 
     func add(_ record: RunRecord) {
         runs.insert(record, at: 0)

@@ -59,7 +59,7 @@ struct RunView: View {
             distanceBlock
             stats
             ChaseTrack(mission: mission, gap: engine.gap)
-            PowerUpBar(mission: mission, engine: engine) { session.use($0) }
+            PowerUpBar(mission: mission, engine: engine, free: session.freeCharges) { session.use($0) }
             if let sprint = engine.sprint {
                 SprintBanner(mission: mission, sprint: sprint, obstacle: session.obstacle)
             } else {
@@ -327,7 +327,7 @@ struct ChaseTrack: View {
         }
         .card()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(mission.chaser) is \(Units.gap(gap)) \(Units.gapWord) behind")
+        .accessibilityLabel("\(mission.chaser), \(Units.gap(gap)) \(Units.gapWord) behind")
     }
 }
 
@@ -371,6 +371,8 @@ struct SprintBanner: View {
 struct PowerUpBar: View {
     let mission: Mission
     let engine: GameEngine
+    /// Today's free uses still unspent.
+    var free: [PowerUp: Int] = [:]
     let onUse: (PowerUp) -> Void
 
     var body: some View {
@@ -400,20 +402,23 @@ struct PowerUpBar: View {
     }
 
     private func button(_ power: PowerUp, title: String, symbol: String) -> some View {
-        let available = engine.canBuy(power)
+        let isFree = (free[power] ?? 0) > 0
+        let available = engine.canBuy(power, free: isFree)
         let recharging = engine.powerCooldown > 0
         return Button {
             onUse(power)
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: symbol).font(.system(size: 15, weight: .bold))
-                Text(title).font(.subheadline.weight(.bold))
+                Text(title).font(.subheadline.weight(.bold)).lineLimit(1).fixedSize()
                 Spacer(minLength: 4)
                 if recharging {
                     Image(systemName: "hourglass").font(.system(size: 11, weight: .bold))
                     Text(Units.duration(engine.powerCooldown.rounded(.up)))
                         .font(.subheadline.weight(.bold).monospacedDigit())
                         .contentTransition(.numericText())
+                } else if isFree {
+                    Text("FREE").font(.subheadline.weight(.bold)).lineLimit(1).fixedSize()
                 } else {
                     Image(systemName: mission.lootSymbol).font(.system(size: 11, weight: .bold))
                     Text("\(power.cost)").font(.subheadline.weight(.bold).monospacedDigit())
@@ -426,7 +431,7 @@ struct PowerUpBar: View {
         }
         .buttonStyle(.plain)
         .disabled(!available)
-        .accessibilityLabel("\(title) \(mission.chaser) for \(engine.powerDuration >= 60 ? "1 minute" : "\(Int(engine.powerDuration)) seconds"), costs \(power.cost) \(mission.loot)")
+        .accessibilityLabel("\(title) \(mission.chaser) for \(engine.powerDuration >= 60 ? "1 minute" : "\(Int(engine.powerDuration)) seconds"), \(isFree ? "free today" : "costs \(power.cost) \(mission.loot)")")
         .accessibilityValue(recharging ? "Recharging" : "")
     }
 }

@@ -60,58 +60,58 @@ extension Mission {
         )
     ]
 
-    // MARK: Midnight Line (Volt)
+    // MARK: The Landing (Dot)
 
-    static let midnightLineTerrains: [Terrain: TerrainScript] = [
+    static let theLandingTerrains: [Terrain: TerrainScript] = [
         .standard: TerrainScript(obstacles: [
-            Obstacle("Train", "tram.fill", "Sprint! Train! Coming through! {seconds} seconds! Now! Now!"),
-            Obstacle("Barrier", "exclamationmark.triangle.fill", "Sprint! The barrier's coming down! Beat it! {seconds} seconds! Go!"),
-            Obstacle("Guard dog", "pawprint.fill", "Guard dog! Sprint! {seconds} seconds! Flat out! Go! Go!"),
-            Obstacle("Drone", "dot.radiowaves.left.and.right", "Drone overhead! Lose it! Sprint! {seconds} seconds! Move!")
+            Obstacle("Tractor beam", "rays", "Sprint! Sprint! Tractor beam! It's sweeping the road! {seconds} seconds! Now! Now! Now!"),
+            Obstacle("Scout", "dot.radiowaves.left.and.right", "Scout! A little fast one! On your right! Sprint! {seconds} seconds! Go! Go!"),
+            Obstacle("Crop circle", "circle.dashed", "The corn's flattening! A circle, right around you! Get out of it! Sprint! {seconds} seconds! Flat out! Go!"),
+            Obstacle("Stampede", "exclamationmark.triangle.fill", "Stampede! The cows have had enough! Sprint! {seconds} seconds! Don't think! Run!")
         ]),
         .snow: TerrainScript(
-            intro: "Oh, and it's snowing on the Midnight Line. The whole city's on mute. Watch those footprints, superstar. He can read.",
+            intro: "Oh, and it's snowing, so you'll leave tracks. Mind you, so will they. Theirs have three toes.",
             obstacles: [
-                Obstacle("Snowplough", "snowflake", "Sprint! Snowplough! Whole street, coming through! {seconds} seconds! Now! Now!"),
-                Obstacle("Sliding train", "tram.fill", "Sprint! Train on frozen rails! It can't stop! Beat it! {seconds} seconds! Go!"),
-                Obstacle("Whiteout", "wind.snow", "Whiteout on the bridge! He can't see you! Lose him! Sprint! {seconds} seconds! Flat out! Go! Go!"),
-                Obstacle("Icicles", "cloud.snow.fill", "Icicles! Big ones! Dropping off the viaduct! Sprint! {seconds} seconds! Move!")
+                Obstacle("Ice beam", "snowflake", "Sprint! They're freezing the road! It's turning to glass behind you! {seconds} seconds! Now! Now! Now!"),
+                Obstacle("Whiteout", "wind.snow", "Whiteout! I've lost you! They can see your heat! Sprint! {seconds} seconds! Go! Go!"),
+                Obstacle("Frozen pond", "water.waves", "That's the pond! It's cracking! Don't stop! Sprint! {seconds} seconds! Flat out! Go!"),
+                Obstacle("Snow shapes", "cloud.snow.fill", "Those snowmen weren't there yesterday! They're moving! Sprint! {seconds} seconds! Don't think! Run!")
             ],
             ambient: [
-                "Snow on the Midnight Line. The city's got the soft pedal down. You've got {loot} tokens and a very quiet street.",
-                "Tip for the late crowd. Fresh paint and fresh snow do not mix. Keep moving. He's {gap} {gapUnit} back.",
-                "You're holding {pace} in the snow. That's a slow jam played like a banger.",
-                "Caller on line two wants to know if you're cold. Caller, they're being chased. They're toasty."
+                "Snow on the fields, and their footprints glow blue. Three toes. I'm drawing a diagram. You've got {loot} shards.",
+                "The cold doesn't seem to bother them. It bothers me, and I'm indoors. You're holding {pace}.",
+                "Their ship has melted a perfect circle in the snow. Tidy, I'll give them that. They're {gap} {gapUnit} back.",
+                "I've put the heater on in the tower for you. Small comforts."
             ]
         ),
         .sleet: TerrainScript(
-            intro: "Heads up, night owls. It's sleeting. The streets are a slip and slide, and the Inspector's in the wrong shoes. So are you.",
+            intro: "And it's sleeting, I'm sorry to say. The road's slick as a greased pig, and it's fizzing on their ship. I can hear it from here.",
             obstacles: [
-                Obstacle("Black ice", "cloud.sleet.fill", "Sprint! Black ice on the ramp! Don't fight it! Fly it! {seconds} seconds! Now! Now!"),
-                Obstacle("Skidding tram", "tram.fill", "Sprint! Tram's skidding! Sparks everywhere! Beat it across! {seconds} seconds! Go!"),
-                Obstacle("Slush river", "water.waves", "Storm drain's blown! Slush river! Sprint! {seconds} seconds! Flat out! Go! Go!"),
-                Obstacle("Hail burst", "cloud.hail.fill", "Hail! Marbles from the sky! Get under the bridge! Sprint! {seconds} seconds! Move!")
+                Obstacle("Black ice", "cloud.sleet.fill", "Black ice! The whole hill! Don't brake! Sprint through it! {seconds} seconds! Now! Now! Now!"),
+                Obstacle("Downed power line", "bolt.fill", "Power line's down! It's dancing! They did that on purpose! Sprint! {seconds} seconds! Go! Go!"),
+                Obstacle("Flooded culvert", "water.waves", "The culvert's flooding! Slush to your knees in a minute! Sprint! {seconds} seconds! Flat out! Go!"),
+                Obstacle("Ball lightning", "cloud.bolt.fill", "Ball lightning! Following the fence! Following you! Sprint! {seconds} seconds! Don't think! Run!")
             ],
             ambient: [
-                "Sleet tonight. That's rain with an attitude problem. You're holding {pace} anyway.",
-                "The Inspector's flashlight is steaming in this weather. Very moody. Very {gap} {gapUnit} behind you.",
-                "This one goes out to everybody running in wet socks. {loot} tokens and counting.",
-                "Weather update. It's horrible. Back to the music."
+                "Sleet. They don't like it either. It makes them steam. They're {gap} {gapUnit} back, steaming.",
+                "Mind the cattle grid. It's slippery, and it's humming. You're holding {pace}.",
+                "I've got soup on. Tomato. It'll be hot when you get here. You've got {loot} shards so far.",
+                "My binoculars keep fogging up. Don't do anything impressive until I've wiped them."
             ]
         ),
         .desert: TerrainScript(
-            intro: "And this time the line runs out past the city limits, into the dunes. Warm sand, big sky, nowhere to hide. Lovely.",
+            intro: "And you're out on the old salt flats road, flat as a griddle and twice as hot. Nowhere to hide. Mind you, nowhere for them to hide either.",
             obstacles: [
-                Obstacle("Sandstorm", "sun.dust.fill", "Sprint! Sandstorm! Rolling in off the flats! Stay ahead of it! {seconds} seconds! Now! Now!"),
-                Obstacle("Freight train", "tram.fill", "Sprint! Freight train on the desert spur! Beat it to the crossing! {seconds} seconds! Go!"),
-                Obstacle("Rattlesnakes", "exclamationmark.triangle.fill", "Rattlesnakes! A whole rhythm section! Sprint! {seconds} seconds! Flat out! Go! Go!"),
-                Obstacle("Dune buggy", "car.fill", "Headlights! He's called in a dune buggy! Lose it! Sprint! {seconds} seconds! Move!")
+                Obstacle("Sandstorm", "sun.dust.fill", "Sandstorm! Their ship's kicking up the whole desert! Get ahead of it! Sprint! {seconds} seconds! Now! Now! Now!"),
+                Obstacle("Melting sand", "sun.max.fill", "The beam's melting the sand! It's turning to glass! Sprint! {seconds} seconds! Go! Go!"),
+                Obstacle("Sinkhole", "arrow.down.to.line", "Sinkhole! Something's tunnelling under you! Sprint! {seconds} seconds! Flat out! Go!"),
+                Obstacle("Tumbleweeds", "tornado", "Those tumbleweeds are rolling uphill! Against the wind! Sprint! {seconds} seconds! Don't think! Run!")
             ],
             ambient: [
-                "Desert air on the Midnight Line. Dry heat, cool sand, and a signal that carries forever. {loot} tokens so far.",
-                "A coyote's howling along to the show. Everyone's a critic. The Inspector's {gap} {gapUnit} back.",
-                "You're holding {pace} on sand. That's like dancing on a waterbed. Respect.",
-                "Sand in your shoes, sand in his shoes. The difference is, you're enjoying it."
+                "Hot out on the flats. Their ship shimmers like a mirage. Sadly, it isn't one. They're {gap} {gapUnit} back.",
+                "Little sips of water. Not too much. You're holding {pace}.",
+                "A roadrunner just passed you. Don't take it to heart. You've got {loot} shards.",
+                "The cacti have all turned to face the ship. I didn't know they could do that."
             ]
         )
     ]

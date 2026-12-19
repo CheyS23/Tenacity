@@ -11,6 +11,7 @@ struct MissionSelectView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     header
+                    streakCard
                     ForEach(Mission.all) { mission in
                         Button {
                             briefing = mission
@@ -43,6 +44,12 @@ struct MissionSelectView: View {
                     session = run
                 }
             }
+            .onOpenURL { url in
+                // A friend's invite link: open that mission, set up the same way.
+                guard session == nil, let sent = RunInvite(url: url), let mission = sent.mission else { return }
+                RunInvite.pending = sent
+                briefing = mission
+            }
             .sheet(isPresented: $showHistory) {
                 HistoryView().environmentObject(store)
             }
@@ -51,6 +58,7 @@ struct MissionSelectView: View {
                     session = nil
                     briefing = nil
                 }
+                .environmentObject(store)
             }
         }
     }
@@ -65,6 +73,52 @@ struct MissionSelectView: View {
                 .foregroundStyle(Theme.dim)
         }
         .padding(.bottom, 4)
+    }
+
+    /// The daily streak, and what's left of today's free power-ups.
+    private var streakCard: some View {
+        let streak = store.streak
+        let title: String
+        let detail: String
+        if streak == 0 {
+            title = "Start your streak"
+            detail = "Run today and that's day 1."
+        } else if store.ranToday {
+            title = "\(streak)-day streak"
+            detail = "Today's run is done. Run tomorrow to make it \(streak + 1)."
+        } else {
+            title = "\(streak)-day streak"
+            detail = "Run today to keep it going."
+        }
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 14) {
+                Image(systemName: "flame.fill")
+                    .font(.system(size: 28, weight: .bold))
+                    .foregroundStyle(streak > 0 ? Color.orange : Theme.dim)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.headline)
+                    Text(detail).font(.footnote).foregroundStyle(Theme.dim)
+                }
+                Spacer(minLength: 0)
+            }
+            HStack(spacing: 8) {
+                Text("TODAY'S FREE POWER-UPS").font(.label).tracking(1.2).foregroundStyle(Theme.dim)
+                Spacer(minLength: 0)
+                supplyChip("Slow", symbol: "tortoise.fill", left: DailySupply.charges(.slow))
+                supplyChip("Stop", symbol: "snowflake", left: DailySupply.charges(.freeze))
+            }
+        }
+        .card()
+        .accessibilityElement(children: .combine)
+    }
+
+    private func supplyChip(_ name: String, symbol: String, left: Int) -> some View {
+        Label(left > 0 ? name : "\(name) used", systemImage: symbol)
+            .font(.caption.weight(.semibold))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(.white.opacity(left > 0 ? 0.16 : 0.05), in: Capsule())
+            .opacity(left > 0 ? 1 : 0.5)
     }
 
     private func lastRun(_ run: RunRecord) -> some View {

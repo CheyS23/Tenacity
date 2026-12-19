@@ -9,6 +9,13 @@ final class MusicBed {
         set { UserDefaults.standard.set(newValue, forKey: "music.enabled") }
     }
 
+    /// True when another app, such as Spotify or Apple Music, is already playing.
+    static var runnerHasOwnMusic: Bool { AVAudioSession.sharedInstance().isOtherAudioPlaying }
+
+    /// Whether a new run should start with the mission's score: only if the runner
+    /// wants it and isn't already listening to something of their own.
+    static var shouldPlay: Bool { isEnabled && !runnerHasOwnMusic }
+
     /// Volume with the commentator quiet, and while they are talking.
     private static let fullVolume: Float = 0.55
     private static let duckedVolume: Float = 0.16

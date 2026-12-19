@@ -9,6 +9,8 @@ enum LineKind: String, CaseIterable {
     case paceUp, paceDown
     case multiplierUp, multiplierLost
     case powerSlow, powerFreeze, powerEnd
+    /// Using the day's free Slow or Stop; falls back to the paid line if a mission has none.
+    case powerSlowFree, powerFreezeFree
     case milestone, ambient
 
     /// How a line for this moment should be performed.
@@ -20,7 +22,8 @@ enum LineKind: String, CaseIterable {
             return .alarm
         case .finalStretch, .sprintStart, .sprintMid, .chaserClose:
             return .urgent
-        case .finish, .sprintWin, .paceUp, .multiplierUp, .chaserLost, .powerSlow, .powerFreeze:
+        case .finish, .sprintWin, .paceUp, .multiplierUp, .chaserLost, .powerSlow, .powerFreeze,
+             .powerSlowFree, .powerFreezeFree:
             return .hype
         case .sprintFail, .paceDown, .multiplierLost, .powerEnd:
             return .tense
@@ -171,6 +174,12 @@ struct Mission: Identifiable, Hashable {
     /// Obstacles and weather talk for each terrain. `.standard` holds the
     /// mission's own obstacles, used wherever a terrain has none.
     var terrains: [Terrain: TerrainScript] = [:]
+
+    /// Warning sounds that cut in at certain moments, e.g. a siren when a sprint
+    /// starts. If the runner's own music is playing, an alert pauses it.
+    var alerts: [LineKind: [AlertSound]] = [:]
+    /// Sounds of the chaser itself, heard now and then when it is close behind.
+    var closeSounds: [AlertSound] = []
 
     /// Words that give away fair weather; lines using them are left out when the
     /// run is set in snow, sleet or sand.

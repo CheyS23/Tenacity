@@ -69,26 +69,27 @@ extension MusicStyle {
         space: 32
     )
 
-    /// Four-on-the-floor drums, a driving bass and a synth arpeggio: city at night.
-    static let midnightLine = MusicStyle(
-        bpm: 112,
-        chords: [[45, 57, 60, 64], [41, 57, 60, 65], [36, 55, 60, 64], [43, 55, 59, 62]],
+    /// A lurching pulse, uneasy chords that never settle and stray high blips:
+    /// something not from here is in the field.
+    static let theLanding = MusicStyle(
+        bpm: 100,
+        chords: [[38, 62, 66, 69], [36, 62, 66, 68], [41, 63, 66, 70], [37, 61, 65, 68]],
         barsPerChord: 2,
-        kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3],
+        kick: [1, 0, 0, 0, 0, 0, 2, 0, 1, 0, 0, 3, 0, 0, 2, 0],
         snare: [0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 3],
-        hat: [0, 3, 1, 3, 0, 3, 1, 3, 0, 3, 1, 3, 0, 3, 1, 3],
-        bass: [1, 3, 1, 3, 2, 3, 1, 3, 1, 3, 1, 3, 2, 3, 1, 3],
-        melody: [1, 3, 2, 3, 2, 3, 1, 3, 2, 3, 2, 3, 1, 3, 2, 3],
-        melodyNotes: [0, 1, 2, 3, 2, 1, 2, 4, 0, 1, 2, 3, 5, 4, 2, 1],
-        melodyTone: .synth,
-        softBass: false,
-        kickPitch: 48,
-        kickFade: 7,
-        drumLevel: 0.85,
-        bassLevel: 0.42,
-        melodyLevel: 0.2,
-        padLevel: 0.09,
-        space: 18
+        hat: [2, 0, 1, 0, 2, 0, 1, 3, 2, 0, 1, 0, 2, 3, 1, 3],
+        bass: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 3, 1, 0],
+        melody: [1, 0, 2, 0, 0, 1, 0, 3, 0, 2, 0, 0, 1, 0, 3, 2],
+        melodyNotes: [0, 0, 2, 0, 0, 4, 0, 5, 0, 1, 0, 0, 3, 0, 5, 2],
+        melodyTone: .bleep,
+        softBass: true,
+        kickPitch: 50,
+        kickFade: 8,
+        drumLevel: 0.7,
+        bassLevel: 0.38,
+        melodyLevel: 0.24,
+        padLevel: 0.18,
+        space: 45
     )
 
     /// A heartbeat, a slow wash of chords and far-off blips: alone in space.
@@ -117,7 +118,7 @@ extension MusicStyle {
         switch missionID {
         case "dead-city": return .deadCity
         case "station-zero": return .stationZero
-        default: return .midnightLine
+        default: return .theLanding
         }
     }
 }

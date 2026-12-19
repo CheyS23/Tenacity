@@ -9,7 +9,6 @@ struct BriefingView: View {
     @ObservedObject private var ai = AIVoiceService.shared
     @State private var lengthInUnits: Double = 3
     @State private var isDemo = BriefingView.runningInSimulator
-    @State private var voices: [VoiceOption] = []
     /// The chosen voice: a built-in voice's identifier, or "ai:" plus an AI voice's.
     @State private var selectedVoice = ""
     @State private var tone = VoiceTone.natural
@@ -18,6 +17,10 @@ struct BriefingView: View {
     @State private var terrain = Terrain.saved
     @State private var useMiles = Units.useMiles
     @State private var musicOn = MusicBed.isEnabled
+    @State private var alertsOn = AlertSound.isEnabled
+    /// True when this screen was opened from a friend's invite link.
+    @State private var invited = false
+    private let alertSample = AlertPlayer()
     @State private var isPremium = Premium.isUnlocked
 
     private let lengths: [Double] = [1, 2, 3, 5, 10]
@@ -37,13 +40,16 @@ struct BriefingView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 hero
+                if invited { inviteBanner }
                 voicePicker
                 howItWorks
                 premiumCard
                 scenePicker
                 terrainPicker
                 musicToggle
+                if !mission.alerts.isEmpty { alertToggle }
                 lengthPicker
+                inviteCard
                 demoToggle
             }
             .padding(20)
@@ -52,12 +58,15 @@ struct BriefingView: View {
         .safeAreaInset(edge: .bottom) { startBar }
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
-            voices = VoiceCatalog.options()
             tone = VoiceCatalog.tone(for: mission)
             loadSelection()
+            applyInvite()
         }
         .onChange(of: ai.status) { _, _ in loadSelection() }
-        .onDisappear { sampleVoice.stop() }
+        .onDisappear {
+            sampleVoice.stop()
+            alertSample.stop()
+        }
         .sheet(isPresented: $showAISettings) {
             AIVoiceSettingsView()
         }
@@ -109,20 +118,17 @@ struct BriefingView: View {
                     .padding(.top, 6)
             }
 
-            ForEach(VoiceOption.Group.allCases, id: \.self) { group in
-                let options = voices.filter { $0.group == group }
-                if !options.isEmpty {
-                    voiceGroup(group.rawValue) {
-                        ForEach(options) { option in
-                            voiceChip(
-                                key: option.id,
-                                name: option.name,
-                                detail: option.accent,
-                                badge: option.isHighQuality ? "HD" : nil,
-                                kind: "\(group.rawValue.lowercased()) voice"
-                            ) {
-                                VoiceCatalog.setVoice(option.id, for: mission)
-                            }
+            HStack(spacing: 8) {
+                ForEach([VoiceOption.Group.female, .male], id: \.self) { group in
+                    if let voice = VoiceCatalog.voice(for: group) {
+                        voiceChip(
+                            key: voice.identifier,
+                            name: group.rawValue,
+                            detail: "English",
+                            badge: nil,
+                            kind: "voice"
+                        ) {
+                            VoiceCatalog.setGroup(group, for: mission)
                         }
                     }
                 }
@@ -279,13 +285,13 @@ struct BriefingView: View {
         VStack(alignment: .leading, spacing: 14) {
             Text("HOW IT PLAYS").font(.label).tracking(1.5).foregroundStyle(Theme.dim)
             rule(mission.chaserSymbol, "Stay ahead of \(mission.chaser)",
-                 "It matches the pace you settle into. Slow down and it closes in; get caught and you lose loot.")
+                 "What's chasing you matches the pace you settle into. Slow down and the gap closes; get caught and you lose loot.")
             rule(mission.lootSymbol, "Collect \(mission.loot)",
                  "You pick them up as you cover ground. Hold a steady pace to build a multiplier up to ×5.")
             rule("bolt.heart.fill", "Beat the sprints",
                  "Every few minutes an obstacle appears. Sprint for 20 seconds to clear it and earn a bonus.")
             rule("hourglass", "Spend \(mission.loot) to buy time",
-                 "\(PowerUp.slow.cost) slows \(mission.chaser) for \(isPremium ? "a minute" : "15 seconds"). \(PowerUp.freeze.cost) is a full stop. After one ends, they recharge for 3 minutes.")
+                 "\(PowerUp.slow.cost) slows \(mission.chaser) for \(isPremium ? "a minute" : "15 seconds"). \(PowerUp.freeze.cost) is a full stop. After one ends, they recharge for 3 minutes. You get one free Slow and one free Stop every day.")
         }
         .card()
     }
@@ -457,7 +463,7 @@ struct BriefingView: View {
         Toggle(isOn: $musicOn) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Mission music").font(.subheadline.weight(.semibold))
-                Text("A score for this mission that builds as \(mission.chaser) closes in. Turn it off to keep your own music playing.")
+                Text("A score for this mission that builds with \(mission.chaser) closing in. If your own music (Spotify, Apple Music or any other app) is already playing when you start, it keeps playing and this score stays off.")
                     .font(.footnote)
                     .foregroundStyle(Theme.dim)
                     .fixedSize(horizontal: false, vertical: true)
@@ -466,6 +472,106 @@ struct BriefingView: View {
         .tint(mission.accent)
         .onChange(of: musicOn) { _, isOn in MusicBed.isEnabled = isOn }
         .card()
+    }
+
+    // MARK: Invites
+
+    /// Sets this screen up the way the friend's run was: same terrain, and the
+    /// closest length on offer in this runner's own units.
+    private func applyInvite() {
+        guard let invite = RunInvite.pending, invite.missionID == mission.id else { return }
+        RunInvite.pending = nil
+        invited = true
+        terrain = invite.terrain
+        Terrain.saved = invite.terrain
+        lengthInUnits = lengths.min {
+            abs($0 * Units.metersPerUnit - invite.meters) < abs($1 * Units.metersPerUnit - invite.meters)
+        } ?? lengthInUnits
+    }
+
+    private var inviteBanner: some View {
+        Label("A friend invited you to this run. It's set to the same distance and terrain as theirs.",
+              systemImage: "person.2.fill")
+            .font(.footnote.weight(.semibold))
+            .fixedSize(horizontal: false, vertical: true)
+            .card(padding: 14)
+    }
+
+    private var inviteCard: some View {
+        let sending = RunInvite(missionID: mission.id, meters: goal, terrain: terrain)
+        return VStack(alignment: .leading, spacing: 12) {
+            Text("RUN IT WITH A FRIEND").font(.label).tracking(1.5).foregroundStyle(Theme.dim)
+            Text("Send a friend this exact run: \(mission.title), \(Units.goal(goal)), \(terrain.label.lowercased()) terrain. You each run it wherever you are, then compare how you did.")
+                .font(.footnote)
+                .foregroundStyle(Theme.dim)
+                .fixedSize(horizontal: false, vertical: true)
+            ShareLink(item: sending.message) {
+                Label("Invite a friend", systemImage: "person.badge.plus")
+                    .font(.subheadline.weight(.bold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            .buttonStyle(.plain)
+        }
+        .card()
+    }
+
+    /// Plays a few of the mission's sounds one after another, so they can be judged.
+    private func preview(_ sounds: [AlertSound]) {
+        sampleVoice.stop()
+        alertSample.stop()
+        var seen: [AlertSound] = []
+        for sound in sounds where !seen.contains(sound) { seen.append(sound) }
+        for (index, sound) in seen.enumerated() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 3.0) {
+                alertSample.play(sound, volume: 0.8, dropsBack: false)
+            }
+        }
+    }
+
+    private func previewButton(_ title: String, symbol: String, sounds: [AlertSound]) -> some View {
+        Button {
+            preview(sounds)
+        } label: {
+            Label(title, systemImage: symbol)
+                .font(.footnote.weight(.bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+                .background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var alertToggle: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            alertSwitch
+            HStack(spacing: 8) {
+                previewButton("Hear \(mission.chaser)", symbol: "ear.fill", sounds: mission.closeSounds)
+                previewButton("Hear the warning", symbol: "bell.fill",
+                              sounds: (mission.alerts[.chaserCritical] ?? []) + (mission.alerts[.sprintStart] ?? []))
+            }
+        }
+        .card()
+    }
+
+    private var alertSwitch: some View {
+        Toggle(isOn: $alertsOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Alert sounds").font(.subheadline.weight(.semibold))
+                Text("Warning sounds cut in at the start of a sprint and with \(mission.chaser) right on you. If your own music is playing, a warning pauses it until the danger has passed, then it carries on. Now and then you'll also hear \(mission.chaser) close behind you.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.dim)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .tint(mission.accent)
+        .onChange(of: alertsOn) { _, isOn in
+            AlertSound.isEnabled = isOn
+            if !isOn { alertSample.stop() }
+        }
     }
 
     private var demoToggle: some View {

@@ -5,6 +5,8 @@ struct SummaryView: View {
     let mission: Mission
     let onDone: () -> Void
 
+    @EnvironmentObject private var store: RunStore
+
     private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
 
     var body: some View {
@@ -22,6 +24,11 @@ struct SummaryView: View {
                         .font(.display(96))
                         .foregroundStyle(mission.accent)
                         .accessibilityLabel("Grade \(record.grade)")
+                }
+                if store.streak > 0 {
+                    Label("\(store.streak)-day streak", systemImage: "flame.fill")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.orange)
                 }
             }
 

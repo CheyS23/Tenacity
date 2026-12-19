@@ -112,6 +112,15 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
 
     private var audioModeIsStale = false
 
+    /// Takes the phone's audio for this app alone, right now. Any other app that
+    /// is playing (the runner's own music) is paused by the system until
+    /// `sharesAudioWithMusic` is switched back off.
+    func claimAudio() {
+        sharesAudioWithMusic = true
+        try? AVAudioSession.sharedInstance().setActive(true)
+        log("claimed audio: other apps pause")
+    }
+
     private func applyAudioMode() {
         let session = AVAudioSession.sharedInstance()
         if sharesAudioWithMusic {
@@ -467,12 +476,19 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     }
 
     /// Hands the audio back so the runner's music returns to full volume.
+    /// Hands the audio back to other apps if nothing is being said. Call after
+    /// playing a sound effect outside of a spoken line.
+    func releaseAudioIfIdle() {
+        releaseAudioSoon()
+    }
+
     private func releaseAudioSoon() {
         // The music needs the audio for the whole run.
         guard !sharesAudioWithMusic else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             guard let self = self, !self.isSpeaking, !self.sharesAudioWithMusic else { return }
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            self.log("released audio: other apps resume")
         }
     }
 
