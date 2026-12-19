@@ -38,8 +38,8 @@ struct MissionSelectView: View {
                 }
             }
             .navigationDestination(item: $briefing) { mission in
-                BriefingView(mission: mission) { goal, demo, route, weather in
-                    let run = RunSession(mission: mission, goal: goal, isDemo: demo, route: route, weather: weather)
+                BriefingView(mission: mission) { goal, demo, weather in
+                    let run = RunSession(mission: mission, goal: goal, isDemo: demo, weather: weather)
                     run.onFinish = { [store] record in store.add(record) }
                     session = run
                 }

@@ -53,26 +53,19 @@ final class RunSession: ObservableObject, Identifiable {
     private var lastTick = Date()
     private var stillTime: Double = 0
 
-    /// The loop planned on the map for this run, if there is one.
-    let route: RoutePlan?
     /// The weather where the runner is, if it was looked up.
     let weather: LocalWeather?
-    /// The stretch of the route the runner is on now.
-    @Published private(set) var stretch: RouteStretch?
-    private var lastClimb: UUID?
 
-    init(mission: Mission, goal: Double, isDemo: Bool, route: RoutePlan? = nil, weather: LocalWeather? = nil) {
+    init(mission: Mission, goal: Double, isDemo: Bool, weather: LocalWeather? = nil) {
         self.mission = mission
         self.goal = goal
         self.isDemo = isDemo
-        self.route = route
         self.weather = weather
         engine = GameEngine(goal: goal, lively: isDemo, powerDuration: Premium.powerDuration)
         if let weather {
             engine.sprintSpacing = weather.sprintSpacing
             engine.delayFirstSprint(by: isDemo ? weather.warmUp / 3 : weather.warmUp)
         }
-        stretch = route?.stretch(at: 0)
     }
 
     deinit {
@@ -108,9 +101,8 @@ final class RunSession: ObservableObject, Identifiable {
         phase = .running
         lastTick = Date()
         say(.intro, priority: .high)
-        // The real place: what the route is like and what the weather is doing.
-        let place = [route?.spoken, weather.map { mission.weatherLine($0.kind) }].compactMap { $0 }.joined(separator: " ")
-        if !place.isEmpty { commentator.speak(place, priority: .high, delivery: .story) }
+        // What the weather is really doing where the runner is.
+        if let weather { commentator.speak(mission.weatherLine(weather.kind), priority: .high, delivery: .story) }
 
         let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
             self?.tick()
@@ -169,19 +161,6 @@ final class RunSession: ObservableObject, Identifiable {
     /// True while the chaser is close enough that nothing else matters.
     private var inDanger: Bool {
         engine.isWarmedUp && engine.gap < 25 && engine.activePower != .freeze
-    }
-
-    // MARK: The planned route
-
-    /// Keeps track of which stretch of the planned route the runner is on. On
-    /// a climb no sprint is called, and the commentator says so once.
-    private func followRoute() {
-        guard let route, let now = route.stretch(at: tracker.distance) else { return }
-        if stretch?.id != now.id { stretch = now }
-        engine.holdSprints = now.effort == .jog
-        guard now.effort == .jog, lastClimb != now.id, engine.sprint == nil, !inDanger, !commentator.isSpeaking else { return }
-        lastClimb = now.id
-        if let line = mission.climbLines.randomElement() { commentator.speak(line, delivery: .tense) }
     }
 
     // MARK: Obstacles
@@ -357,7 +336,6 @@ final class RunSession: ObservableObject, Identifiable {
 
         if !isDemo && handleAutoPause(dt: dt) { return }
 
-        followRoute()
         let events = engine.tick(dt: dt, speed: speed, distance: tracker.distance)
         for event in events {
             // Keep the air clear for the sprint itself: no small talk mid-sprint.

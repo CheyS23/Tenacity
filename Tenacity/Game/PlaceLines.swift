@@ -1,8 +1,7 @@
 import Foundation
 
-// What each commentator says about the real place the runner is in: the weather
-// there, and a hill coming up on the planned route. Short, in character, and on
-// the runner's side.
+// What each commentator says about the real weather where the runner is.
+// Short, in character, and on the runner's side.
 extension Mission {
     /// A remark about the weather, said once after the opening.
     func weatherLine(_ kind: LocalWeather.Kind) -> String {
@@ -27,21 +26,6 @@ extension Mission {
         case (_, .snow): return "Snow where you are. Shorter strides are advised. The swarm's traction is, regrettably, excellent."
         case (_, .wind): return "Strong wind where you are. Expect resistance. It changes nothing about my confidence in you."
         case (_, .fair): return "Conditions where you are are ideal. I have no notes."
-        }
-    }
-
-    /// Said as the runner reaches a climb on the planned route.
-    var climbLines: [String] {
-        switch id {
-        case "dead-city":
-            return ["Hill ahead. Shorten your stride and keep the rhythm. No sprints till you're over it.",
-                    "You're climbing. Steady. They hate hills more than you do."]
-        case "the-landing":
-            return ["There's a hill coming, dear. Little steps, same breath. No sprints till you're on the flat, I promise.",
-                    "Up you go. Nice and steady. I'll save the excitement for the top."]
-        default:
-            return ["Incline ahead. Shorten your stride. I will not ask for a sprint until it is behind you.",
-                    "You are climbing. Hold this effort. The gradient ends shortly."]
         }
     }
 }

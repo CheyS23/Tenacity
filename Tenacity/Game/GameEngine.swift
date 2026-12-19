@@ -65,8 +65,6 @@ struct GameEngine {
     let goal: Double
     /// Demo runs pack events closer together.
     let lively: Bool
-    /// True while the runner is on a climb: no sprint starts until it is over.
-    var holdSprints = false
     /// How much further apart sprints come, e.g. 1.5 in hot weather.
     var sprintSpacing = 1.0
 
@@ -381,7 +379,7 @@ struct GameEngine {
                 gap = min(gap, max(8, gap - 20))
                 events.append(GameEvent(kind: .sprintFail, priority: .high))
             }
-        } else if elapsed >= nextSprintAt, elapsed >= graceUntil, !holdSprints, goal - distance > 200 {
+        } else if elapsed >= nextSprintAt, elapsed >= graceUntil, goal - distance > 200 {
             let duration = 20.0
             sprintsTotal += 1
             sprint = SprintState(duration: duration, remaining: duration, targetSpeed: baseline * 1.1)

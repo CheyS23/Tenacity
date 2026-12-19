@@ -3,8 +3,8 @@ import SwiftUI
 struct BriefingView: View {
     let mission: Mission
     /// Called with the mission length in meters, whether this is a demo run,
-    /// and the planned route and local weather if there are any.
-    let onStart: (Double, Bool, RoutePlan?, LocalWeather?) -> Void
+    /// and the local weather if it was looked up.
+    let onStart: (Double, Bool, LocalWeather?) -> Void
 
     @StateObject private var sampleVoice = Commentator()
     @ObservedObject private var ai = AIVoiceService.shared
@@ -15,10 +15,10 @@ struct BriefingView: View {
     @State private var tone = VoiceTone.natural
     @State private var showAISettings = false
     @State private var showStudio = false
-    @State private var showRoute = false
-    /// A loop planned on the map, and the weather where it is.
-    @State private var route: RoutePlan?
-    @State private var weather: LocalWeather?
+    /// The weather where the runner is, if they asked for it.
+    @StateObject private var sky = WeatherLookup()
+    @State private var town = ""
+    @FocusState private var typingTown: Bool
     @State private var takeCount = 0
     @State private var scene = SceneSetting.saved
     @State private var useMiles = Units.useMiles
@@ -41,10 +41,7 @@ struct BriefingView: View {
         #endif
     }
 
-    /// The length picked, in meters.
-    private var picked: Double { lengthInUnits * Units.metersPerUnit }
-    /// The mission's length: the planned route's, if there is one.
-    private var goal: Double { route?.distance ?? picked }
+    private var goal: Double { lengthInUnits * Units.metersPerUnit }
 
     var body: some View {
         ScrollView {
@@ -59,7 +56,7 @@ struct BriefingView: View {
                 musicToggle
                 if !mission.alerts.isEmpty { alertToggle }
                 lengthPicker
-                routeCard
+                weatherCard
                 inviteCard
                 demoToggle
             }
@@ -81,12 +78,6 @@ struct BriefingView: View {
         }
         .sheet(isPresented: $showAISettings) {
             AIVoiceSettingsView()
-        }
-        .sheet(isPresented: $showRoute) {
-            RoutePlanView(mission: mission, meters: picked) { plan, sky in
-                route = plan
-                weather = sky
-            }
         }
         .sheet(isPresented: $showStudio, onDismiss: { takeCount = VoiceTakes.count(missionID: mission.id) }) {
             VoiceStudioView(mission: mission, time: scene.timeOfDay)
@@ -499,57 +490,78 @@ struct BriefingView: View {
         .card()
     }
 
-    // MARK: Route and weather
+    // MARK: Weather
 
-    private var routeCard: some View {
+    private var weatherCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("ROUTE AND WEATHER").font(.label).tracking(1.5).foregroundStyle(Theme.dim)
-            if let route {
-                Text(route.name).font(.subheadline.weight(.bold))
-                Text(route.summary).font(.footnote.weight(.semibold))
-                if let weather {
-                    Text(weather.summary).font(.footnote.weight(.semibold))
-                    Text(weather.advice).font(.footnote).foregroundStyle(Theme.dim).fixedSize(horizontal: false, vertical: true)
-                }
-                Text("The mission is as long as this route. No sprint is called on its climbs.")
-                    .font(.footnote)
-                    .foregroundStyle(Theme.dim)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else {
-                Text("Plan a loop on the map where you run. Tenacity looks at the hills on it and the weather there: it holds sprints on the climbs, spaces them out in the heat, and the commentator tells you what's coming.")
-                    .font(.footnote)
-                    .foregroundStyle(Theme.dim)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            HStack(spacing: 8) {
+            Text("WEATHER WHERE YOU RUN").font(.label).tracking(1.5).foregroundStyle(Theme.dim)
+            if let weather = sky.weather {
+                Text(sky.place ?? "Where you are").font(.subheadline.weight(.bold))
+                Text(weather.summary).font(.footnote.weight(.semibold))
+                Text(weather.advice).font(.footnote).foregroundStyle(Theme.dim).fixedSize(horizontal: false, vertical: true)
                 Button {
-                    sampleVoice.stop()
-                    alertSample.stop()
-                    showRoute = true
+                    sky.clear()
                 } label: {
-                    Label(route == nil ? "Plan my route" : "Plan another", systemImage: "map.fill")
+                    Text("Run without the weather")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            } else {
+                Text("Optional. The commentator mentions the weather where you are, sprints come further apart in heat, rain or snow, and in the cold the first one waits until you're warm.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.dim)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 8) {
+                    TextField("Your town", text: $town)
+                        .focused($typingTown)
+                        .submitLabel(.search)
+                        .onSubmit(lookUpTown)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
+                        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    Button("Check", action: lookUpTown)
+                        .font(.subheadline.weight(.bold))
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 10)
+                        .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .buttonStyle(.plain)
+                        .disabled(town.trimmingCharacters(in: .whitespaces).isEmpty || sky.working)
+                }
+                Button {
+                    typingTown = false
+                    Task { await sky.lookUpHere() }
+                } label: {
+                    Label("Use where I am", systemImage: "location.fill")
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                         .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
                 .buttonStyle(.plain)
-                if route != nil {
-                    Button {
-                        route = nil
-                        weather = nil
-                    } label: {
-                        Text("Remove")
-                            .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 12)
-                            .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
+                .disabled(sky.working)
+                if sky.working {
+                    HStack(spacing: 10) { ProgressView(); Text("Checking the weather.").font(.footnote) }
                 }
+                if let problem = sky.problem {
+                    Text(problem).font(.footnote).fixedSize(horizontal: false, vertical: true)
+                }
+                Text("Weather data by Open-Meteo. It is sent the town you type, or your position rounded to about a kilometer. Nothing else leaves the phone.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.dim)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .card()
+    }
+
+    private func lookUpTown() {
+        let wanted = town.trimmingCharacters(in: .whitespaces)
+        guard !wanted.isEmpty else { return }
+        typingTown = false
+        Task { await sky.lookUp(town: wanted) }
     }
 
     // MARK: Invites
@@ -672,7 +684,7 @@ struct BriefingView: View {
     private var startBar: some View {
         Button {
             sampleVoice.stop()
-            onStart(goal, isDemo, route, weather)
+            onStart(goal, isDemo, sky.weather)
         } label: {
             Text(isDemo ? "Start demo" : "Start mission")
                 .font(.display(20))
