@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenacity: a running app that turns your run into a chase</title>
+<meta name="description" content="Tenacity is an iPhone running app. Pick a mission, and a commentator calls your run live while something chases you. Watch the demo or try the chase in your browser.">
+<style>
+  :root {
+    --bg: #07080d; --panel: #12141c; --panel2: #1a1d27; --line: #262a37;
+    --text: #f4f5f8; --dim: #9aa0b1; --a: #6ba829; --b: #143d29;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 22px; }
+  section { padding: 64px 0; border-top: 1px solid var(--line); }
+  h1, h2, h3 { line-height: 1.12; margin: 0; letter-spacing: -0.02em; }
+  h2 { font-size: clamp(28px, 4vw, 40px); margin-bottom: 12px; }
+  .lead { color: var(--dim); max-width: 660px; margin: 0 0 30px; }
+  .label { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: var(--dim); text-transform: uppercase; }
+
+  /* Hero */
+  .hero { padding: 54px 0 70px; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; }
+  .mark { font-weight: 900; letter-spacing: 0.12em; font-size: 20px; }
+  .hero h1 { font-size: clamp(38px, 6vw, 64px); margin: 26px 0 18px; }
+  .hero p { color: var(--dim); font-size: 19px; max-width: 520px; margin: 0 0 28px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-block; padding: 14px 22px; border-radius: 999px; font-weight: 700; text-decoration: none;
+    border: 1px solid var(--line); background: var(--panel); cursor: pointer; color: var(--text); font-size: 16px; }
+  .btn.primary { background: #fff; color: #000; border-color: #fff; }
+  .btn:hover { filter: brightness(1.12); }
+  .phone { justify-self: center; width: min(300px, 78vw); border-radius: 44px; padding: 10px; background: #000;
+    border: 1px solid #2c3040; box-shadow: 0 40px 90px rgba(0,0,0,.6), 0 0 0 1px #000; }
+  .phone video { display: block; width: 100%; border-radius: 35px; background: #000; aspect-ratio: 588 / 1280; }
+  .note { font-size: 14px; color: var(--dim); margin-top: 14px; text-align: center; }
+
+  /* Play */
+  .play { display: grid; grid-template-columns: minmax(0, 400px) 1fr; gap: 44px; align-items: start; }
+  .device { width: 100%; max-width: 420px; margin: 0 auto; border-radius: 36px; border: 1px solid #2c3040; overflow: hidden; min-height: 690px; position: relative;
+    background: linear-gradient(180deg, var(--b) 0%, #0b0d13 46%, var(--bg) 100%); transition: background .4s; }
+  .screen { padding: 22px 18px 20px; display: none; }
+  .screen.on { display: block; }
+  .pick h3 { font-size: 30px; font-weight: 900; letter-spacing: 0.1em; margin-bottom: 6px; }
+  .pick p { color: var(--dim); font-size: 15px; margin: 0 0 16px; }
+  .mission { display: block; width: 100%; text-align: left; border: 0; color: #fff; cursor: pointer; border-radius: 22px;
+    padding: 18px 18px 16px; margin-bottom: 12px; font: inherit; }
+  .mission:hover { filter: brightness(1.1); }
+  .mission .who { font-size: 12px; font-weight: 700; background: rgba(0,0,0,.28); padding: 4px 10px; border-radius: 999px; float: right; }
+  .mission b { display: block; font-size: 24px; margin-top: 26px; letter-spacing: -0.01em; }
+  .mission span { font-size: 14px; opacity: .92; }
+  .row { display: flex; gap: 8px; align-items: center; margin: 14px 0 4px; flex-wrap: wrap; }
+  .seg { display: flex; background: rgba(255,255,255,.08); border-radius: 10px; padding: 3px; flex: 1; }
+  .seg button { flex: 1; border: 0; background: none; color: var(--text); font: inherit; font-size: 13px; font-weight: 600;
+    padding: 7px 4px; border-radius: 8px; cursor: pointer; }
+  .seg button.on { background: rgba(255,255,255,.22); }
+
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top b { font-size: 19px; } .top small { display: block; color: var(--dim); font-size: 13px; }
+  .tag { font-size: 11px; font-weight: 800; letter-spacing: .12em; background: #6272ea; padding: 5px 10px; border-radius: 999px; }
+  .big { text-align: center; font-size: 76px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; margin-top: 22px;
+    font-variant-numeric: tabular-nums; }
+  .of { text-align: center; margin: 6px 0 12px; }
+  .bar { height: 5px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--a); border-radius: 3px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 10px; }
+  .card { background: rgba(255,255,255,.08); border-radius: 18px; padding: 12px 14px; }
+  .stats b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .stats b small { font-size: 12px; color: var(--dim); font-weight: 600; }
+  .chase { margin-bottom: 10px; }
+  .chase .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+  .chase .head b { font-size: 15px; font-variant-numeric: tabular-nums; }
+  .track { position: relative; height: 6px; border-radius: 3px; background: rgba(255,255,255,.14); margin: 0 12px 8px; }
+  .track .fill { position: absolute; right: 0; top: 0; bottom: 0; background: var(--a); border-radius: 3px; }
+  .track .dot { position: absolute; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; }
+  .track .them { background: #0a0b10; border: 3px solid var(--a); }
+  .track .you { background: #fff; right: -13px; }
+  .track.danger .fill, .track.danger .them { background-color: #e5484d; border-color: #e5484d; }
+  .powers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .power { border: 0; border-radius: 16px; padding: 13px 14px; background: rgba(255,255,255,.14); color: #fff; font: inherit;
+    font-weight: 700; display: flex; justify-content: space-between; cursor: pointer; }
+  .power:disabled { opacity: .38; cursor: default; }
+  .power.active { background: var(--a); }
+  .sprint { display: none; border-radius: 18px; padding: 12px 14px 10px; margin-bottom: 10px; color: #06140a;
+    background: linear-gradient(90deg, #fff, var(--a)); }
+  .sprint.on { display: block; }
+  .sprint .label { color: rgba(0,0,0,.6); }
+  .sprint .line { display: flex; justify-content: space-between; font-size: 26px; font-weight: 900; }
+  .sprint .bar { background: rgba(0,0,0,.18); margin-top: 6px; } .sprint .bar i { background: #06140a; }
+  .say { min-height: 96px; font-size: 16px; line-height: 1.4; margin-bottom: 10px; }
+  .legs .head { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .legs b { color: var(--dim); font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--a); height: 30px; }
+  .controls { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 10px; }
+  .round { border: 0; border-radius: 999px; background: rgba(255,255,255,.12); color: #fff; font: inherit; font-weight: 700;
+    padding: 13px 18px; cursor: pointer; font-size: 14px; }
+  .round.main { background: #fff; color: #000; padding: 15px 30px; font-size: 16px; }
+  .done h3 { text-align: center; font-size: 34px; margin: 6px 0 4px; }
+  .done .label { text-align: center; display: block; margin-top: 40px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 12px; margin: 34px 6px; }
+  .grid2 b { display: block; font-size: 30px; font-variant-numeric: tabular-nums; }
+  .how ol { padding-left: 20px; margin: 0 0 22px; } .how li { margin-bottom: 10px; }
+  .how .card { background: var(--panel); border: 1px solid var(--line); font-size: 15px; color: var(--dim); }
+
+  /* Features and shots */
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .feature { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 20px; }
+  .feature h3 { font-size: 18px; margin-bottom: 8px; letter-spacing: 0; }
+  .feature p { margin: 0; color: var(--dim); font-size: 15px; }
+  .shots { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 12px; }
+  .shots img { height: 460px; border-radius: 26px; border: 1px solid #2c3040; flex: none; }
+  .status { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px 24px; color: var(--dim); }
+  .status b { color: var(--text); }
+  footer { padding: 34px 0 60px; color: var(--dim); font-size: 14px; border-top: 1px solid var(--line); }
+
+  @media (max-width: 860px) {
+    .hero, .play { grid-template-columns: 1fr; }
+    .features { grid-template-columns: 1fr; }
+    .hero { padding-top: 34px; }
+    .shots img { height: 380px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap hero">
+  <div>
+    <div class="mark">TENACITY</div>
+    <h1>A running app that turns your run into a chase.</h1>
+    <p>Pick a mission, put your headphones in, and a commentator calls your run live while something chases you. Slow down and it closes in. Hold your pace and your loot multiplies. Every few minutes, you sprint.</p>
+    <div class="buttons">
+      <a class="btn primary" href="#play">Try it in your browser</a>
+      <a class="btn" href="demo/tenacity-demo.mp4">Watch the demo</a>
+      <a class="btn" href="https://github.com/CheyS23/Tenacity">View the code</a>
+    </div>
+  </div>
+  <div>
+    <div class="phone">
+      <video controls playsinline preload="metadata" poster="demo/poster.png">
+        <source src="demo/tenacity-demo.mp4" type="video/mp4">
+      </video>
+    </div>
+    <p class="note">The iPhone app in the iOS Simulator, 1 min 56 s. Recorded without sound; the commentator's lines appear on screen.</p>
+  </div>
+</header>
+
+<section id="play">
+  <div class="wrap">
+    <h2>Try the chase</h2>
+    <p class="lead">This is the app's game running in your browser, with the same rules, the same lines and the same sound effects. A slider stands in for your legs. Turn your sound on: the commentary is spoken by your browser's built-in voice.</p>
+    <div class="play">
+      <div class="device" id="device">
+
+        <div class="screen pick on" id="pick">
+          <h3>TENACITY</h3>
+          <p>Pick a mission.</p>
+          <div id="missions"></div>
+          <div class="label" style="margin-top:18px">Terrain</div>
+          <div class="row"><div class="seg" id="terrain">
+            <button data-v="standard" class="on">Classic</button><button data-v="snow">Snow</button>
+            <button data-v="sleet">Sleet</button><button data-v="desert">Desert</button>
+          </div></div>
+        </div>
+
+        <div class="screen" id="run">
+          <div class="top">
+            <div><b id="rTitle"></b><small id="rWho"></small></div>
+            <span class="tag">WEB DEMO</span>
+          </div>
+          <div class="big" id="rDist">0.00</div>
+          <div class="of label">KM OF 1 KM</div>
+          <div class="bar"><i id="rProg"></i></div>
+          <div class="stats">
+            <div class="card"><div class="label">Pace</div><b><span id="rPace">–</span> <small>/km</small></b></div>
+            <div class="card"><div class="label">Time</div><b id="rTime">0:00</b></div>
+            <div class="card"><div class="label" id="rLootName">Loot</div><b><span id="rLoot">0</span> <small id="rMult">×1</small></b></div>
+          </div>
+          <div class="card chase">
+            <div class="head"><span class="label" id="rChaser"></span><b id="rGap"></b></div>
+            <div class="track" id="rTrack"><div class="fill" id="rFill"></div><div class="dot them" id="rThem"></div><div class="dot you"></div></div>
+          </div>
+          <div class="powers">
+            <button class="power" id="pSlow"><span>Slow</span><span id="pSlowCost">FREE</span></button>
+            <button class="power" id="pStop"><span>Stop</span><span id="pStopCost">FREE</span></button>
+          </div>
+          <div class="sprint" id="rSprint">
+            <div class="label" id="rObstacle"></div>
+            <div class="line"><span>SPRINT</span><span id="rSprintLeft"></span></div>
+            <div class="bar"><i id="rSprintBar"></i></div>
+          </div>
+          <div class="card say" id="rSay" aria-live="polite"></div>
+          <div class="card legs">
+            <div class="head"><span class="label">Your legs</span><b id="rLegs"></b></div>
+            <input type="range" id="legs" min="1.4" max="6" step="0.05" value="2.9" aria-label="Your running speed">
+          </div>
+          <div class="controls">
+            <button class="round" id="bSound">Sound on</button>
+            <button class="round main" id="bPause">Pause</button>
+            <button class="round" id="bEnd">End run</button>
+          </div>
+        </div>
+
+        <div class="screen done" id="done">
+          <span class="label" id="dHead">RUN ENDED</span>
+          <h3 id="dTitle"></h3>
+          <div class="grid2">
+            <div><div class="label">Distance</div><b id="dDist"></b></div>
+            <div><div class="label">Time</div><b id="dTime"></b></div>
+            <div><div class="label">Avg pace</div><b id="dPace"></b></div>
+            <div><div class="label" id="dLootName">Loot</div><b id="dLoot"></b></div>
+            <div><div class="label">Sprints won</div><b id="dSprints"></b></div>
+            <div><div class="label">Times caught</div><b id="dCaught"></b></div>
+          </div>
+          <div class="controls" style="justify-content:center"><button class="round main" id="bAgain">Run again</button></div>
+        </div>
+      </div>
+
+      <div class="how">
+        <h3 style="font-size:22px;margin-bottom:14px">How to play</h3>
+        <ol>
+          <li><b>Pick a mission</b> and a terrain. The commentator briefs you and the chase starts after a short warm-up.</li>
+          <li><b>Drag "Your legs"</b> to run faster or slower. The chaser matches the pace you settle into, so easing off lets it close in.</li>
+          <li><b>When SPRINT appears</b>, push the slider up for 20 seconds. Win it and you gain loot and distance from the chaser.</li>
+          <li><b>Slow and Stop</b> hold the chaser off for 15 seconds. You get one of each free, then they cost loot.</li>
+        </ol>
+        <div class="card">On a phone, the app does all of this from your real pace using GPS, with nothing to touch while you run. In Dead City and The Landing, listen for the sirens and for what's behind you.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>What's in the iPhone app</h2>
+    <p class="lead">Built in SwiftUI. Everything below is working in the prototype.</p>
+    <div class="features">
+      <div class="feature"><h3>Three missions</h3><p>Dead City (zombies), The Landing (aliens) and Station Zero (a failing space station), each with its own commentator, story, chaser and loot.</p></div>
+      <div class="feature"><h3>A game that reacts</h3><p>An adaptive pace baseline, a chaser gap, loot with a multiplier, and 20-second sprints with a spoken countdown.</p></div>
+      <div class="feature"><h3>Terrain and time of day</h3><p>Snow, sleet or desert change the obstacles you sprint from. The story is told differently by day and by night.</p></div>
+      <div class="feature"><h3>Works with your music</h3><p>Spotify or any other app keeps playing. Sirens and alarms pause it while the danger lasts, then it carries on.</p></div>
+      <div class="feature"><h3>Reasons to come back</h3><p>A daily streak, a free Slow and a free Stop every day, and an invite link that sets a friend up with the same run.</p></div>
+      <div class="feature"><h3>Kilometres or miles</h3><p>One switch changes every distance and pace, on screen and spoken.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Screens</h2>
+    <p class="lead">From the app running in the iOS Simulator.</p>
+    <div class="shots">
+      <img src="screenshots/home-streak.png" alt="Home screen with a daily streak, the day's free power-ups and the mission list" loading="lazy">
+      <img src="screenshots/landing-briefing.png" alt="Briefing for The Landing with the commentator voice choice" loading="lazy">
+      <img src="screenshots/alert-sounds.png" alt="Terrain, mission music and alert sound settings" loading="lazy">
+      <img src="screenshots/landing-run.png" alt="A run of The Landing with the visitors 49 yards behind" loading="lazy">
+      <img src="screenshots/free-power-ups.png" alt="A Dead City run with free Slow and Stop power-ups" loading="lazy">
+      <img src="screenshots/desert-sprint.png" alt="A sprint from a sliding dune in the desert" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Where it stands</h2>
+    <div class="status">
+      <p style="margin-top:0"><b>Tenacity is a working prototype.</b> It has been run in the iOS Simulator; a real outdoor run on a phone and an App Store release are still to come.</p>
+      <p style="margin-bottom:0">The voices, music and sound effects are placeholders. Realistic voices will replace them once the scripts and each commentator's personality are final.</p>
+    </div>
+    <div class="buttons" style="margin-top:22px">
+      <a class="btn primary" href="https://github.com/CheyS23/Tenacity">Source code on GitHub</a>
+      <a class="btn" href="demo/tenacity-demo.mp4">Demo video</a>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">Tenacity. A prototype running app for iPhone.</div></footer>
+
+<script src="missions.js"></script>
+<script>
+(function () {
+  "use strict";
+  var missions = window.TENACITY_MISSIONS || [];
+  var $ = function (id) { return document.getElementById(id); };
+  var GOAL = 1000, MAX_GAP = 100;
+  var SOUNDS = {
+    "dead-city": { sprintStart: ["siren", "ambulance"], chaserCritical: ["hordeAlarm"], caught: ["hordeAlarm"], close: ["growl", "shuffle", "groan"] },
+    "the-landing": { sprintStart: ["squawk"], chaserCritical: ["squawk"], caught: ["squawk"], close: ["clicks", "clicks", "squawk"] }
+  };
+  var HIGH = { caught: 1, chaserCritical: 1, sprintStart: 1, sprintBehind: 1, sprintCountdown: 1, sprintWin: 1, sprintFail: 1, finish: 1, finalStretch: 1, intro: 1, powerSlow: 1, powerFreeze: 1, powerSlowFree: 1, powerFreezeFree: 1 };
+  var LOW = { multiplierUp: 1, multiplierLost: 1, ambient: 1 };
+
+  var mission, terrain = "standard", g, timer = null, paused = false, soundOn = true;
+  var speaking = false, speakTimer = null, lastSaid = 0, lastLine = {}, lastAlert = -100, nextClose = 0, free, obstacle = null;
+  var audio = {};
+
+  // ---------- Formatting
+  function clock(t) { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2); }
+  function pace(speed) { return speed > 0.3 ? clock(1000 / speed) : "–"; }
+  function spokenPace(speed) {
+    if (speed <= 0.3) return "a standstill";
+    var s = Math.round(1000 / speed), m = Math.floor(s / 60), r = s % 60;
+    return m + (m === 1 ? " minute" : " minutes") + (r ? " " + r : "") + " per kilometer";
+  }
+  function spokenDistance(m) {
+    if (m >= 1000) { var k = Math.round(m / 100) / 10; return k + (k === 1 ? " kilometer" : " kilometers"); }
+    return Math.max(10, Math.round(m / 10) * 10) + " meters";
+  }
+  function pick(list, key) {
+    if (!list || !list.length) return null;
+    var i = Math.floor(Math.random() * list.length);
+    if (list.length > 1 && i === lastLine[key]) i = (i + 1) % list.length;
+    lastLine[key] = i;
+    return list[i];
+  }
+
+  // ---------- Voice and sounds
+  function voiceFor(lang) {
+    var all = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    var english = all.filter(function (v) { return /^en/i.test(v.lang); });
+    return english.filter(function (v) { return v.lang.replace("_", "-") === lang; })[0] || english[0] || null;
+  }
+  function stopSpeech() {
+    clearTimeout(speakTimer); speaking = false;
+    if (window.speechSynthesis) speechSynthesis.cancel();
+  }
+  function say(kind, extra) {
+    var high = HIGH[kind], low = LOW[kind];
+    if (speaking && !high) return false;
+    var text;
+    if (kind === "sprintStart") {
+      obstacle = pick(mission.terrains[terrain].obstacles, "obstacle");
+      text = obstacle.line;
+    } else if (kind === "ambient") {
+      var pool = mission.terrains[terrain].ambient.concat(mission.lines.ambient || []);
+      text = pick(pool, "ambient");
+    } else {
+      text = pick(mission.lines[kind], kind);
+      if (kind === "intro" && mission.terrains[terrain].intro) text += " " + mission.terrains[terrain].intro;
+    }
+    if (!text) return false;
+    var values = {
+      goal: spokenDistance(GOAL), distance: spokenDistance(g.distance), remaining: spokenDistance(Math.max(0, GOAL - g.distance)),
+      pace: spokenPace(g.speed), avgPace: spokenPace(g.elapsed > 0 ? g.distance / g.elapsed : 0), loot: g.loot,
+      gap: Math.max(1, Math.round(g.gap)), gapUnit: "meters", multiplier: g.multiplier, seconds: 20,
+      slowCost: 25, freezeCost: 50, powerTime: "15 seconds", bonus: (extra && extra.bonus) || 0
+    };
+    text = text.replace(/\{(\w+)\}/g, function (all, key) { return key in values ? values[key] : all; });
+    $("rSay").textContent = text;
+    lastSaid = g.elapsed;
+    stopSpeech();
+    speaking = true;
+    var finished = function () { speaking = false; };
+    // A timer always frees the voice, in case the browser never reports the end.
+    speakTimer = setTimeout(finished, Math.min(26000, 900 + text.length * (soundOn ? 85 : 55)));
+    if (soundOn && window.speechSynthesis) {
+      var u = new SpeechSynthesisUtterance(text);
+      var voice = voiceFor(mission.lang);
+      if (voice) u.voice = voice;
+      u.lang = mission.lang; u.pitch = mission.pitch; u.rate = 1;
+      u.onend = function () { clearTimeout(speakTimer); finished(); };
+      speechSynthesis.speak(u);
+    }
+    if (!low) alertFor(kind);
+    return true;
+  }
+  function play(name, volume) {
+    if (!soundOn) return;
+    var a = audio[name] || (audio[name] = new Audio("sounds/" + name + ".m4a"));
+    a.volume = Math.max(0, Math.min(1, volume));
+    a.currentTime = 0;
+    var p = a.play(); if (p && p.catch) p.catch(function () {});
+  }
+  function alertFor(kind) {
+    var set = SOUNDS[mission.id]; if (!set || !set[kind]) return;
+    if (kind !== "sprintStart") {
+      if (g.elapsed - lastAlert < 45) return;
+      lastAlert = g.elapsed;
+    }
+    play(set[kind][Math.floor(Math.random() * set[kind].length)], 0.6);
+  }
+  function closeSound() {
+    var set = SOUNDS[mission.id];
+    if (!set || g.sprint || speaking || g.gap >= 45 || !warmedUp() || g.elapsed < nextClose) return;
+    nextClose = g.elapsed + 8 + Math.random() * 8;
+    play(set.close[Math.floor(Math.random() * set.close.length)], 0.4 + 0.45 * (1 - Math.max(0, g.gap) / 45));
+  }
+
+  // ---------- The game: the same rules as the app's GameEngine, in its lively demo timing
+  function newGame() {
+    return { elapsed: 0, distance: 0, speed: 0, gap: 60, loot: 0, multiplier: 1, caught: 0, sprintsWon: 0, sprintsTotal: 0,
+      sprint: null, finished: false, baseline: 0, power: null, powerLeft: 0, cooldown: 0, movingTime: 0, movingDistance: 0,
+      sampleTime: 0, zone: 2, threatened: false, lastChaserCall: -100, graceUntil: 0, recoveryUntil: 0, nextSprintAt: 35,
+      nextLootAt: 50, story: 0, finalStretch: false, steady: 0, slack: 0, fast: 0, slow: 0, lastPaceCall: -100 };
+  }
+  function warmedUp() { return g.movingTime >= 12; }
+  function tick(dt) {
+    var speed = g.speed, events = [];
+    g.distance += speed * dt; g.elapsed += dt;
+    // Baseline
+    if (speed > 0.8 && !g.sprint) {
+      if (!warmedUp()) {
+        g.movingTime += dt;
+        if (g.movingTime > 4) { g.sampleTime += dt; g.movingDistance += speed * dt; g.baseline = Math.max(1, g.movingDistance / g.sampleTime); }
+      } else { g.baseline = Math.max(1, g.baseline + (speed - g.baseline) * Math.min(1, dt / 120)); }
+    }
+    while (g.distance >= g.nextLootAt) { g.loot += g.multiplier; g.nextLootAt += 50; }
+    if (warmedUp()) { sprintRules(dt, speed, events); chaserRules(dt, speed, events); powerRules(dt, events); multiplierRules(dt, speed, events); paceRules(dt, speed, events); }
+    progressRules(events);
+    return events;
+  }
+  function sprintRules(dt, speed, events) {
+    var s = g.sprint;
+    if (s) {
+      s.left -= dt;
+      var run = 20 - s.left;
+      if (s.from === null && run >= 4) s.from = g.distance;
+      var behind = speed < s.target;
+      if (!s.calledBehind && behind && run >= 6 && s.left > 12) { s.calledBehind = true; events.push(["sprintBehind"]); }
+      if (!s.calledHalf && s.left <= 10) { s.calledHalf = true; events.push([behind ? "sprintBehind" : "sprintMid"]); }
+      if (!s.calledCount && s.left <= 5.5 && s.left > 2) { s.calledCount = true; events.push(["sprintCountdown"]); }
+      if (s.left > 0) return;
+      g.sprint = null; obstacle = null;
+      g.recoveryUntil = g.elapsed + 30;
+      g.nextSprintAt = g.elapsed + 40 + Math.random() * 20;
+      var average = (g.distance - (s.from === null ? g.distance : s.from)) / 16;
+      if (average >= s.target) {
+        g.sprintsWon += 1; var bonus = 10 * g.multiplier; g.loot += bonus; g.gap = Math.min(MAX_GAP, g.gap + 20);
+        events.push(["sprintWin", { bonus: bonus }]);
+      } else { g.gap = Math.min(g.gap, Math.max(8, g.gap - 20)); events.push(["sprintFail"]); }
+    } else if (g.elapsed >= g.nextSprintAt && g.elapsed >= g.graceUntil && GOAL - g.distance > 200) {
+      g.sprintsTotal += 1;
+      g.sprint = { left: 20, target: g.baseline * 1.1, from: null };
+      events.push(["sprintStart"]);
+    }
+  }
+  function chaserRules(dt, speed, events) {
+    var factor = g.sprint ? 1.06 : (g.elapsed < g.recoveryUntil ? 0.85 : 0.96);
+    var chaser = g.baseline * factor;
+    if (g.elapsed < g.graceUntil) chaser = Math.min(chaser, speed);
+    if (g.power === "slow") chaser *= 0.5; else if (g.power === "freeze") chaser = 0;
+    g.gap = Math.min(MAX_GAP, g.gap + (speed - chaser) * dt);
+    if (g.gap <= 0) {
+      g.caught += 1; g.loot -= Math.floor(g.loot / 4); g.multiplier = 1; g.steady = 0; g.gap = 45;
+      g.graceUntil = g.elapsed + 20; g.zone = 2; g.threatened = false; g.sprint = null; obstacle = null;
+      g.nextSprintAt = Math.max(g.nextSprintAt, g.elapsed + 30);
+      events.push(["caught"]); return;
+    }
+    if (g.gap < 10) {
+      if (g.zone !== 0) { g.zone = 0; g.threatened = true; g.lastChaserCall = g.elapsed; events.push(["chaserCritical"]); }
+    } else if (g.gap < 25) {
+      if (g.zone > 1) { g.zone = 1; g.threatened = true; g.lastChaserCall = g.elapsed; events.push(["chaserClose"]); }
+      else if (g.zone === 0 && g.gap > 15) g.zone = 1;
+    } else if (g.gap > 70) {
+      if (g.threatened) { g.threatened = false; events.push(["chaserLost"]); }
+      g.zone = 3;
+    } else if (g.gap > 35) { if (g.zone < 2) g.zone = 2; }
+    var reminder = g.zone === 0 ? 8 : 15;
+    if (g.zone <= 1 && g.elapsed - g.lastChaserCall > reminder) {
+      g.lastChaserCall = g.elapsed; events.push([g.zone === 0 ? "chaserCritical" : "chaserClose"]);
+    }
+  }
+  function powerRules(dt, events) {
+    if (!g.power) { g.cooldown = Math.max(0, g.cooldown - dt); return; }
+    g.powerLeft -= dt;
+    if (g.powerLeft <= 0) { g.power = null; g.powerLeft = 0; g.cooldown = 45; events.push(["powerEnd"]); }
+  }
+  function multiplierRules(dt, speed, events) {
+    if (speed >= g.baseline * 0.95) { g.steady += dt; g.slack = 0; }
+    else if (speed < g.baseline * 0.8) g.slack += dt; else g.slack = 0;
+    if (g.steady >= 25) { g.steady = 0; if (g.multiplier < 5) { g.multiplier += 1; events.push(["multiplierUp"]); } }
+    if (g.slack >= 20) { g.slack = 0; g.steady = 0; if (g.multiplier > 1) { g.multiplier = 1; events.push(["multiplierLost"]); } }
+  }
+  function paceRules(dt, speed, events) {
+    if (g.sprint || g.elapsed < g.recoveryUntil) { g.fast = 0; g.slow = 0; return; }
+    g.fast = speed > g.baseline * 1.1 ? g.fast + dt : 0;
+    g.slow = (speed < g.baseline * 0.87 && speed > 0.3) ? g.slow + dt : 0;
+    if (g.elapsed - g.lastPaceCall <= 25) return;
+    if (g.fast >= 6) { g.fast = 0; g.lastPaceCall = g.elapsed; events.push(["paceUp"]); }
+    else if (g.slow >= 6) { g.slow = 0; g.lastPaceCall = g.elapsed; events.push(["paceDown"]); }
+  }
+  function progressRules(events) {
+    if (g.distance >= GOAL) { g.finished = true; g.sprint = null; events.push(["finish"]); return; }
+    var f = g.distance / GOAL, beats = [[0.25, "storyQuarter"], [0.5, "storyHalf"], [0.75, "storyThreeQuarter"]];
+    if (!g.finalStretch && f >= 0.9) { g.finalStretch = true; events.push(["finalStretch"]); }
+    else if (g.story < beats.length && f >= beats[g.story][0]) { events.push([beats[g.story][1]]); g.story += 1; }
+  }
+  function canBuy(kind) {
+    var cost = kind === "slow" ? 25 : 50;
+    return !g.finished && warmedUp() && !g.power && g.cooldown <= 0 && (free[kind] || g.loot >= cost);
+  }
+  function buy(kind) {
+    if (!canBuy(kind) || paused) return;
+    var wasFree = free[kind];
+    if (wasFree) free[kind] = false; else g.loot -= kind === "slow" ? 25 : 50;
+    g.power = kind; g.powerLeft = 15;
+    say(kind === "slow" ? (wasFree ? "powerSlowFree" : "powerSlow") : (wasFree ? "powerFreezeFree" : "powerFreeze"));
+    draw();
+  }
+
+  // ---------- Screens
+  function show(id) { ["pick", "run", "done"].forEach(function (s) { $(s).classList.toggle("on", s === id); }); }
+  function theme(m) {
+    var root = document.documentElement.style;
+    root.setProperty("--a", m ? m.colors[0] : "#6ba829"); root.setProperty("--b", m ? m.colors[1] : "#143d29");
+  }
+  function start(m) {
+    mission = m; g = newGame(); free = { slow: true, freeze: true }; paused = false; obstacle = null;
+    lastSaid = 0; lastAlert = -100; nextClose = 0; lastLine = {};
+    theme(m);
+    $("rTitle").textContent = m.title; $("rWho").textContent = m.commentator;
+    $("rLootName").textContent = m.loot; $("rChaser").textContent = m.chaser;
+    $("bPause").textContent = "Pause"; $("legs").value = 2.9; g.speed = 2.9;
+    show("run"); draw();
+    say("intro");
+    clearInterval(timer);
+    timer = setInterval(step, 250);
+  }
+  function step() {
+    if (paused) return;
+    g.speed = parseFloat($("legs").value);
+    var events = tick(0.25);
+    events.forEach(function (e) { say(e[0], e[1]); });
+    if (g.finished) { finish(true); return; }
+    if (!speaking && !g.sprint && warmedUp() && g.elapsed - lastSaid > 16) say("ambient");
+    closeSound();
+    draw();
+  }
+  function draw() {
+    $("rDist").textContent = (g.distance / 1000).toFixed(2);
+    $("rProg").style.width = Math.min(100, g.distance / GOAL * 100) + "%";
+    $("rPace").textContent = pace(g.speed); $("rTime").textContent = clock(g.elapsed);
+    $("rLoot").textContent = g.loot; $("rMult").textContent = "×" + g.multiplier;
+    $("rLegs").textContent = pace(g.speed) + " /km";
+    var gap = Math.max(0, g.gap), where = (1 - gap / MAX_GAP) * 100;
+    $("rGap").textContent = g.power ? (g.power === "slow" ? "slowed " : "stopped ") + Math.ceil(g.powerLeft) + "s" : Math.round(gap) + " m behind";
+    $("rThem").style.left = where + "%"; $("rFill").style.left = where + "%";
+    $("rTrack").classList.toggle("danger", gap < 25 && !g.power);
+    [["pSlow", "slow", 25], ["pStop", "freeze", 50]].forEach(function (p) {
+      $(p[0]).disabled = !canBuy(p[1]);
+      $(p[0]).classList.toggle("active", g.power === p[1]);
+      $(p[0] + "Cost").textContent = g.cooldown > 0 && !g.power ? clock(g.cooldown) : (free[p[1]] ? "FREE" : p[2]);
+    });
+    $("rSprint").classList.toggle("on", !!g.sprint);
+    if (g.sprint) {
+      $("rObstacle").textContent = obstacle ? obstacle.name : "";
+      $("rSprintLeft").textContent = Math.ceil(g.sprint.left) + "s";
+      $("rSprintBar").style.width = Math.max(0, g.sprint.left / 20 * 100) + "%";
+    }
+  }
+  function finish(reached) {
+    clearInterval(timer); timer = null;
+    if (!reached) stopSpeech();
+    $("dHead").textContent = reached ? "MISSION COMPLETE" : "RUN ENDED";
+    $("dTitle").textContent = mission.title;
+    $("dDist").textContent = (g.distance / 1000).toFixed(2) + " km"; $("dTime").textContent = clock(g.elapsed);
+    $("dPace").textContent = pace(g.elapsed > 0 ? g.distance / g.elapsed : 0) + " /km";
+    $("dLootName").textContent = mission.loot; $("dLoot").textContent = g.loot;
+    $("dSprints").textContent = g.sprintsWon + " of " + g.sprintsTotal; $("dCaught").textContent = g.caught;
+    show("done");
+  }
+
+  // ---------- Wiring
+  missions.forEach(function (m) {
+    var b = document.createElement("button");
+    b.className = "mission";
+    b.style.background = "linear-gradient(135deg, " + m.colors[0] + ", " + m.colors[1] + ")";
+    var who = document.createElement("span"); who.className = "who"; who.textContent = m.commentator;
+    var title = document.createElement("b"); title.textContent = m.title;
+    var tag = document.createElement("span"); tag.textContent = m.tagline;
+    b.appendChild(who); b.appendChild(title); b.appendChild(tag);
+    b.addEventListener("click", function () { start(m); });
+    $("missions").appendChild(b);
+  });
+  $("terrain").addEventListener("click", function (e) {
+    var v = e.target.getAttribute("data-v"); if (!v) return;
+    terrain = v;
+    Array.prototype.forEach.call(this.children, function (c) { c.classList.toggle("on", c === e.target); });
+  });
+  $("legs").addEventListener("input", function () { if (g) { g.speed = parseFloat(this.value); $("rLegs").textContent = pace(g.speed) + " /km"; $("rPace").textContent = pace(g.speed); } });
+  $("pSlow").addEventListener("click", function () { buy("slow"); });
+  $("pStop").addEventListener("click", function () { buy("freeze"); });
+  $("bPause").addEventListener("click", function () {
+    paused = !paused; this.textContent = paused ? "Resume" : "Pause";
+    if (paused) stopSpeech();
+  });
+  $("bSound").addEventListener("click", function () {
+    soundOn = !soundOn; this.textContent = soundOn ? "Sound on" : "Sound off";
+    if (!soundOn) { stopSpeech(); Object.keys(audio).forEach(function (k) { audio[k].pause(); }); }
+  });
+  $("bEnd").addEventListener("click", function () { finish(false); });
+  $("bAgain").addEventListener("click", function () { stopSpeech(); theme(null); show("pick"); });
+  if (window.speechSynthesis) speechSynthesis.getVoices();
+  window.addEventListener("pagehide", stopSpeech);
+  // For checking the game from the console.
+  window.tenacityDemo = { state: function () { return g; }, missions: missions };
+})();
+</script>
+</body>
+</html>

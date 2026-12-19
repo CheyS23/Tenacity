@@ -12,6 +12,15 @@ pace and your loot multiplies, and every few minutes you have to sprint.
 > replace them once the scripts and the personalities those voices will take on
 > are final.
 
+## Try it
+
+- **[Live page with a playable demo](https://cheys23.github.io/Tenacity/)**: the app's
+  game running in a browser, with the same rules, lines and sound effects. A slider
+  stands in for your legs.
+- **[Demo video](https://cheys23.github.io/Tenacity/demo/tenacity-demo.mp4)** (1 min 56 s):
+  the iPhone app in the iOS Simulator. Recorded without sound; the commentator's
+  lines appear on screen.
+
 ## Screenshots
 
 <p>
@@ -68,11 +77,19 @@ then run: sprint when an obstacle appears, and the commentator reacts to how it 
 
 ## Running it
 
-Open `Tenacity.xcodeproj` in Xcode (iOS 17 or later) and run the `Tenacity` scheme on
-a simulator or an iPhone. In the simulator, demo mode is on by default.
+You need a Mac with Xcode 15 or later.
+
+1. Download or clone this repository.
+2. Open `Tenacity.xcodeproj` in Xcode.
+3. Pick an iPhone simulator (or your own iPhone, iOS 17 or later) and press Run.
+
+In the simulator, demo mode is on by default: a slider stands in for your legs, so a
+run can be tried at a desk. To hear the optional AI voices, paste your own
+ElevenLabs key into the app; nothing else needs setting up.
 
 ## Layout
 
+- `docs` holds the live page: the web demo, the demo video and the screenshots.
 - `Tenacity/Game` holds the rules, missions, commentary, voices and music.
 - `Tenacity/Views` holds the screens.
 - `Tenacity/Support` holds units, theme, keychain and the premium switch.
