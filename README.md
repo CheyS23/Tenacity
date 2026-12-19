@@ -1,5 +1,6 @@
 # Tenacity
-This is a workout app primarily focusing on running. Its target audience is runners who are looking for gamifying their running goals with options to link their running quests to their social circles.
+
+<a href="https://cheys23.github.io/Tenacity/"><img src="docs/tenacity-card.png" alt="Tenacity: a running game for iPhone. A commentator calls your run live while something chases you." width="100%"></a>
 
 A running app for iPhone that turns a run into a chase. Pick a mission, put your
 headphones in, and a commentator calls your run live while something chases you.
