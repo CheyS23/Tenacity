@@ -10,13 +10,15 @@ enum AlertSound: String, CaseIterable {
     case hordeAlarm
     /// Dragging, limping footsteps close behind.
     case shuffle
-    /// A low groan, with a footstep or two.
+    /// A long moan that opens from a hum into an "aah" and sags, with a footstep or two.
     case groan
-    /// A short, rattling snarl from deep in the throat.
+    /// A growl from deep in the throat: slow pulses, every other one half swallowed.
     case growl
-    /// A low bark, then a long, rasping, guttural screech from something large.
+    /// A roar from a throat much bigger than a person's: a few slow knocks
+    /// that run together into a deep, rough bellow. Nothing in it is high.
     case squawk
-    /// Heavy, hollow clicks over a throat rumble: they speed up, stop to listen, start again.
+    /// Hollow clicks from deep in a big throat, over a purr: they speed up,
+    /// stop to listen, start again.
     case clicks
 
     // Weather and ground. The first three loop quietly under a run; the rest
@@ -81,11 +83,11 @@ enum AlertSynth {
             return finish(steps(at: times, length: [3.0, 3.4, 2.6][v], seed: 7 + seed, k: k), fadeOut: 0.3)
         case .groan:
             let length = [2.6, 3.2, 2.1][v]
-            var out = groan(length: length, seed: 11 + seed, k: k)
+            var out = level(strain(groan(length: length, seed: 11 + seed, k: k), by: 1.8))
             let feet = steps(at: [[0.2, 1.5], [0.6, 1.3, 2.4], [1.1]][v], length: length, seed: 23 + seed, k: k)
-            for i in 0..<min(out.count, feet.count) { out[i] += feet[i] * 0.5 }
+            for i in 0..<min(out.count, feet.count) { out[i] += feet[i] * 0.3 }
             return finish(out, fadeOut: 0.4)
-        case .growl: return finish(groan(length: [1.9, 1.4, 2.5][v], seed: 31 + seed, snarl: true, k: k), fadeOut: 0.3)
+        case .growl: return finish(strain(snarl(length: [1.9, 1.4, 2.5][v], seed: 31 + seed, k: k), by: 2.6), fadeOut: 0.3)
         case .squawk: return finish(squawk(seed: 17 + seed, k: k, v: v), fadeOut: 0.35)
         case .clicks: return finish(clicks(seed: 5 + seed, k: k, v: v), fadeOut: 0.25)
         case .snowWind: return finishLoop(length: 10) { snowWind(length: $0) }
@@ -183,126 +185,175 @@ enum AlertSynth {
         return out
     }
 
-    /// A low, rough voice: a buzzing source drooping in pitch, shaped by three
-    /// resonances the way a throat shapes a moan, with breath mixed in.
-    /// With `snarl`, it is lower, noisier and rattles fast: a growl.
-    private static func groan(length: Double, seed: UInt64, snarl: Bool = false, k: Double = 1) -> [Double] {
+    /// What a throat is like. Low, slow pulses, low resonances and very
+    /// little hiss are what make a sound guttural rather than a buzz or a screech.
+    private struct Throat {
+        /// 1 is a human throat. Bigger is a bigger animal: every resonance is lower.
+        var size = 1.0
+        /// How much weaker every other pulse is: the rattle in a growl.
+        var roughness = 0.4
+        /// How uneven the timing of the pulses is.
+        var jitter = 0.06
+        /// How much air is heard.
+        var breath = 0.1
+    }
+
+    /// A creature's voice, made the way a real one is: pulses from the throat,
+    /// never quite even, ringing in the hollow of the chest and mouth.
+    /// `pitch` is pulses a second, `open` how wide the mouth is (0 shut, 1 wide)
+    /// and `loudness` the volume, each over time.
+    private static func voice(
+        _ throat: Throat, length: Double, seed: UInt64,
+        pitch: (Double) -> Double, open: (Double) -> Double, loudness: (Double) -> Double
+    ) -> [Double] {
         let count = Int(length * sampleRate)
         var random = Noise(seed: seed)
-        var chest = Filter(frequency: 170, q: 2)
-        var throat = Filter(frequency: (snarl ? 600 : 430) * k, q: snarl ? 3 : 4)
-        var mouth = Filter(frequency: (snarl ? 1500 : 950) * k, q: snarl ? 4 : 5)
+        let size = throat.size
+        // The resonances of a mouth that is shut (a hum) and one that is wide
+        // open at the back ("aah"); the sound slides between the two.
+        var shut = [Filter(frequency: 400 / size, q: 3.5), Filter(frequency: 900 / size, q: 5)]
+        var wide = [Filter(frequency: 640 / size, q: 4.5), Filter(frequency: 1020 / size, q: 6), Filter(frequency: 2350 / size, q: 6)]
+        let shutLevel = [1.0, 0.55], wideLevel = [1.0, 0.85, 0.3]
+        func mix(_ cutoff: Double) -> Double { 1 - exp(-2 * Double.pi * cutoff / sampleRate) }
+        let chestMix = mix(170), hissMix = mix(1100), smoothMix = mix(3800)
         var out = [Double](repeating: 0, count: count)
-        var phase = 0.0
+        var phase = 1.0, since = 0.0, width = 0.008, strength = 1.0, drift = 1.0
+        var pulse = 0, lastFlow = 0.0, chest = 0.0, hiss = 0.0, smooth = 0.0
         for i in 0..<count {
             let t = Double(i) / sampleRate
-            let droop = (snarl ? 70 - 18 * (t / length) : 104 - 30 * (t / length)) * k
-            let waver = 3 * sin(2 * Double.pi * 4.5 * t) + 2 * sin(2 * Double.pi * 1.3 * t)
-            phase += (droop + waver) / sampleRate
-            let buzz = 2 * (phase - floor(phase)) - 1
-            // Every other pulse is weaker: the rattle of a ruined voice.
-            let rattle = snarl
-                ? 0.3 + 0.7 * abs(sin(Double.pi * 27 * t))
-                : (sin(Double.pi * phase) > 0 ? 1.0 : 0.45)
-            let source = buzz * rattle + random.next() * (snarl ? 0.45 : 0.18)
-            let voiced = chest.run(source) * 0.9 + throat.run(source) + mouth.run(source) * 0.6
-            let swell = min(1, t / (snarl ? 0.12 : 0.4)) * min(1, (length - t) / (snarl ? 0.5 : 0.8))
-            out[i] = voiced * swell
+            let rate = max(1, pitch(t))
+            phase += rate * drift / sampleRate
+            since += 1 / sampleRate
+            if phase >= 1 {
+                phase -= 1
+                since = 0
+                pulse += 1
+                drift = 1 + throat.jitter * random.next()
+                // Every other pulse is weaker, and none is quite like the last.
+                let weak = pulse % 2 == 1 ? 1 - throat.roughness * (0.7 + 0.3 * random.next()) : 1
+                strength = weak * (1 + 0.12 * random.next())
+                // A pulse is short even when they come slowly, so slow ones are
+                // heard one at a time, as knocks in the throat.
+                width = min(0.55 / rate, 0.009)
+            }
+            let x = since / width
+            let flow = x < 0.69 ? 0.5 * (1 - cos(Double.pi * x / 0.69)) : (x < 1 ? cos(Double.pi / 2 * (x - 0.69) / 0.31) : 0)
+            // What is heard is the change in flow: a snap each time the throat shuts.
+            let snap = (flow - lastFlow) * width * sampleRate / 5
+            lastFlow = flow
+            hiss += (random.next() - hiss) * hissMix
+            let source = snap * strength + hiss * throat.breath * (0.3 + 0.7 * flow)
+            chest += (source - chest) * chestMix
+            let o = min(1, max(0, open(t)))
+            var hum = 0.0, aah = 0.0
+            for band in shut.indices { hum += shut[band].run(source) * shutLevel[band] }
+            for band in wide.indices { aah += wide[band].run(source) * wideLevel[band] }
+            // Rounded off at the top, so nothing in it is sharp or hissy.
+            // Only a little of the deepest part: small earphones can't play it,
+            // and the throat is what should be heard.
+            smooth += (chest * 0.1 + hum * (1 - o) + aah * o - smooth) * smoothMix
+            out[i] = smooth * loudness(t)
         }
         return out
+    }
+
+    /// Brings a sound to full level, so two can be mixed in a known balance.
+    private static func level(_ samples: [Double]) -> [Double] {
+        let peak = samples.reduce(0) { max($0, abs($1)) }
+        return peak > 0 ? samples.map { $0 / peak } : samples
+    }
+
+    /// Presses a voice harder, the way a throat under strain sounds fuller
+    /// and rougher without getting any higher. It also makes it carry: a sound
+    /// that is all short pulses is quiet for its peak level.
+    private static func strain(_ samples: [Double], by drive: Double = 2.2) -> [Double] {
+        level(samples).map { tanh($0 * drive) }
+    }
+
+    /// A long moan from a ruined throat: it starts as a hum, opens into an
+    /// "aah", and sags as the breath runs out.
+    private static func groan(length: Double, seed: UInt64, k: Double = 1) -> [Double] {
+        voice(
+            Throat(size: 1.15, roughness: 0.45, jitter: 0.05, breath: 0.1), length: length, seed: seed,
+            pitch: { t in (84 - 32 * (t / length)) * k + 3 * sin(2 * Double.pi * 4.5 * t) + 2 * sin(2 * Double.pi * 1.3 * t) },
+            open: { t in
+                let x = t / length
+                return x < 0.35 ? 0.9 * x / 0.35 : 0.9 - 0.7 * (x - 0.35) / 0.65
+            },
+            loudness: { t in min(1, t / 0.4) * min(1, (length - t) / 0.8) }
+        )
+    }
+
+    /// A growl: pulses too slow for a voice to hold steady, so each one is
+    /// felt, every other one half swallowed, through a mouth that is barely open.
+    private static func snarl(length: Double, seed: UInt64, k: Double = 1) -> [Double] {
+        voice(
+            Throat(size: 1.2, roughness: 0.7, jitter: 0.1, breath: 0.13), length: length, seed: seed,
+            pitch: { t in (46 - 10 * (t / length)) * k + 2 * sin(2 * Double.pi * 3.1 * t) },
+            open: { t in 0.5 + 0.2 * sin(2 * Double.pi * 2.2 * t) },
+            loudness: { t in
+                min(1, t / 0.1) * min(1, (length - t) / 0.5) * (0.78 + 0.22 * sin(2 * Double.pi * 7.5 * t))
+            }
+        )
     }
 
     // MARK: The visitors
 
-    /// A short bark, then one long screech. Kept low and rough on purpose: a
-    /// harsh buzz with a clashing second voice and a voice an octave below, a
-    /// fast rattle in its loudness, breath noise, and heavy distortion.
+    /// A roar from something much bigger than a person. A few slow knocks in
+    /// the throat speed up until they run together, the mouth opens, and the
+    /// roar swells and sags. Two throats sound at once, which is what makes it
+    /// not of this world; both are deep, so nothing in it screeches.
     private static func squawk(seed: UInt64, k: Double, v: Int) -> [Double] {
         let length = [2.3, 2.9, 1.8][v]
-        let count = Int(length * sampleRate)
-        var random = Noise(seed: seed)
-        var chest = Filter(frequency: 260, q: 2)
-        var throat = Filter(frequency: 620, q: 3)
-        var mouth = Filter(frequency: 1350, q: 4)
-        var rasp = Filter(frequency: 2600, q: 3)
-        var out = [Double](repeating: 0, count: count)
-        var phase = 0.0, clash = 0.0, under = 0.0
-        for i in 0..<count {
-            let t = Double(i) / sampleRate
-            let pitch: Double
-            let shape: Double
-            if t < 0.24 {
-                // The bark.
-                let x = t / 0.24
-                pitch = (210 - 60 * x) * k
-                shape = min(1, x / 0.1) * min(1, (1 - x) / 0.3)
-            } else if t < 0.4 {
-                pitch = 140
-                shape = 0
-            } else {
-                // The screech: climbs, then sags a long way down.
-                let x = (t - 0.4) / (length - 0.4)
-                let turn = [0.3, 0.55, 0.2][v]
-                pitch = (x < turn ? 140 + 190 * (x / turn) : 330 - 230 * ((x - turn) / (1 - turn))) * k
-                shape = min(1, x / 0.04) * min(1, (1 - x) / 0.3)
-            }
-            let wobble = 1 + 0.04 * sin(2 * Double.pi * 11 * t) + 0.03 * random.next()
-            phase += pitch * wobble / sampleRate
-            clash += pitch * 1.43 * wobble / sampleRate
-            under += pitch * 0.5 / sampleRate
-            func saw(_ p: Double) -> Double { 2 * (p - p.rounded(.down)) - 1 }
-            let rattle = 0.3 + 0.7 * abs(sin(Double.pi * [31.0, 24.0, 38.0][v] * t))
-            let breath = random.next()
-            let source = (saw(phase) + 0.7 * saw(clash) + 0.8 * saw(under)) * rattle + 0.5 * breath
-            let driven = tanh(source * 3)
-            let voiced = chest.run(driven) * 1.1 + throat.run(driven) + mouth.run(driven) * 0.7
-                + rasp.run(breath * rattle) * 0.5
-            out[i] = tanh(voiced * 0.9) * shape
+        let knocks = 0.45
+        let turn = knocks + [0.25, 0.4, 0.2][v] * (length - knocks)
+        let pitch: (Double) -> Double = { t in
+            if t < knocks { return (9 + 50 * pow(t / knocks, 2)) * k }
+            if t < turn { return (59 + 14 * (t - knocks) / (turn - knocks)) * k }
+            return (73 - 31 * (t - turn) / (length - turn)) * k
         }
-        return out
+        let open: (Double) -> Double = { t in
+            t < knocks ? 0.3 : 0.3 + 0.7 * sin(Double.pi * (t - knocks) / (length - knocks))
+        }
+        let loudness: (Double) -> Double = { t in
+            min(1, t / 0.02) * min(1, (length - t) / 0.5) * (t < knocks ? 0.8 : 1)
+        }
+        let big = voice(Throat(size: 1.75, roughness: 0.55, jitter: 0.08, breath: 0.07), length: length, seed: seed,
+                        pitch: pitch, open: open, loudness: loudness)
+        let second = voice(Throat(size: 1.42, roughness: 0.55, jitter: 0.08, breath: 0.05), length: length, seed: seed,
+                           pitch: pitch, open: open, loudness: loudness)
+        let a = level(big), b = level(second)
+        return strain(a.indices.map { a[$0] + 0.5 * b[$0] })
     }
 
-    /// A run of heavy clicks: each a hollow knock with a short snap on top, over
-    /// a low rattling rumble from the throat.
+    /// Clicking from deep in a big throat: hollow knocks that start slow,
+    /// quicken and slow again, stopping once as if listening for an answer,
+    /// over a low purr.
     private static func clicks(seed: UInt64, k: Double, v: Int) -> [Double] {
         let length = [2.8, 3.3, 2.2][v]
-        let count = Int(length * sampleRate)
-        var random = Noise(seed: seed)
-        var out = [Double](repeating: 0, count: count)
-        var t = 0.08
-        while t < length - 0.25 {
-            // Stop in the middle, like something listening for an answer.
-            let stop = [1.25, 1.9, 0.7][v]
-            if t > stop && t < stop + 0.35 { t = stop + 0.35 }
-            let knock = (190 + 60 * random.next()) * k
-            let snap = (950 + 150 * random.next()) * k
-            let weight = 0.8 + 0.2 * random.next()
-            let start = Int(t * sampleRate)
-            for offset in 0..<Int(0.09 * sampleRate) where start + offset < count {
-                let since = Double(offset) / sampleRate
-                out[start + offset] += weight * (
-                    sin(2 * Double.pi * knock * since) * exp(-since / 0.016)
-                        + 0.45 * sin(2 * Double.pi * snap * since) * exp(-since / 0.004)
-                        + 0.3 * random.next() * exp(-since / 0.002)
-                )
+        let stop = [1.25, 1.9, 0.7][v]
+        let slowest = [6.0, 5.0, 8.0][v], quicken = [18.0, 13.0, 24.0][v]
+        let knocks = voice(
+            Throat(size: 1.35 / k, roughness: 0.2, jitter: 0.2, breath: 0), length: length, seed: seed,
+            pitch: { t in
+                let swell = sin(Double.pi * t / length)
+                return slowest + quicken * swell * swell
+            },
+            open: { _ in 0.75 },
+            loudness: { t in
+                // Silent for a moment in the middle.
+                let before = min(1, max(0, (stop - t) / 0.03)), after = min(1, max(0, (t - stop - 0.35) / 0.03))
+                return max(before, after) * min(1, (length - t) / 0.25)
             }
-            // Slow, then fast, then slow again.
-            let swell = sin(Double.pi * t / length)
-            let rate = [6.0, 5.0, 8.0][v] + [18.0, 13.0, 24.0][v] * swell * swell
-            t += (1 / rate) * (1 + 0.2 * random.next())
-        }
-        // The rumble underneath.
-        var chest = Filter(frequency: 180, q: 1.5)
-        var phase = 0.0
-        for i in 0..<count {
-            let now = Double(i) / sampleRate
-            phase += (58 - 8 * now / length) / sampleRate
-            let buzz = 2 * (phase - phase.rounded(.down)) - 1
-            let rattle = 0.4 + 0.6 * abs(sin(Double.pi * 19 * now))
-            let swell = min(1, now / 0.3) * min(1, (length - now) / 0.5)
-            out[i] = tanh((out[i] + chest.run(buzz) * rattle * swell * 1.6) * 1.8)
-        }
-        return out
+        )
+        let purr = voice(
+            Throat(size: 1.6 / k, roughness: 0.5, jitter: 0.08, breath: 0.05), length: length, seed: seed + 1,
+            pitch: { t in (27 - 4 * t / length) * k },
+            open: { _ in 0.1 },
+            loudness: { t in min(1, t / 0.3) * min(1, (length - t) / 0.5) }
+        )
+        let a = level(knocks), b = level(purr)
+        return strain(a.indices.map { a[$0] + 0.3 * b[$0] }, by: 2.6)
     }
 
     // MARK: Weather and ground

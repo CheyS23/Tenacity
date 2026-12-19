@@ -93,10 +93,12 @@ then run: sprint when an obstacle appears, and the commentator reacts to how it 
   other app) is already playing when you start, it keeps playing and the score
   stays off.
 - **Alert sounds** (Dead City and The Landing): a siren, an ambulance or a low
-  horde alarm in Dead City, and an alien screech in The Landing, cut in when a
+  horde alarm in Dead City, and a deep alien roar in The Landing, cut in when a
   sprint starts or the chaser is on you. They pause your own music until the danger
   has passed, then it carries on. When the chaser is close you hear it behind you:
-  growls, groans and shuffling feet, or heavy clicking. The briefing has buttons to
+  growls, groans and shuffling feet, or clicking from deep in a throat. The
+  creature sounds are built like a voice (slow pulses ringing in a big throat), so
+  they are low and rough rather than shrill. The briefing has buttons to
   hear each sound, and a switch to turn them off. Every sound has three versions and
   the same one never plays twice running. All of these sounds are generated
   placeholders.
