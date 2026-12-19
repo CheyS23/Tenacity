@@ -32,6 +32,10 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         let text: String
         let priority: SpeechPriority
         let delivery: Delivery
+        /// A sound that belongs with the line (a siren before "Sprint!"). It is
+        /// started just before the line and says how long it will be heard;
+        /// the line waits that long.
+        var cue: (() -> TimeInterval)? = nil
         /// When it was asked for, so a line that waited too long can be dropped.
         var asked = Date()
 
@@ -54,6 +58,15 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
 
     /// How long to wait for an AI clip before saying the line in the built-in voice.
     private static let aiPatience: TimeInterval = 4
+
+    /// Nothing is said over a sound effect. This is when the one playing ends.
+    private var soundEnds = Date.distantPast
+    /// True while a line is waiting for a sound to finish before it is said.
+    private var holdingForSound = false
+    /// Something more urgent arrived while a line waited for a sound.
+    private var yieldAskedWhileHolding = false
+    /// Fades out the sound effects, for a warning that can't wait for them.
+    var hushSounds: (() -> Void)?
 
     private let synthesizer = AVSpeechSynthesizer()
     private var mission: Mission?
@@ -226,14 +239,24 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         return text
     }
 
-    func speak(_ text: String, priority: SpeechPriority = .normal, delivery: Delivery = .easy) {
+    /// A sound effect has started on its own (a growl close behind): the next
+    /// line waits until it is over.
+    func makeWay(for seconds: TimeInterval) {
+        soundEnds = max(soundEnds, Date().addingTimeInterval(seconds))
+    }
+
+    /// - Parameter cue: a sound to play first. The line is said once it is over.
+    func speak(_ text: String, priority: SpeechPriority = .normal, delivery: Delivery = .easy,
+               cue: (() -> TimeInterval)? = nil) {
         guard !text.isEmpty else { return }
         if isMuted {
+            // With the commentator off, the sound still says what's happening.
+            _ = cue?()
             caption = text
             lastFinished = Date()
             return
         }
-        let line = Line(text: text, priority: priority, delivery: delivery)
+        let line = Line(text: text, priority: priority, delivery: delivery, cue: cue)
         recoverIfStalled()
         guard isSpeaking else {
             perform(line)
@@ -301,6 +324,41 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         utterStarted = Date()
         isSpeaking = true
         caption = line.text
+
+        // Nothing is said over a sound effect. A warning cuts the sound short;
+        // anything else waits for it to finish.
+        var wait = soundEnds.timeIntervalSinceNow
+        if wait > 0.05, line.delivery.pressure >= 2 {
+            hushSounds?()
+            wait = 0.3
+            soundEnds = Date().addingTimeInterval(wait)
+        }
+        guard wait > 0.05 || line.cue != nil else {
+            deliver(line, id: id)
+            return
+        }
+        holdingForSound = true
+        yieldAskedWhileHolding = false
+        if wait > 0.05 { log("waiting \(String(format: "%.1f", wait)) s for a sound to finish") }
+        DispatchQueue.main.asyncAfter(deadline: .now() + max(0, wait)) { [weak self] in
+            guard let self, self.currentID == id else { return }
+            // The line's own sound (a siren, the horde alarm) is heard first.
+            let lead = line.cue?() ?? 0
+            if lead > 0 {
+                self.soundEnds = Date().addingTimeInterval(lead)
+                self.log("sound first, \(String(format: "%.1f", lead)) s")
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + lead) { [weak self] in
+                guard let self, self.currentID == id else { return }
+                self.holdingForSound = false
+                self.utterStarted = Date()
+                self.deliver(line, id: id)
+            }
+        }
+    }
+
+    /// Says the line, in the runner's own voice, an AI voice or the built-in one.
+    private func deliver(_ line: Line, id: UUID) {
         log("speaking (\(line.delivery)): \(line.text)")
 
         // The runner's own recording of this line comes before any other voice.
@@ -402,7 +460,10 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         let parts = utterances(for: line.text, delivery: line.delivery)
         currentParts = parts.map(\.utterance)
         sentenceEnds = Set(parts.indices.filter { parts[$0].endsSentence })
-        yieldAfterSentence = false
+        // If something urgent came in while this line waited for a sound, it
+        // gives way after its first sentence.
+        yieldAfterSentence = yieldAskedWhileHolding
+        yieldAskedWhileHolding = false
         if parts.isEmpty { advance() } else { speakSentence(from: 0) }
     }
 
@@ -421,7 +482,9 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     /// Makes room for an urgent line without cutting a word off: the built-in
     /// voice stops at the end of its sentence, and an AI clip is faded out.
     private func yieldSoon() {
-        if awaitingAudio {
+        if holdingForSound {
+            yieldAskedWhileHolding = true
+        } else if awaitingAudio {
             halt()
             advance()
         } else if let player, player.isPlaying {
@@ -636,6 +699,7 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     /// Silences whatever is playing or loading, without touching the queue.
     private func halt() {
         currentID = nil
+        holdingForSound = false
         awaitingAudio = false
         player?.stop()
         player = nil
@@ -647,6 +711,8 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
 
     /// The current line is over: say the waiting one, or go quiet.
     private func advance() {
+        holdingForSound = false
+        log("line over")
         currentParts = []
         player = nil
         yieldAfterSentence = false
@@ -711,7 +777,7 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     /// Safety net: if playback went quiet without telling us, move on rather than
     /// leaving every later line waiting behind it.
     private func recoverIfStalled() {
-        guard isSpeaking, !awaitingAudio, !synthesizer.isSpeaking, player?.isPlaying != true,
+        guard isSpeaking, !awaitingAudio, !holdingForSound, !synthesizer.isSpeaking, player?.isPlaying != true,
               Date().timeIntervalSince(utterStarted) > 3 else { return }
         log("recovered from a stalled line")
         advance()
@@ -744,7 +810,7 @@ final class Commentator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
 
     private func log(_ message: String) {
         #if DEBUG
-        print("[Commentator] \(message)")
+        print("[Commentator] \(String(format: "%.1f", ProcessInfo.processInfo.systemUptime)) \(message)")
         #endif
     }
 

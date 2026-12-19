@@ -565,7 +565,7 @@ struct BriefingView: View {
         for sound in sounds where !seen.contains(sound) { seen.append(sound) }
         for (index, sound) in seen.enumerated() {
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 3.2) {
-                alertSample.play(sound, volume: sound.loops ? 0.5 : 0.8, dropsBack: false)
+                alertSample.play(sound, volume: sound.loops ? 0.5 : 0.8)
             }
         }
     }

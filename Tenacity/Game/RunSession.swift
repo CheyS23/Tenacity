@@ -42,6 +42,10 @@ final class RunSession: ObservableObject, Identifiable {
     private var alertHoldUntil = Date.distantPast
     private var lastAlert = Date.distantPast
     private var nextCloseSound = Date.distantPast
+    /// Until then the sprint call (its sound, then the words) has the floor.
+    private var sprintCallUntil = Date.distantPast
+    /// An obstacle's own sound, waiting for the commentator to finish the sprint call.
+    private var obstacleSoundDue: AlertSound?
 
     private lazy var music = MusicBed(missionID: mission.id)
     private var speaking: AnyCancellable?
@@ -74,6 +78,7 @@ final class RunSession: ObservableObject, Identifiable {
             // The weather pulls back too, so every word is clear.
             self.alertPlayer.setLoopVolume(isSpeaking ? Self.weatherQuiet : Self.weatherLevel)
         }
+        commentator.hushSounds = { [weak self] in self?.alertPlayer.hush() }
         if musicOn { music.start() }
         prepareSounds()
         startWeather()
@@ -178,16 +183,18 @@ final class RunSession: ObservableObject, Identifiable {
         alertPlayer.startLoop(weather, volume: commentator.isSpeaking ? Self.weatherQuiet : Self.weatherLevel)
     }
 
-    /// The sound of whatever just set off a sprint: an avalanche, a stampede,
-    /// a sandstorm arriving.
-    private func playObstacleSound(_ obstacle: Obstacle, alsoAlerting: Bool) {
-        guard Terrain.soundsEnabled, let sound = obstacle.sound else { return }
-        // If a siren is already going off, let it land first.
-        let wait = alsoAlerting ? 1.4 : 0
-        DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak self] in
-            guard let self, self.phase == .running, self.engine.sprint != nil else { return }
-            self.raiseAlert(sound, volume: 0.75)
+    /// The sound of whatever set off the sprint (an avalanche, a stampede),
+    /// when the mission's warning went first. It is heard once the commentator
+    /// has made the call, in the quiet before the countdown.
+    private func playObstacleSoundIfDue() {
+        guard let sound = obstacleSoundDue else { return }
+        guard phase == .running, let sprint = engine.sprint, sprint.remaining > 9 else {
+            obstacleSoundDue = nil
+            return
         }
+        guard !commentator.isSpeaking else { return }
+        obstacleSoundDue = nil
+        commentator.makeWay(for: raiseAlert(sound, volume: 0.75, limit: 3.5))
     }
 
     // MARK: Alerts
@@ -214,13 +221,15 @@ final class RunSession: ObservableObject, Identifiable {
 
     /// Plays an alert. If the runner is listening to their own music, it is paused
     /// first and stays paused until the danger (and the talking) is over.
-    private func raiseAlert(_ sound: AlertSound, volume: Float = 0.6) {
+    /// Returns how many seconds the sound will be heard.
+    @discardableResult
+    private func raiseAlert(_ sound: AlertSound, volume: Float = 0.6, limit: TimeInterval? = nil) -> TimeInterval {
         if !musicOn {
             alertHolding = true
             alertHoldUntil = Date().addingTimeInterval(6)
             commentator.claimAudio()
         }
-        alertPlayer.play(sound, volume: volume)
+        return alertPlayer.play(sound, volume: volume, limit: limit)
     }
 
     /// Hands the audio back once the sprint is over and the commentator is quiet.
@@ -241,7 +250,9 @@ final class RunSession: ObservableObject, Identifiable {
         // Heard more often the nearer it gets.
         nextCloseSound = Date().addingTimeInterval(engine.gap < 15 ? Double.random(in: 4...8) : Double.random(in: 8...16))
         let closeness = Float(1 - max(0, engine.gap) / 45)
-        alertPlayer.play(sound, volume: 0.4 + 0.45 * closeness, pan: Bool.random() ? -0.55 : 0.55, dropsBack: false)
+        let heard = alertPlayer.play(sound, volume: 0.4 + 0.45 * closeness, pan: Bool.random() ? -0.55 : 0.55, limit: 3.5)
+        // The commentator lets it be heard: only a warning cuts in on it.
+        commentator.makeWay(for: heard)
         // With the runner's own music playing, let it come back up afterwards.
         DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) { [weak self] in
             self?.commentator.releaseAudioIfIdle()
@@ -323,6 +334,7 @@ final class RunSession: ObservableObject, Identifiable {
         }
         updateAlertHold()
         playCloseSoundIfDue()
+        playObstacleSoundIfDue()
         if musicOn { music.intensity = musicIntensity }
 
         if engine.finished {
@@ -405,6 +417,8 @@ final class RunSession: ObservableObject, Identifiable {
         }
         // A sprint has its own calls; the chaser's wait until it is over.
         if engine.sprint != nil, [.chaserNear, .chaserClose, .chaserCritical, .pullAway].contains(kind) { return }
+        // The sprint call is heard out before the runner is told they're behind.
+        if kind == .sprintBehind || kind == .sprintMid, Date() < sprintCallUntil { return }
         // With the chaser this close, the score and the small talk can wait.
         // So can the debrief of a lost sprint: the warning says it all.
         if kind.isChatter || kind == .sprintFail, inDanger { return }
@@ -416,12 +430,16 @@ final class RunSession: ObservableObject, Identifiable {
         if kind == .sprintStart, let next = commentator.nextObstacle(for: mission) {
             obstacle = next
             let warning = obstacleSpeaksForItself(next) ? nil : alertSound(for: kind)
-            if let warning { raiseAlert(warning) }
-            playObstacleSound(next, alsoAlerting: warning != nil)
-            commentator.speak(Commentator.fill(next.line, with: values), priority: priority, delivery: kind.delivery)
+            let own = Terrain.soundsEnabled ? next.sound : nil
+            // One sound is heard before the call, and the call waits for it: the
+            // mission's warning, or the obstacle itself. If the warning went
+            // first, the obstacle is heard after the call.
+            obstacleSoundDue = warning != nil ? own : nil
+            sprintCallUntil = Date().addingTimeInterval(8)
+            commentator.speak(Commentator.fill(next.line, with: values), priority: priority, delivery: kind.delivery,
+                              cue: soundCue(warning ?? own, volume: warning != nil ? 0.6 : 0.75, limit: 2.6))
             return
         }
-        if let sound = alertSound(for: kind) { raiseAlert(sound) }
         let text = commentator.line(kind, mission: mission, values: values)
         if kind == .intro {
             // The opening is two things: the danger, said as a warning, and
@@ -431,7 +449,15 @@ final class RunSession: ObservableObject, Identifiable {
             if !job.isEmpty { commentator.speak(job, priority: priority, delivery: kind.delivery) }
             return
         }
-        commentator.speak(text, priority: priority, delivery: kind.delivery)
+        commentator.speak(text, priority: priority, delivery: kind.delivery,
+                          cue: soundCue(alertSound(for: kind), volume: 0.6, limit: 3))
+    }
+
+    /// Wraps a warning sound so the commentator can play it right before the
+    /// line it belongs to, and wait for it.
+    private func soundCue(_ sound: AlertSound?, volume: Float, limit: TimeInterval) -> (() -> TimeInterval)? {
+        guard let sound else { return nil }
+        return { [weak self] in self?.raiseAlert(sound, volume: volume, limit: limit) ?? 0 }
     }
 
     /// Splits an opening line after the sentence that names the danger: the

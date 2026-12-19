@@ -54,6 +54,10 @@ then run: sprint when an obstacle appears, and the commentator reacts to how it 
 - **A commentator on your side**: urgent when it matters, never belittling. A missed
   sprint gets "we'll get the next one". Lines wait for the one before to finish, with
   a breath between them, and a story line that was interrupted picks up where it left off.
+- **Sound first, then the voice**: the commentator never talks over a sound effect.
+  A siren, the horde alarm or an avalanche is heard first, and the call comes when
+  it is over. A growl close behind is left to finish before the next remark; only a
+  danger call cuts in, and it fades the sound out first.
 - **Danger that builds**: when the chaser starts to gain, the commentator says so low
   and early. Under 25 meters the story stops and the calls turn urgent, every ten
   seconds; under 10 meters they are alarms, every six, with the chaser heard right

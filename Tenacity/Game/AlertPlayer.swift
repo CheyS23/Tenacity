@@ -1,7 +1,7 @@
 import AVFoundation
 
-/// Plays a mission's sound effects. Several can overlap: a siren doesn't cut off
-/// the footsteps behind you. Each effect has a few versions, and one is picked
+/// Plays a mission's sound effects. Each one is heard on its own: the
+/// commentator waits for it, and it is faded out if something urgent must be said. Each effect has a few versions, and one is picked
 /// at random each time so the same clip isn't heard twice running.
 final class AlertPlayer {
     private struct Key: Hashable {
@@ -51,28 +51,65 @@ final class AlertPlayer {
         return version
     }
 
+    /// Plays a sound once and says for how many seconds it will be heard, so
+    /// the commentator can wait for it.
     /// - Parameters:
-    ///   - volume: how loud it starts, 0 to 1.
+    ///   - volume: how loud it is, 0 to 1.
     ///   - pan: -1 is the left ear, 1 the right, 0 both.
-    ///   - dropsBack: starts loud, then sinks so the commentator can be heard over it.
-    func play(_ sound: AlertSound, volume: Float = 0.6, pan: Float = 0, dropsBack: Bool = true) {
+    ///   - limit: the longest it may run; a longer sound is faded out by then.
+    @discardableResult
+    func play(_ sound: AlertSound, volume: Float = 0.6, pan: Float = 0, limit: TimeInterval? = nil) -> TimeInterval {
         let version = nextVersion(of: sound)
+        let key = Key(sound: sound, version: version)
+        lock.lock()
+        let ready = clips[key]
+        lock.unlock()
+        if let ready { return start(ready, sound, version, volume: volume, pan: pan, limit: limit) }
+        // Not made yet (rare: they are prepared before the run): make it now.
         let started = generation
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let data = self?.clip(sound, version) else { return }
             DispatchQueue.main.async {
-                guard let self, self.generation == started, let player = try? AVAudioPlayer(data: data) else { return }
-                try? AVAudioSession.sharedInstance().setActive(true)
-                self.players[sound] = player
-                player.volume = volume
-                player.pan = pan
-                player.play()
-                if dropsBack { player.setVolume(volume * 0.3, fadeDuration: max(1.1, player.duration * 0.6)) }
-                #if DEBUG
-                print("[Alert] playing \(sound.rawValue) v\(version) at volume \(String(format: "%.2f", volume))")
-                #endif
+                guard let self, self.generation == started else { return }
+                self.start(data, sound, version, volume: volume, pan: pan, limit: limit)
             }
         }
+        return limit ?? 3
+    }
+
+    @discardableResult
+    private func start(_ data: Data, _ sound: AlertSound, _ version: Int, volume: Float, pan: Float, limit: TimeInterval?) -> TimeInterval {
+        guard let player = try? AVAudioPlayer(data: data) else { return 0 }
+        try? AVAudioSession.sharedInstance().setActive(true)
+        players[sound] = player
+        player.volume = volume
+        player.pan = pan
+        player.play()
+        var heard = player.duration
+        if let limit, heard > limit {
+            heard = limit
+            let fade = 0.45
+            DispatchQueue.main.asyncAfter(deadline: .now() + limit - fade) { [weak player] in
+                guard let player, player.isPlaying else { return }
+                player.setVolume(0, fadeDuration: fade)
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + limit + 0.05) { [weak player] in player?.stop() }
+        }
+        #if DEBUG
+        print("[Alert] \(String(format: "%.1f", ProcessInfo.processInfo.systemUptime)) playing \(sound.rawValue) v\(version) at volume \(String(format: "%.2f", volume)) for \(String(format: "%.1f", heard)) s")
+        #endif
+        return heard
+    }
+
+    /// Fades out whatever is sounding, because something urgent has to be said.
+    func hush(over fade: TimeInterval = 0.25) {
+        for player in players.values where player.isPlaying {
+            player.setVolume(0, fadeDuration: fade)
+            DispatchQueue.main.asyncAfter(deadline: .now() + fade + 0.05) { [weak player] in player?.stop() }
+        }
+        #if DEBUG
+        print("[Alert] \(String(format: "%.1f", ProcessInfo.processInfo.systemUptime)) hushed for the commentator")
+        #endif
     }
 
     // MARK: The weather under a run
