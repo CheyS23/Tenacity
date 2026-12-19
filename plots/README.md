@@ -10,6 +10,8 @@ Every story Tenacity tells, sorted by **theme** (the mission), then **time of da
 
 The lines that cut in when the chaser closes on the runner are the same in every story. They are in [danger-calls.md](danger-calls.md), in the order they build.
 
+What each narrator says about the real weather and the hills on a planned route is in [weather-and-hills.md](weather-and-hills.md).
+
 ## How a plot is laid out
 
 Each theme tells one story. Every story has the same shape, tied to how far the runner has got:

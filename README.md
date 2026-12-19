@@ -18,10 +18,12 @@ pace and your loot multiplies, and every few minutes you have to sprint.
   game running in a browser, with the same rules, lines and sound effects. A slider
   stands in for your legs.
 - **[Demo video](https://cheys23.github.io/Tenacity/demo/tenacity-demo.mp4)** (2 minutes,
-  with sound): the iPhone app in the iOS Simulator, running Dead City twice. First a
-  clean run: the opening, a sprint won, and the finish with grade S (every sprint
-  won, never caught). Then a rough one: the horde closes in, catches the runner
-  twice and takes rations, and the run ends with grade C.
+  with sound): the iPhone app in the iOS Simulator. It opens with a route being
+  planned on the map: a 2 km loop from Primrose Hill, with where to jog, run and
+  sprint on it and the weather there. The run starts, Sergeant Finch remarks on the
+  rain, calls a sprint, and warns of the hill. Then the end of a clean run (grade S:
+  every sprint won, never caught) and a rough one: the horde closes in, catches the
+  runner and takes rations, and the run ends with grade C.
 - **[The plots](plots/README.md)**: every story the app tells, sorted by mission
   and time of day.
 
@@ -33,14 +35,18 @@ pace and your loot multiplies, and every few minutes you have to sprint.
   <img src="docs/screenshots/obstacles-and-sounds.png" width="140" alt="The briefing's settings: the obstacles that set off a sprint, with buttons to hear them, the horde and the warning sounds">
   <img src="docs/screenshots/dead-city-opening-run.png" width="140" alt="The first seconds of a Dead City run: Sergeant Finch opens with The horde is right behind you, and free Slow and Stop buttons show how many are left">
   <img src="docs/screenshots/dead-city-sprint.png" width="140" alt="A sprint in Dead City, set off by a fast one, with 20 seconds on the clock">
+  <img src="docs/screenshots/briefing-route-and-weather.png" width="140" alt="The briefing with a planned route: Primrose Hill, a 2.0 km loop with 31 meters of climbing and 1 hill, and the weather there: 8 degrees, drizzle">
+  <img src="docs/screenshots/route-plan-map.png" width="140" alt="Plan your route: a 2 km loop drawn on the map from Primrose Hill, orange where it climbs, white where it is level and green where it runs downhill">
+  <img src="docs/screenshots/route-plan-how-to-run.png" width="140" alt="How to run the planned loop: sprint stretch on the downhill, run on the level, jog on the 6 percent climb, with the weather and what it changes">
+  <img src="docs/screenshots/climb-on-route.png" width="140" alt="A run on the planned route reaching its hill: the screen says Climb, Jog and Sergeant Finch says You're climbing. Steady.">
   <img src="docs/screenshots/voice-choices.png" width="140" alt="The commentator voice choices: Female or Male, a tone, Add AI voices, and Record your own voice">
   <img src="docs/screenshots/record-your-voice.png" width="140" alt="The Record your voice screen for Dead City: read each of Sarge's lines into the microphone, with a note on how to say it and a Record button under every line">
   <img src="docs/screenshots/clean-run-grade-s.png" width="140" alt="The end of a clean Dead City run: grade S, all 3 sprints won, never caught, 200 rations">
   <img src="docs/screenshots/rough-run-grade-c.png" width="140" alt="The end of a rough Dead City run: grade C, 2 of 4 sprints won, caught twice, 99 rations">
 </p>
 
-Pick a mission, choose the commentator's voice and kilometres or miles,
-then run: sprint when an obstacle appears, and the commentator reacts to how it went.
+Pick a mission, choose the commentator's voice and kilometres or miles, plan a
+route on the map if you like, then run: sprint when an obstacle appears, and the commentator reacts to how it went.
 
 ## What's in it
 
@@ -82,6 +88,20 @@ then run: sprint when an obstacle appears, and the commentator reacts to how it 
   of the phone's voice whenever that exact line comes up in a run. Lines with a live
   number in them (the gap, the pace, the loot) stay with the phone's voice.
   Recordings stay on the phone.
+- **Your real route and weather**: before a run, plan a loop of the mission's length
+  on the map, from where you are or from any place you type. The route comes from
+  Apple Maps. Tenacity then reads the hills along it and the weather there and
+  shapes the run around them:
+  - the route is split into stretches by slope: **jog** the climbs (3% or steeper),
+    **run** the level ground, and the gentle downhills are marked as **sprint stretches**;
+  - no sprint is ever called on a climb, and the commentator says so as you reach one;
+  - sprints come further apart in heat, rain or snow, and in the cold the first one
+    waits until you are warm;
+  - the commentator opens with the route and the weather, in character ("Rain's
+    coming down. Watch your footing on the corners. Wet roads don't bother the dead.").
+
+  The web demo has the weather part: type a town and the commentator mentions it.
+  Hills and weather come from Open-Meteo, which needs no key; see [CREDITS.md](CREDITS.md).
 - **Day and night**: each story is told differently by day and by night,
   following the clock or set by hand.
 - **Obstacles**: every few minutes something sets off a 20-second sprint (a car
@@ -135,16 +155,23 @@ ElevenLabs key into the app; nothing else needs setting up.
 - `docs` holds the live page: the web demo, the demo video and the screenshots.
 - `plots` holds the story outlines, by mission and time of day.
 - `Tenacity/Sounds` holds the recorded zombie voices; `CREDITS.md` says whose they are.
-- `Tenacity/Game` holds the rules, missions, commentary, voices and music.
+- `Tenacity/Game` holds the rules, missions, commentary, voices and music, and
+  the route planner and local weather (`RoutePlan.swift`, `LocalWeather.swift`).
 - `Tenacity/Views` holds the screens.
 - `Tenacity/Support` holds units, theme, keychain and the premium switch.
 
 ## Status
 
 A prototype. It has been exercised in the iOS Simulator only; a real outdoor run
-on a phone, AI voice generation with a real key, and App Store payments are still
+on a phone, planning a route from the phone's own location (typed places have been
+tried), AI voice generation with a real key, and App Store payments are still
 to do. Pausing and resuming another music app has not been tried on a real phone yet.
 Recording from the microphone has not been tried yet either; trimming a take and
 playing one back during a run have.
 The music and sound effects are placeholders for composed ones. Friends can be
 invited to the same run by link; running together live is planned and not built yet.
+
+Route planning has limits worth knowing: the hills come from height data on a 90 meter
+grid, so a short sharp rise can be missed; the plan assumes you follow the loop it
+drew (there are no turn-by-turn directions yet); and the weather is what it is at
+the moment you plan, not a forecast for later in the run.

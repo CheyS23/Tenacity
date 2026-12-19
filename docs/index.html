@@ -144,7 +144,7 @@
         <source src="demo/tenacity-demo.mp4" type="video/mp4">
       </video>
     </div>
-    <p class="note">The iPhone app in the iOS Simulator, 2 minutes, with sound: two runs of Dead City. First a clean one (every sprint won, never caught, grade S), then a rough one (the horde closes in and catches the runner twice, grade C). Cut down from two full runs.</p>
+    <p class="note">The iPhone app in the iOS Simulator, 2 minutes, with sound. It opens with a route being planned on the map (a 2 km loop from Primrose Hill, with its hill and the weather there), and Sergeant Finch remarking on the rain and calling the hill. Then two runs of Dead City: a clean one (every sprint won, never caught, grade S) and a rough one (the horde closes in and catches the runner, grade C). Cut down from three full runs.</p>
   </div>
 </header>
 
@@ -159,6 +159,10 @@
           <h3>TENACITY</h3>
           <p>Pick a mission.</p>
           <div id="missions"></div>
+          <div class="label" style="margin-top:18px">Weather where you run (optional)</div>
+          <div class="row"><input id="town" type="text" placeholder="A town, e.g. Edinburgh" autocomplete="off" style="flex:1;min-width:0;padding:9px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font:inherit">
+            <button id="bWeather" class="mini" style="margin-left:8px;padding:9px 14px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:700;cursor:pointer">Use</button></div>
+          <p id="weatherNote" style="font-size:12px;opacity:.7;margin:8px 0 0">Set it before you pick a mission. The commentator will mention it, and sprints are spaced out in heat, rain or snow. Weather data by <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo.com</a>.</p>
           <div class="label" style="margin-top:14px">Distance in</div>
           <div class="row"><div class="seg units">
             <button data-v="km" class="on">Kilometres</button><button data-v="mi">Miles</button>
@@ -244,6 +248,7 @@
     <div class="features">
       <div class="feature"><h3>Three missions</h3><p>Dead City (zombies), The Landing (aliens) and Station Zero (a failing space station), each with its own commentator, chaser and loot, and a short story that opens with the danger and turns at the halfway mark.</p></div>
       <div class="feature"><h3>A game that reacts</h3><p>An adaptive pace baseline, a chaser gap, loot with a multiplier, and 20-second sprints with a spoken countdown. Slow down and the warnings build: low and early, then urgent, then an alarm when it is on you.</p></div>
+      <div class="feature"><h3>Your real route and weather</h3><p>The app plans a loop on Apple Maps where you run, reads the hills on it (jog the climbs, sprint the downhills) and the weather there, and the game adjusts: no sprint is called on a climb, and sprints space out in heat, rain or snow.</p></div>
       <div class="feature"><h3>Day and night</h3><p>Every story is told differently by day and by night: what you run past, how the commentator greets you, and what is out there with you.</p></div>
       <div class="feature"><h3>Real zombie voices</h3><p>Dead City's zombies are recordings of people (CC0, from OpenGameArt): a call when the horde starts to gain, moans as it approaches, and a pile of them when you are caught. <a href="https://github.com/CheyS23/Tenacity/blob/main/CREDITS.md">Credits</a>.</p></div>
       <div class="feature"><h3>Works with your music</h3><p>Spotify or any other app keeps playing. Sirens and alarms pause it while the danger lasts, then it carries on. The commentator never talks over a sound effect: the sound is heard first, then the call.</p></div>
@@ -262,6 +267,8 @@
       <img src="screenshots/dead-city-short-briefing.png" alt="Briefing for Dead City: the horde is on your heels and the only cure is in your backpack, with the commentator voice choice" loading="lazy">
       <img src="screenshots/dead-city-opening-run.png" alt="The first seconds of a Dead City run, opening with The horde is right behind you, with free Slow and Stop buttons" loading="lazy">
       <img src="screenshots/dead-city-sprint.png" alt="A sprint in Dead City, set off by a fast one, with 20 seconds on the clock" loading="lazy">
+      <img src="screenshots/route-plan-map.png" alt="A 2 km loop planned on the map from Primrose Hill, coloured by where to jog, run and sprint, with the weather there" loading="lazy">
+      <img src="screenshots/climb-on-route.png" alt="A run on the planned route reaching its hill: the screen says Climb, Jog, and the commentator says You're climbing. Steady." loading="lazy">
       <img src="screenshots/record-your-voice.png" alt="The Record your voice screen: read each of the commentator's lines into the microphone" loading="lazy">
       <img src="screenshots/clean-run-grade-s.png" alt="The end of a clean run: grade S, every sprint won, never caught" loading="lazy">
       <img src="screenshots/rough-run-grade-c.png" alt="The end of a rough run: grade C, caught twice, two sprints lost" loading="lazy">
@@ -301,7 +308,7 @@
     "dead-city": { sprintStart: ["siren", "ambulance"], chaserNear: ["zombieCall"], chaserCritical: ["hordeAlarm"], sprintFail: ["zombieSnarl"], caught: ["zombieAttack"], close: ["zombieMoan", "zombieCall", "zombieMoan", "shuffle"] },
     "the-landing": { sprintStart: ["squawk"], chaserCritical: ["squawk"], caught: ["squawk"], close: ["clicks", "clicks", "squawk"] }
   };
-  var HIGH = { caught: 1, chaserCritical: 1, chaserClose: 1, pullAway: 1, sprintStart: 1, sprintBehind: 1, sprintCountdown: 1, sprintWin: 1, sprintFail: 1, finish: 1, finalStretch: 1, intro: 1, powerSlow: 1, powerFreeze: 1, powerSlowFree: 1, powerFreezeFree: 1 };
+  var HIGH = { caught: 1, chaserCritical: 1, chaserClose: 1, pullAway: 1, sprintStart: 1, sprintBehind: 1, sprintCountdown: 1, sprintWin: 1, sprintFail: 1, finish: 1, finalStretch: 1, intro: 1, weather: 1, powerSlow: 1, powerFreeze: 1, powerSlowFree: 1, powerFreezeFree: 1 };
   var LOW = { multiplierUp: 1, multiplierLost: 1, ambient: 1 };
 
   var mission, g, timer = null, paused = false, soundOn = true;
@@ -312,7 +319,7 @@
   var HOLD = { storyQuarter: 1, storyHalf: 1, storyThreeQuarter: 1, finalStretch: 1 };
   var night = (function () { var h = new Date().getHours(); return h < 6 || h >= 19; })();
   var POWER = { powerSlow: 1, powerFreeze: 1, powerSlowFree: 1, powerFreezeFree: 1 };
-  var STORY = { intro: 1, storyQuarter: 1, storyHalf: 1, storyThreeQuarter: 1, finish: 1, finalStretch: 1 };
+  var STORY = { intro: 1, weather: 1, storyQuarter: 1, storyHalf: 1, storyThreeQuarter: 1, finish: 1, finalStretch: 1 };
   // How hard a line presses to be heard now: one that presses harder than the
   // line being spoken comes in at the end of its sentence.
   var PRESS = { chaserCritical: 3, caught: 3, sprintBehind: 3, sprintCountdown: 3, sprintStart: 2, sprintMid: 2, chaserClose: 2, pullAway: 2, finalStretch: 2 };
@@ -677,7 +684,7 @@
       if (s.left > 0) return;
       g.sprint = null; obstacle = null;
       g.recoveryUntil = g.elapsed + 30;
-      g.nextSprintAt = g.elapsed + 40 + Math.random() * 20;
+      g.nextSprintAt = g.elapsed + (40 + Math.random() * 20) * (sky ? sky.spacing : 1);
       var average = (g.distance - (s.from === null ? g.distance : s.from)) / 16;
       if (average >= s.target) {
         g.sprintsWon += 1; var bonus = 10 * g.multiplier; g.loot += bonus; g.gap = Math.min(MAX_GAP, g.gap + 20);
@@ -771,6 +778,39 @@
     var root = document.documentElement.style;
     root.setProperty("--a", m ? m.colors[0] : "#6ba829"); root.setProperty("--b", m ? m.colors[1] : "#143d29");
   }
+  // The weather in a town the visitor types, from Open-Meteo (no key needed).
+  var sky = null;
+  function skyKind(now) {
+    var c = now.weather_code;
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return "snow";
+    if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95 || now.precipitation >= 0.3) return "rain";
+    if (now.apparent_temperature >= 28) return "hot";
+    if (now.apparent_temperature <= 2) return "cold";
+    if (now.wind_speed_10m >= 35) return "wind";
+    return "fair";
+  }
+  function lookUpWeather() {
+    var town = $("town").value.trim(), note = $("weatherNote");
+    if (!town) { sky = null; note.textContent = "No weather set."; return; }
+    note.textContent = "Looking up " + town + "…";
+    fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name=" + encodeURIComponent(town))
+      .then(function (r) { return r.json(); })
+      .then(function (found) {
+        var place = found.results && found.results[0];
+        if (!place) throw new Error("not found");
+        return fetch("https://api.open-meteo.com/v1/forecast?latitude=" + place.latitude.toFixed(2) + "&longitude=" + place.longitude.toFixed(2) +
+          "&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,is_day")
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            var now = data.current, kind = skyKind(now);
+            sky = { kind: kind, spacing: { hot: 1.5, snow: 1.4, rain: 1.25 }[kind] || 1 };
+            var words = { hot: "hot", cold: "cold", rain: "wet", snow: "snow", wind: "windy", fair: "good running weather" }[kind];
+            note.textContent = place.name + (place.country ? ", " + place.country : "") + ": " + Math.round(now.temperature_2m) + "°C, feels like " +
+              Math.round(now.apparent_temperature) + "°C, wind " + Math.round(now.wind_speed_10m) + " km/h (" + words + "). The commentator will mention it.";
+          });
+      })
+      .catch(function () { sky = null; note.textContent = "That town couldn't be looked up. The run will go ahead without the weather."; });
+  }
   function start(m) {
     mission = m; GOAL = per(); g = newGame(); free = { slow: 5, freeze: 2 }; paused = false; obstacle = null;
     lastSaid = 0; lastAlert = -100; nextClose = 0; lastLine = {}; held = []; heldAt = 0; dangerAt = null; soundEnds = 0; obstacleDue = null; sprintCallUntil = 0;
@@ -781,6 +821,8 @@
     show("run"); draw();
     stopSpeech();
     say("intro");
+    // The real weather, if a town was looked up: one remark after the opening.
+    if (sky && mission.weather) { mission.lines.weather = [mission.weather[sky.kind]]; say("weather"); }
     clearInterval(timer);
     timer = setInterval(step, 250);
   }
@@ -846,6 +888,8 @@
     b.addEventListener("click", function () { start(m); });
     $("missions").appendChild(b);
   });
+  $("bWeather").addEventListener("click", lookUpWeather);
+  $("town").addEventListener("keydown", function (e) { if (e.key === "Enter") lookUpWeather(); });
   $("legs").addEventListener("input", function () { if (g) { g.speed = parseFloat(this.value); $("rLegs").textContent = pace(g.speed) + " /" + abbr(); $("rPace").textContent = pace(g.speed); } });
   function setUnits(useMiles) {
     miles = useMiles;
@@ -876,7 +920,7 @@
   window.addEventListener("pagehide", function () { stopSpeech(); });
   // For checking the game from the console.
   window.tenacityDemo = { state: function () { return g; }, trace: function () { return trace; }, missions: missions, miles: function () { return miles; },
-    speech: function () { return { speaking: speaking, current: current && current.text, part: current && current.at, waiting: waiting.map(function (l) { return l.kind; }), night: night, free: free }; } };
+    speech: function () { return { speaking: speaking, current: current && current.text, part: current && current.at, waiting: waiting.map(function (l) { return l.kind; }), night: night, free: free, sky: sky }; } };
 })();
 </script>
 </body>

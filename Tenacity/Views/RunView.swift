@@ -144,6 +144,15 @@ struct RunView: View {
                 .font(.label)
                 .tracking(1.5)
                 .foregroundStyle(Theme.dim)
+            if let stretch = session.stretch, session.route?.hasHeights == true {
+                // Where the runner is on the planned route, and how to run it.
+                Label("\(stretch.effort.ground.uppercased()) · \(stretch.effort.label.uppercased())",
+                      systemImage: stretch.effort == .jog ? "arrow.up.right" : stretch.effort == .sprint ? "arrow.down.right" : "arrow.right")
+                    .font(.label)
+                    .tracking(1.5)
+                    .foregroundStyle(stretch.effort == .jog ? Color.orange : Color.white.opacity(0.85))
+                    .padding(.top, 2)
+            }
             ProgressView(value: engine.progress)
                 .tint(mission.accent)
                 .padding(.top, 4)

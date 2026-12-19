@@ -56,6 +56,10 @@ struct GameEngine {
     let goal: Double
     /// Demo runs pack events closer together.
     let lively: Bool
+    /// True while the runner is on a climb: no sprint starts until it is over.
+    var holdSprints = false
+    /// How much further apart sprints come, e.g. 1.5 in hot weather.
+    var sprintSpacing = 1.0
 
     private(set) var elapsed: Double = 0
     private(set) var distance: Double = 0
@@ -94,6 +98,9 @@ struct GameEngine {
     private var graceUntil: Double = 0
     private var recoveryUntil: Double = 0
     private var nextSprintAt: Double
+
+    /// Puts the first sprint off, e.g. to warm up properly in the cold.
+    mutating func delayFirstSprint(by seconds: Double) { nextSprintAt += seconds }
     private var nextLootAt: Double = 50
     private var nextMilestoneAt: Double
     private let milestoneStep: Double
@@ -340,7 +347,7 @@ struct GameEngine {
 
             sprint = nil
             recoveryUntil = elapsed + 30
-            nextSprintAt = elapsed + (lively ? Double.random(in: 40...60) : Double.random(in: 150...240))
+            nextSprintAt = elapsed + (lively ? Double.random(in: 40...60) : Double.random(in: 150...240)) * sprintSpacing
             let measuredTime = max(1, current.duration - SprintState.reactionTime)
             let average = (distance - (current.measuredFrom ?? distance)) / measuredTime
             if average >= current.targetSpeed {
@@ -353,7 +360,7 @@ struct GameEngine {
                 gap = min(gap, max(8, gap - 20))
                 events.append(GameEvent(kind: .sprintFail, priority: .high))
             }
-        } else if elapsed >= nextSprintAt, elapsed >= graceUntil, goal - distance > 200 {
+        } else if elapsed >= nextSprintAt, elapsed >= graceUntil, !holdSprints, goal - distance > 200 {
             let duration = 20.0
             sprintsTotal += 1
             sprint = SprintState(duration: duration, remaining: duration, targetSpeed: baseline * 1.1)

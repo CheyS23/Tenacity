@@ -2,8 +2,9 @@ import SwiftUI
 
 struct BriefingView: View {
     let mission: Mission
-    /// Called with the mission length in meters and whether this is a demo run.
-    let onStart: (Double, Bool) -> Void
+    /// Called with the mission length in meters, whether this is a demo run,
+    /// and the planned route and local weather if there are any.
+    let onStart: (Double, Bool, RoutePlan?, LocalWeather?) -> Void
 
     @StateObject private var sampleVoice = Commentator()
     @ObservedObject private var ai = AIVoiceService.shared
@@ -14,6 +15,10 @@ struct BriefingView: View {
     @State private var tone = VoiceTone.natural
     @State private var showAISettings = false
     @State private var showStudio = false
+    @State private var showRoute = false
+    /// A loop planned on the map, and the weather where it is.
+    @State private var route: RoutePlan?
+    @State private var weather: LocalWeather?
     @State private var takeCount = 0
     @State private var scene = SceneSetting.saved
     @State private var useMiles = Units.useMiles
@@ -36,7 +41,10 @@ struct BriefingView: View {
         #endif
     }
 
-    private var goal: Double { lengthInUnits * Units.metersPerUnit }
+    /// The length picked, in meters.
+    private var picked: Double { lengthInUnits * Units.metersPerUnit }
+    /// The mission's length: the planned route's, if there is one.
+    private var goal: Double { route?.distance ?? picked }
 
     var body: some View {
         ScrollView {
@@ -51,6 +59,7 @@ struct BriefingView: View {
                 musicToggle
                 if !mission.alerts.isEmpty { alertToggle }
                 lengthPicker
+                routeCard
                 inviteCard
                 demoToggle
             }
@@ -72,6 +81,12 @@ struct BriefingView: View {
         }
         .sheet(isPresented: $showAISettings) {
             AIVoiceSettingsView()
+        }
+        .sheet(isPresented: $showRoute) {
+            RoutePlanView(mission: mission, meters: picked) { plan, sky in
+                route = plan
+                weather = sky
+            }
         }
         .sheet(isPresented: $showStudio, onDismiss: { takeCount = VoiceTakes.count(missionID: mission.id) }) {
             VoiceStudioView(mission: mission, time: scene.timeOfDay)
@@ -484,6 +499,59 @@ struct BriefingView: View {
         .card()
     }
 
+    // MARK: Route and weather
+
+    private var routeCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("ROUTE AND WEATHER").font(.label).tracking(1.5).foregroundStyle(Theme.dim)
+            if let route {
+                Text(route.name).font(.subheadline.weight(.bold))
+                Text(route.summary).font(.footnote.weight(.semibold))
+                if let weather {
+                    Text(weather.summary).font(.footnote.weight(.semibold))
+                    Text(weather.advice).font(.footnote).foregroundStyle(Theme.dim).fixedSize(horizontal: false, vertical: true)
+                }
+                Text("The mission is as long as this route. No sprint is called on its climbs.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.dim)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text("Plan a loop on the map where you run. Tenacity looks at the hills on it and the weather there: it holds sprints on the climbs, spaces them out in the heat, and the commentator tells you what's coming.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.dim)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack(spacing: 8) {
+                Button {
+                    sampleVoice.stop()
+                    alertSample.stop()
+                    showRoute = true
+                } label: {
+                    Label(route == nil ? "Plan my route" : "Plan another", systemImage: "map.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                if route != nil {
+                    Button {
+                        route = nil
+                        weather = nil
+                    } label: {
+                        Text("Remove")
+                            .font(.subheadline.weight(.semibold))
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 12)
+                            .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .card()
+    }
+
     // MARK: Invites
 
     /// Sets this screen up the way the friend's run was: the closest length on
@@ -600,7 +668,7 @@ struct BriefingView: View {
     private var startBar: some View {
         Button {
             sampleVoice.stop()
-            onStart(goal, isDemo)
+            onStart(goal, isDemo, route, weather)
         } label: {
             Text(isDemo ? "Start demo" : "Start mission")
                 .font(.display(20))
